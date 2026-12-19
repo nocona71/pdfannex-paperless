@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "title": "From Paperless to a LaTeX annex",
+  "status": "planned",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "scenes": [
+    {
+      "id": "result",
+      "seconds": 4,
+      "action": "Click the invoice reference in the actual generated PDF.",
+      "caption": "From Paperless to a linked PDF annex"
+    },
+    {
+      "id": "source",
+      "seconds": 6,
+      "action": "Open the fictional invoice in Paperless and highlight its actual document ID.",
+      "caption": "Copy the document ID"
+    },
+    {
+      "id": "code",
+      "seconds": 9,
+      "action": "Show the real source with the matching ID and pages=1-2.",
+      "caption": "Choose the pages"
+    },
+    {
+      "id": "build",
+      "seconds": 6,
+      "action": "Run the verified build. Identify preconfigured latexmk integration if used.",
+      "caption": "Build the report"
+    },
+    {
+      "id": "annexes",
+      "seconds": 11,
+      "action": "Click the annex list and inspect both selected pages.",
+      "caption": "One list, two sources"
+    },
+    {
+      "id": "offline",
+      "seconds": 9,
+      "action": "Stop the demo service, change the report heading and rebuild with the retained PDF store.",
+      "caption": "Rebuild offline"
+    }
+  ],
+  "outputs": [
+    "mp4",
+    "gif"
+  ]
+}
