@@ -34,7 +34,7 @@ end
 package.path = support .. "/?.lua;" .. package.path
 local lib = require("pdfannex-paperless-lib")
 
-local VERSION = "0.1.0" -- x-release-please-version
+local VERSION = "0.2.0" -- x-release-please-version
 local SCHEME = "paperless"
 local PREFIX = "pdfannex://" .. SCHEME .. "/"
 local MIN_CLIENT = { 0, 11, 1 }
