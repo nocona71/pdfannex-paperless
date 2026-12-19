@@ -197,3 +197,7 @@ Ask the user to review, then (with approval) make the initial commit
 `docs/local/` and `build/`). Then decide on a remote and run CI, port the
 optional live Paperless suite, and verify version mode once pngx 0.12.0 is
 released.
+
+## Product-owned storyboards
+
+Move editorial content to the product and share rendering through workflow_call. Initial automatic outputs are labelled storyboard animatics. Capture via programatic-demo remains pending. Verification in progress.
