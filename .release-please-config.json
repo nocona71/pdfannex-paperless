@@ -10,8 +10,7 @@
         "pdfannex-paperless.sty",
         "pdfannex-resolver-paperless",
         "ctan/pdfannex-paperless-doc.tex"
-      ],
-      "release-as": "0.1.0"
+      ]
     }
   }
 }

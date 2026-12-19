@@ -141,10 +141,11 @@ D17. **Install from releases.** The release workflow attaches
 release, and the install guide downloads them with `gh release download`.
 pdfannex releases get the same assets through nocona71/pdfannex PR "ci: attach TDS
 archive and installer to GitHub releases". Until then, the guide keeps the
-checkout path as a fallback. `.release-please-config.json` has
-`"release-as": "0.1.0"`, because the template's manifest already says 0.1.0 and
-Release Please would otherwise propose 0.2.0. **Remove `release-as` after
-the 0.1.0 release.**
+checkout path as a fallback. `.release-please-manifest.json` starts at
+`0.0.0` (nothing released). The template's `0.1.0` would make Release Please
+treat 0.1.0 as already released. With the first `feat:` commit and
+`bump-minor-pre-major`, the first release becomes 0.1.0 without a
+`release-as` pin that would need removing later.
 
 ## Progress
 
