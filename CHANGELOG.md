@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.0](https://github.com/nocona71/pdfannex-paperless/compare/pdfannex-paperless-v0.1.0...pdfannex-paperless-v0.2.0) (2026-12-19)
+
+
+### Features
+
+* pin core 0.7.5 and ship a letter example ([1e60113](https://github.com/nocona71/pdfannex-paperless/commit/1e6011312f8eae72ea1462040fcc7680907ff5e7))
+* pin core 0.7.5 and ship a letter example ([17d8e91](https://github.com/nocona71/pdfannex-paperless/commit/17d8e912c5aa292b43ddfeaceadf535c18d54f59))
+
 ## 0.1.0 (2026-12-19)
 
 
