@@ -38,7 +38,8 @@ Documents with only local PDFs need neither this package nor pngx.
 
 ## Quick start
 
-1. Install `pdfannex` and this adapter, see
+1. Install `pdfannex` and this adapter from their GitHub releases (TDS archive
+   plus installer, no checkout needed), see
    [docs/manual-native-texlive-sanity-check.md](docs/manual-native-texlive-sanity-check.md).
 2. Configure pngx for your server: `pngx auth login`.
 3. Build:
