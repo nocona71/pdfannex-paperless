@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "title": "From Paperless to a LaTeX annex",
   "status": "planned",
   "fps": 30,
@@ -10,41 +10,48 @@
       "id": "result",
       "seconds": 4,
       "action": "Click the invoice reference in the actual generated PDF.",
-      "caption": "From Paperless to a linked PDF annex"
+      "caption": "From Paperless to a linked PDF annex",
+      "narration": "Every document in this report came out of a Paperless archive, and every one of them is still exactly the file that was filed."
     },
     {
       "id": "source",
       "seconds": 6,
       "action": "Open the fictional invoice in Paperless and highlight its actual document ID.",
-      "caption": "Copy the document ID"
+      "caption": "Copy the document ID",
+      "narration": "It starts with a document already in Paperless. All you take from it is the number."
     },
     {
       "id": "code",
       "seconds": 9,
       "action": "Show the real source with the matching ID and pages=1-2.",
-      "caption": "Choose the pages"
+      "caption": "Choose the pages",
+      "narration": "In the LaTeX source you name that number, and the pages you want. No download, no copy in the project folder."
     },
     {
       "id": "build",
       "seconds": 6,
       "action": "Run the verified build. Identify preconfigured latexmk integration if used.",
-      "caption": "Build the report"
+      "caption": "Build the report",
+      "narration": "One build fetches the document, checks it against the archive's own checksum, and records it in a lock file."
     },
     {
       "id": "annexes",
       "seconds": 11,
       "action": "Click the annex list and inspect both selected pages.",
-      "caption": "One list, two sources"
+      "caption": "One list, two sources",
+      "narration": "The result carries both the archived invoice and a local PDF as annexes of the same kind, in one numbered list."
     },
     {
       "id": "offline",
       "seconds": 9,
       "action": "Stop the demo service, change the report heading and rebuild with the retained PDF store.",
-      "caption": "Rebuild offline"
+      "caption": "Rebuild offline",
+      "narration": "And because the bytes are now part of the project, the report still builds when the archive is switched off."
     }
   ],
   "outputs": [
     "mp4",
     "gif"
-  ]
+  ],
+  "language": "en"
 }
