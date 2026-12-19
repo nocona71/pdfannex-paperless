@@ -1,0 +1,29 @@
+% A KOMA-Script letter whose enclosures come from Paperless-ngx.
+% Needs pdfannex 0.7.5 or later, whose list heading works without \section.
+% Build: pdfannex init; pdflatex letter-enclosures; pdfannex prepare letter-enclosures.tex;
+%        pdflatex letter-enclosures; pdflatex letter-enclosures
+% (or latexmk with pdfannex's opt-in latexmk integration).
+\documentclass[version=last,paper=a4,enlargefirstpage]{scrlttr2}
+\usepackage{pdfannex-paperless}
+% Call the annexes enclosures, and keep page numbers running into them.
+\pdfannexsetup{annex-name=Enclosure, heading=Enclosures,
+  layout=footer-safe, pagination=continue}
+\setkomavar{fromname}{Sample Consulting}
+\setkomavar{signature}{Alex Example}
+\setkomavar{subject}{Documents for the December bookkeeping}
+\begin{document}
+\begin{letter}{Placeholder Tax Advisors\\99 Ledger Lane\\54321 Accountsville}
+\opening{Dear Sir or Madam,}
+
+please find enclosed the invoice for our office furniture
+(\annexref{invoice}, page~\annexpageref{invoice}); its terms are
+\annexref{terms}.
+
+\closing{Kind regards}
+
+\listofannexes
+\end{letter}
+
+\includepaperless[label=invoice,pages=1]{1339}{Invoice INV-2026-0815}
+\includepaperless[label=terms,pages=2]{1339}{Terms and conditions}
+\end{document}

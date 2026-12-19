@@ -21,7 +21,7 @@ offline. A newer Paperless version enters the document only after
 
 ## Requirements
 
-- `pdfannex` 0.2.0 or later (tested with 0.7.4) and `texlua` from TeX Live.
+- `pdfannex` 0.2.0 or later (tested with 0.7.5) and `texlua` from TeX Live.
 - `pngx` 0.11.1 or later, configured for your server (`pngx auth login`).
   pngx 0.12.0 or later, with Paperless-ngx 3.0.0 or later, adds exact file
   versions.

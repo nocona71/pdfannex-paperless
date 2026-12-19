@@ -30,7 +30,7 @@ Paperless version enters the document only after `pdfannex update`.
 
 | Component | Version |
 |---|---|
-| `pdfannex` | 0.2.0 or later (`\NewAnnexSource`); tested with 0.7.4 |
+| `pdfannex` | 0.2.0 or later (`\NewAnnexSource`); tested with 0.7.5 |
 | `texlua` | TeX Live |
 | `pngx` | 0.11.1 or later for current PDFs. 0.12.0 or later, with Paperless-ngx 3.0.0 or later, for file versions |
 
@@ -56,7 +56,9 @@ Documents with only local PDFs need neither this package nor pngx.
 4. Later: `pdfannex status document.tex` reports newer Paperless versions, and
    `pdfannex update document.tex` accepts them.
 
-Examples: [examples/](examples/).
+Examples: [examples/](examples/) — a current-version document, a
+version-pinned one, and a KOMA-Script letter whose enclosures come from
+Paperless.
 
 ## Sources
 
