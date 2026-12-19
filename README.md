@@ -1,8 +1,8 @@
 # pdfannex-paperless
 
-> Status: in development and not released. Like the other pdfannex packages
-> it is CTAN ready (`make package` builds the CTAN archive) but not available
-> on CTAN; install from a checkout as described below.
+> Status: early release (0.1.0). Like the other pdfannex packages it is CTAN
+> ready (`make package` builds the CTAN archive) but not available on CTAN;
+> install from the GitHub release as described below.
 
 Paperless-ngx documents as [`pdfannex`](https://github.com/nocona71/pdfannex)
 annexes:
