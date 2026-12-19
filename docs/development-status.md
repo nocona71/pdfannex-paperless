@@ -142,10 +142,11 @@ release, and the install guide downloads them with `gh release download`.
 pdfannex releases get the same assets through nocona71/pdfannex PR "ci: attach TDS
 archive and installer to GitHub releases". Until then, the guide keeps the
 checkout path as a fallback. `.release-please-manifest.json` starts at
-`0.0.0` (nothing released). The template's `0.1.0` would make Release Please
-treat 0.1.0 as already released. With the first `feat:` commit and
-`bump-minor-pre-major`, the first release becomes 0.1.0 without a
-`release-as` pin that would need removing later.
+`0.0.0` (nothing released), and `.release-please-config.json` sets
+`"initial-version": "0.1.0"`. Without it, Release Please gives a first
+release its default 1.0.0, as happened in release PR #2;
+`bump-minor-pre-major` only affects bumps after a 0.x release. The setting
+only applies while no release exists, so it never needs removing.
 
 ## Progress
 
