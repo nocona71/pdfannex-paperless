@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "title": "A letter whose enclosures come from Paperless",
+  "status": "planned",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "scenes": [
+    {
+      "id": "problem",
+      "seconds": 6,
+      "action": "Show a finished letter beside a file manager holding four downloaded PDFs with unhelpful names. Dim the downloads.",
+      "caption": "Enclosures usually mean downloading files by hand"
+    },
+    {
+      "id": "archive",
+      "seconds": 7,
+      "action": "Open the demo Paperless-ngx and show the fictional invoice, service contract and delivery note. Highlight their document IDs.",
+      "caption": "They are already in the archive"
+    },
+    {
+      "id": "source",
+      "seconds": 10,
+      "action": "Show examples/letter-enclosures.tex: the pdfannexsetup line renaming annexes to enclosures, then the includepaperless lines with their IDs and page ranges.",
+      "caption": "Name the documents, not the files"
+    },
+    {
+      "id": "build",
+      "seconds": 7,
+      "action": "Run the build once. Show the pdfannex lines reporting the locked sources.",
+      "caption": "One build fetches and locks them"
+    },
+    {
+      "id": "letter",
+      "seconds": 10,
+      "action": "Open the finished PDF on page one. Click an enclosure reference in the body and land on that enclosure.",
+      "caption": "Numbered enclosures, with working references"
+    },
+    {
+      "id": "list",
+      "seconds": 8,
+      "action": "Scroll to the enclosure list under the signature and show the entries with their page numbers, including the two page ranges of one source document.",
+      "caption": "The enclosure list writes itself"
+    },
+    {
+      "id": "offline",
+      "seconds": 9,
+      "action": "Stop the demo Paperless service, edit a sentence in the letter and rebuild successfully from the stored PDFs.",
+      "caption": "Still builds with the archive switched off"
+    },
+    {
+      "id": "update",
+      "seconds": 8,
+      "action": "Restart the service, replace one document in Paperless, run pdfannex status to show it reported as changed, then pdfannex update to accept it.",
+      "caption": "Changes arrive only when you accept them"
+    }
+  ],
+  "outputs": [
+    "mp4",
+    "gif"
+  ]
+}
