@@ -136,6 +136,16 @@ running longer than an hour would be the only conflict.
 D16. **`texlive_e2e.py` runs only in CI.** It calls `tlmgr install` into
 TEXMFDIST, which would modify the developer's own TeX installation.
 
+D17. **Install from releases.** The release workflow attaches
+`pdfannex-paperless.tds.zip` and `install-texmfhome-tds.sh` to each GitHub
+release, and the install guide downloads them with `gh release download`.
+pdfannex releases get the same assets through nocona71/pdfannex PR "ci: attach TDS
+archive and installer to GitHub releases". Until then, the guide keeps the
+checkout path as a fallback. `.release-please-config.json` has
+`"release-as": "0.1.0"`, because the template's manifest already says 0.1.0 and
+Release Please would otherwise propose 0.2.0. **Remove `release-as` after
+the 0.1.0 release.**
+
 ## Progress
 
 - [x] Baseline and provenance (above)

@@ -1,6 +1,6 @@
 # Install into your TeX Live user tree
 
-This installs the pinned `pdfannex` core and this adapter into your personal
+This installs the `pdfannex` core and this adapter into your personal
 TeX tree (`TEXMFHOME`) without `sudo`, then builds a real document against
 your own Paperless-ngx server. Unlike `texlive_e2e.py`, which uses a
 throwaway tree and `tlmgr`, this install persists.
@@ -10,15 +10,35 @@ and refuses to overwrite files it did not install. If you extracted a
 `pdfannex` TDS ZIP by hand before, remove those files first, or use a
 separate user tree (third argument of `install`).
 
-## Build the archives
+## Download the archives from the releases
 
-No release of this adapter is published yet, so build both archives from a
-checkout:
+Each package's GitHub release carries its TDS archive and the
+`install-texmfhome-tds.sh` installer. Download the latest ones (or add a tag
+to choose a release):
 
 ```bash
-make core-dependency   # downloads and verifies pdfannex v0.7.4
+CORE=/tmp/pdfannex-artifacts/core
+ADAPTER=/tmp/pdfannex-artifacts/adapter
+gh release download --repo nocona71/pdfannex --dir "$CORE" \
+  --pattern pdfannex.tds.zip --pattern install-texmfhome-tds.sh
+gh release download --repo nocona71/pdfannex-paperless --dir "$ADAPTER" \
+  --pattern pdfannex-paperless.tds.zip --pattern install-texmfhome-tds.sh
+```
+
+Without `gh`, download the same files from the release pages in a browser.
+
+### Fallback: build the archives from a checkout
+
+Use this if a release does not carry the TDS files yet: `pdfannex`
+v0.7.4 and earlier attach only the CTAN zip. Then build the archives from a checkout
+of this repository instead:
+
+```bash
+make core-dependency   # downloads and verifies the pinned pdfannex CTAN zip
 make package           # builds pdfannex-paperless's CTAN and TDS archives
-mkdir -p /tmp/pdfannex-artifacts/core
+CORE=/tmp/pdfannex-artifacts/core
+ADAPTER=build/distrib/tds
+mkdir -p "$CORE"
 python3 - <<'PY'
 import shutil
 from core_dependency import TDS_ARCHIVE
@@ -30,8 +50,6 @@ PY
 ## Install and uninstall
 
 ```bash
-CORE=/tmp/pdfannex-artifacts/core
-ADAPTER=build/distrib/tds
 bash "$CORE/install-texmfhome-tds.sh" install "$CORE/pdfannex.tds.zip"
 bash "$ADAPTER/install-texmfhome-tds.sh" install "$ADAPTER/pdfannex-paperless.tds.zip"
 kpsewhich pdfannex.sty pdfannex-paperless.sty
