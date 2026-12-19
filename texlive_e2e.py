@@ -2,7 +2,7 @@
 
 Installs the core pdfannex TDS archive and this adapter's TDS archive into a
 clean TeX Live user tree via a local tlmgr repository, mirroring how a user
-installs both from CTAN, then builds and locks a combined document.
+would install both once they are available on CTAN, then builds and locks a combined document.
 Paperless is the fake pngx from testsupport/; no server is contacted.
 """
 

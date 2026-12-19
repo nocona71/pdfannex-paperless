@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Packages the fixture skeleton package into CTAN and TDS archives. New
-# adapters should rename the file list below to match their own package name.
+# Packages pdfannex-paperless into CTAN and TDS archives.
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 stage="$(mktemp -d)"
 trap 'rm -rf -- "$stage"' EXIT
