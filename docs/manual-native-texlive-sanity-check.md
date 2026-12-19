@@ -29,9 +29,9 @@ Without `gh`, download the same files from the release pages in a browser.
 
 ### Fallback: build the archives from a checkout
 
-Use this if a release does not carry the TDS files yet: `pdfannex`
-v0.7.4 and earlier attach only the CTAN zip. Then build the archives from a checkout
-of this repository instead:
+Use this to test unreleased changes, or with a `pdfannex` release older
+than v0.7.4, which carries only the CTAN zip. Build the archives from a
+checkout of this repository instead:
 
 ```bash
 make core-dependency   # downloads and verifies the pinned pdfannex CTAN zip

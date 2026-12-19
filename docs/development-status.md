@@ -139,9 +139,10 @@ TEXMFDIST, which would modify the developer's own TeX installation.
 D17. **Install from releases.** The release workflow attaches
 `pdfannex-paperless.tds.zip` and `install-texmfhome-tds.sh` to each GitHub
 release, and the install guide downloads them with `gh release download`.
-pdfannex releases get the same assets through nocona71/pdfannex PR "ci: attach TDS
-archive and installer to GitHub releases". Until then, the guide keeps the
-checkout path as a fallback. `.release-please-manifest.json` starts at
+pdfannex releases get the same assets since nocona71/pdfannex PR #53; the
+`pdfannex-v0.7.4` release had them added afterwards by re-running its
+release build. The guide keeps the checkout path as a fallback for older
+core releases. `.release-please-manifest.json` starts at
 `0.0.0` (nothing released), and `.release-please-config.json` sets
 `"initial-version": "0.1.0"`. Without it, Release Please gives a first
 release its default 1.0.0, as happened in release PR #2;
@@ -185,18 +186,22 @@ only applies while no release exists, so it never needs removing.
    environment, stderr and timeout but has never run. CI has no Windows job.
 4. **macOS is untested.** Without coreutils `timeout`, pngx calls have no
    time bound on POSIX systems that lack it.
-5. `texlive_e2e.py` and the GitHub workflows have not run (no remote, no
-   push).
-6. **No git commits exist** (D11). `testsupport/bin/pngx` needs its
-   executable bit kept when committed.
+5. `texlive_e2e.py` has not run locally (it installs into TEXMFDIST); it
+   runs in CI as part of `ctan-e2e`.
+6. **Core release archives are not byte-reproducible.** Re-running
+   pdfannex's release build for `pdfannex-v0.7.4` produced a CTAN zip with a
+   different SHA-256; the original (pinned in `core_dependency.py`) was put
+   back on the release. Re-running a release build on an old tag replaces
+   that zip, so restore the original afterwards or update the pin.
 
 ## Next action
 
-Ask the user to review, then (with approval) make the initial commit
-(`git add -A` in this repository, which respects `.gitignore` for
-`docs/local/` and `build/`). Then decide on a remote and run CI, port the
-optional live Paperless suite, and verify version mode once pngx 0.12.0 is
-released.
+0.1.0 is released (tag `pdfannex-paperless-v0.1.0`, with the CTAN zip,
+the TDS zip and the installer), and `main` is protected by the
+`main-branch-protection` ruleset (pull request and the `check` status
+check required). Next: port the optional live Paperless suite, verify
+version mode once pngx 0.12.0 is released, and test on Windows and macOS.
+Publishing a release or submitting to CTAN needs the user's approval.
 
 ## Product-owned storyboards
 
