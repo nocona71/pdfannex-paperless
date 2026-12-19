@@ -1,0 +1,187 @@
+# Development status and decision log
+
+Resume point for any agent or person continuing this work. Keep it current:
+add each decision with its reason, each completed step with its evidence,
+and the next action whenever work pauses.
+
+Plan: [superpowers/plans/2026-12-19-pdfannex-paperless.md](superpowers/plans/2026-12-19-pdfannex-paperless.md).
+The original brief is kept privately in `docs/local/` (git-ignored, it
+contains machine paths).
+
+## Provenance (2026-12-19)
+
+| Input | Exact reference |
+|---|---|
+| Template | `nocona71/pdfannex-adapter-template` `1937f6607963df416a5b29830340008d36ec040f` (2026-10-07), copied with `git archive`, fresh history |
+| Core release pin | `pdfannex-v0.7.4`, `pdfannex-ctan-v0.7.4.zip`, SHA-256 `2b16ead60fbf51d5129698b5c059c94a44c9fc81d63c8d6466488df00cc0d122` (downloaded with `gh release download`; the CLI in the zip is byte-identical to `cli/pdfannex` at the tag) |
+| Template's original pin | `pdfannex-v0.5.1` (CLI byte-identical to v0.7.4; only `pdfannex.sty` and spec wording differ) |
+| Behavior reference | `nocona71/paperlessngx-latex` `5eaa05c` (Perl resolver, `docs/pngx-contract.md`, decision 0007) |
+| pngx | 0.11.1 installed locally; latest release 0.11.5; 0.12.0 (file versions) unreleased |
+| pngx error taxonomy | read from pngx `v0.11.1` `crates/pngx/src/main.rs`, `crates/pngx-client/src/error.rs` |
+
+## Tool baseline
+
+texlua: LuaTeX 1.22.0 (TeX Live 2025) · latexmk 4.87 · l3build present ·
+Python 3.12.3 · GNU Make 4.3 · curl 8.5.0 · pngx 0.11.1 · shellcheck 0.12.0
+(not installed system-wide; a scratch venv with `pip install shellcheck-py`
+was used) · actionlint missing (CI only).
+
+The user tree has an older `pdfannex.sty` in `texmf-local` that differs
+from the v0.7.4 release. Tests put the pinned release first on `TEXINPUTS`;
+never rely on `kpsewhich pdfannex.sty` in tests.
+
+Unchanged template, pinned v0.5.1: `make core-dependency`, `make test-fast`
+(5 + 2 tests), `test_fixture.py` (10), `test_integration.py` (6),
+`test_package.py` (2), `shellcheck`, `make package` all passed.
+
+## Decisions
+
+D1. **Names.** Package `pdfannex-paperless`, scheme `paperless`, resolver
+`pdfannex-resolver-paperless`, command `\includepaperless`. These follow
+`spec/08` (which already uses `paperless` as its example) and the template's
+naming rule. The docstore adapter uses `\includedoc`/`docstore`, so there is no
+collision.
+
+D2. **Core pin v0.7.4.** The CLI is identical to the template's v0.5.1, the
+package is newer, and it is the latest release. The supported minimum for
+users stays "a pdfannex with `\NewAnnexSource`" (checked at load time).
+
+D3. **Locators.** `pdfannex://paperless/<id>` (current document),
+`?selector=latest` (the same, explicit), `?version=<vid>` (exact file
+version). Ids are `[1-9][0-9]{0,9}`. Exactly zero or one query parameter.
+Percent escapes, fragments, user info, extra path segments and anything
+else are `invalid-source`, and unknown options are `unsupported-source-option`.
+All of this is checked before any process starts. The core does not
+normalize `…/1339` and `…/1339?selector=latest` into one lock key; they lock
+separately but resolve identically.
+
+D4. **Client modes.** `pngx --version` is probed once per resolver run, only
+when a remote call is needed:
+
+- 0.12.0 or later: `versions` mode.
+- 0.11.1 to 0.11.x: `current` mode.
+- Older, unparsable or missing: `unsupported-client`.
+
+`PDFANNEX_PAPERLESS_MODE=auto|current|versions` overrides the choice, for
+example for pngx 0.12 against a Paperless older than 3.0, which has no file
+versions. `unsupported-client` is a new request-level code. `spec/08` lists
+example codes and the CLI prints any code verbatim.
+
+D5. **Resolved identity.**
+
+- In versions mode: `pdfannex://paperless/<id>?version=<vid>`.
+- In current mode: `pdfannex://paperless/<id>`. The core pins the bytes. Exact recovery then re-downloads the current file, and the core's hash check fails if it changed (snapshot semantics of the standalone decision 0007).
+
+D6. **Checksums.** Paperless historically used MD5 for `checksum` and
+`archive_checksum`. The standalone contract assumed SHA-256 but never
+verified it against a real server, because pngx 0.12 is unreleased. The
+adapter therefore accepts 32-hex (MD5, `md5.sumhexa` in texlua) and 64-hex
+(SHA-256) values, compares the archive checksum, and falls back to the
+original checksum when the archive one is null. Anything else fails closed.
+This deviates from the standalone package on purpose; live verification
+remains open.
+
+D7. **Error mapping** (pngx `--json-errors`, last JSON line on stderr):
+
+| pngx code | Adapter code |
+|---|---|
+| `not_found` | `resource-not-found` |
+| `unauthorized` (pngx folds 401 and 403), `config_error` | `authentication-required` |
+| `network_error`, `timeout`, `io_error`, `server_error`, `scheme_mismatch`, `invalid_url`, timeouts | `temporarily-unavailable` |
+| anything else | `temporarily-unavailable` |
+
+`permission-denied` cannot be distinguished, because pngx folds 403 into
+`unauthorized`. Raw pngx messages are not echoed, since they may contain
+server details. Only the pngx code and exit status are reported.
+
+D8. **Artifacts and staging.** The core never deletes returned artifact
+paths (`cli/pdfannex` `prepare`). The adapter stages downloads in a private
+per-user directory, `$TMPDIR/pdfannex-paperless-<user>` (mode 0700 on POSIX,
+checked before use), or `PDFANNEX_PAPERLESS_STAGING`. At the start of each
+run it removes staged files older than one hour. Status downloads are
+deleted immediately. Failed downloads are removed before returning.
+
+D9. **Bounds.** Timeout `PDFANNEX_PAPERLESS_TIMEOUT` (default 120 s, POSIX
+via coreutils `timeout` when present, Windows via `WaitForExit`). Maximum
+artifact size `PDFANNEX_PAPERLESS_MAX_BYTES` (default 512 MiB). Metadata
+output is limited to 16 MiB.
+
+D10. **Batching.** A single `pngx documents versions <ids…>` call covers
+distinct ids. pngx fails the whole call when one id is missing, so on
+failure the adapter retries per id to isolate results. Downloads are per id,
+because `--file` accepts only one id.
+
+D12. **Extra request-level codes.** `unsupported-client` (pngx missing,
+too old or unparsable, or a version request without version support),
+`invalid-response` (malformed pngx metadata or checksum) and
+`invalid-artifact` (not a complete PDF, too large, or checksum mismatch).
+
+D13. **LuaTeX `os.execute`** returns the raw wait status (exit << 8), not
+Lua 5.3's `true, "exit", n`. `lib.run` decodes both. The core's
+`run_process` only tests for 0, so it is unaffected.
+
+D14. **Library file name.** `adapter-lib.lua` became
+`pdfannex-paperless-lib.lua`. Both this adapter and docstore install their
+helper library under `texmfscripts`. The kpathsea fallback lookup could
+otherwise load the other adapter's library.
+
+D11. **No commits yet.** Committing was not explicitly authorized. The
+repository has `git init` but no commits, and the template SHA above lets
+anyone reproduce the diff.
+
+D15. **Staging files and the CLI.** The core reads each artifact once, in
+`prepare`, and then never again, so a one-hour prune is safe. A `prepare`
+running longer than an hour would be the only conflict.
+
+D16. **`texlive_e2e.py` runs only in CI.** It calls `tlmgr install` into
+TEXMFDIST, which would modify the developer's own TeX installation.
+
+## Progress
+
+- [x] Baseline and provenance (above)
+- [x] Task 1: rename and pin v0.7.4
+- [x] Task 2: process boundary (`lib.run`, staging, MD5)
+- [x] Tasks 3 and 4: resolve and status (`test_paperless.py`, 37 tests)
+- [x] Task 5: `pdfannex-paperless.sty` and `test_integration.py` (11 tests, including the shipped examples)
+- [x] Task 6: packaging (`test_package.py`, 3 tests: CTAN and TDS installs,
+      latexmk with pdfLaTeX, XeLaTeX and LuaLaTeX, a `build` output
+      directory, offline rebuild, archive hygiene, name-collision check),
+      `e2e_ctan.py` locally, docs, examples, migration guide, CI renames
+
+## Verification evidence (2026-12-19, local)
+
+- `make test` exit 0: shellcheck (from a scratch venv) plus 5 + 37 + 11 + 3 tests.
+- `make conformance`: ok (fake pngx, 1339 present, 999999 absent).
+- `make package`: ok. The CTAN archive holds 8 files, with no template
+  identifiers, test secrets or test support files.
+- `python3 e2e_ctan.py <core zip> pdfannex-paperless-ctan.zip`: OK.
+- Mutation check: dropping `?version=` from resolved locators fails 3
+  integration and 2 module tests.
+- Real pngx 0.11.1 against an unreachable `127.0.0.1:9` (isolated config):
+  `temporarily-unavailable … network_error (exit 4)`; the token was not echoed.
+- Reference checkouts were not modified by this work (git status unchanged).
+
+## Not verified / open risks
+
+1. **No live Paperless.** Everything ran against the fake pngx. The
+   optional disposable Paperless and Redis suite (standalone
+   `docs/e2e-testing.md`) is not ported yet.
+2. **Version-aware mode is unverified against real pngx 0.12**, which is
+   unreleased. The JSON shape and checksum algorithm (MD5 vs SHA-256) come
+   from the standalone contract and Paperless history (D6).
+3. **Windows is untested.** The PowerShell runner was extended with
+   environment, stderr and timeout but has never run. CI has no Windows job.
+4. **macOS is untested.** Without coreutils `timeout`, pngx calls have no
+   time bound on POSIX systems that lack it.
+5. `texlive_e2e.py` and the GitHub workflows have not run (no remote, no
+   push).
+6. **No git commits exist** (D11). `testsupport/bin/pngx` needs its
+   executable bit kept when committed.
+
+## Next action
+
+Ask the user to review, then (with approval) make the initial commit
+(`git add -A` in this repository, which respects `.gitignore` for
+`docs/local/` and `build/`). Then decide on a remote and run CI, port the
+optional live Paperless suite, and verify version mode once pngx 0.12.0 is
+released.

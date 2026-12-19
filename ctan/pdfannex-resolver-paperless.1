@@ -1,0 +1,58 @@
+.TH PDFANNEX-RESOLVER-PAPERLESS 1
+.SH NAME
+pdfannex-resolver-paperless \- resolve pdfannex sources from Paperless-ngx through pngx
+.SH SYNOPSIS
+.B texlua pdfannex-resolver-paperless
+< request.json
+.SH DESCRIPTION
+.B pdfannex-resolver-paperless
+implements pdfannex Resolver Protocol 1 for the
+.B paperless
+scheme. It reads one JSON request from standard input and writes one JSON
+response to standard output; diagnostics go to standard error. It is run by
+the
+.BR pdfannex (1)
+CLI during
+.B prepare
+and
+.BR update ,
+never by TeX.
+.PP
+Sources are
+.IR pdfannex://paperless/ID ,
+.I pdfannex://paperless/ID?selector=latest
+and
+.IR pdfannex://paperless/ID?version=VERSION .
+With pngx 0.12.0 or later a current document resolves to its exact file
+version and the download is checked against Paperless's checksum. With
+pngx 0.11.x only the current PDF is available, and pdfannex pins its bytes.
+.SH ENVIRONMENT
+.TP
+.B PDFANNEX_PAPERLESS_PNGX
+pngx executable; default
+.B pngx
+on
+.BR PATH .
+.TP
+.B PDFANNEX_PAPERLESS_MODE
+.BR auto " (default), " current " or " versions .
+.TP
+.B PDFANNEX_PAPERLESS_TIMEOUT
+Seconds allowed for each pngx call; default 120.
+.TP
+.B PDFANNEX_PAPERLESS_MAX_BYTES
+Largest accepted PDF; default 536870912.
+.TP
+.B PDFANNEX_PAPERLESS_STAGING
+Private directory for downloads handed to pdfannex; default
+.IR $TMPDIR/pdfannex-paperless-$USER ,
+created with mode 0700. Files older than one hour are removed.
+.PP
+The Paperless server URL and token are pngx configuration
+.RB ( "pngx auth login" ,
+.BR PNGX_URL ,
+.BR PNGX_TOKEN );
+the resolver never reads, prints or stores them.
+.SH SEE ALSO
+.BR pdfannex (1),
+.BR pngx (1)

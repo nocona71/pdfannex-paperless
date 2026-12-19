@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""Deterministic stand-in for the `pngx` CLI, used only by the test suite.
+
+It is put first on an isolated PATH so the resolver never reaches a real
+Paperless-ngx account. Behavior comes from the JSON file named by
+FAKE_PNGX_STATE:
+
+{
+  "version": "0.12.0",            # printed by --version ("garbage" prints junk)
+  "checksum": "sha256" | "md5",   # how archive checksums are reported
+  "documents": {
+    "1339": {"current": 1654,
+             "versions": {"1653": {"pdf": "/abs/old.pdf"},
+                          "1654": {"pdf": "/abs/new.pdf",
+                                   "archive_checksum": null,  # optional override
+                                   "checksum": "..."}}}       # optional override
+  },
+  "fail": {"code": "unauthorized", "exit": 2,
+           "commands": ["versions", "download"], "ids": ["1339"]},
+  "sleep": 0,                     # seconds before answering (timeouts)
+  "download": "ok" | "invalid-pdf" | "truncated" | "empty" | "html" | "no-output",
+  "metadata": null                # raw text to print for `documents versions`
+}
+
+Every invocation is appended as one JSON line to FAKE_PNGX_LOG, with the
+argument vector and the PNGX_JSON_ERRORS value. Errors mimic pngx 0.11.1:
+a log line, then one JSON object on stderr, with pngx's exit statuses.
+The error text deliberately contains PNGX_URL and PNGX_TOKEN so tests can
+prove the resolver never echoes raw pngx messages.
+"""
+
+import hashlib
+import json
+import os
+from pathlib import Path
+import sys
+import time
+
+
+def log(argv):
+    path = os.environ.get("FAKE_PNGX_LOG")
+    if path:
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(json.dumps({"argv": argv,
+                                "json_errors": os.environ.get("PNGX_JSON_ERRORS")}) + "\n")
+
+
+def version_tuple(text):
+    try:
+        return tuple(int(x) for x in text.split("-")[0].split("."))
+    except ValueError:
+        return (0, 0, 0)
+
+
+def die(code, status, message="request failed"):
+    secret = f" url={os.environ.get('PNGX_URL', '')} token={os.environ.get('PNGX_TOKEN', '')}"
+    sys.stderr.write("2026-12-19T00:00:00Z  WARN pngx::config: using insecure HTTP connection\n")
+    sys.stderr.write(json.dumps({"code": code, "error": message + secret}) + "\n")
+    sys.exit(status)
+
+
+def usage(message):
+    sys.stderr.write(f"error: {message}\n\nUsage: pngx documents [OPTIONS] <COMMAND>\n")
+    sys.exit(2)
+
+
+def digest(data, algo):
+    return (hashlib.md5 if algo == "md5" else hashlib.sha256)(data).hexdigest()
+
+
+def main():
+    argv = sys.argv[1:]
+    log(argv)
+    state = json.loads(Path(os.environ["FAKE_PNGX_STATE"]).read_text())
+    time.sleep(state.get("sleep", 0))
+    version = state.get("version", "0.12.0")
+    if argv == ["--version"]:
+        print("this is not a version" if version == "garbage" else f"pngx {version}")
+        return
+    versioned = version_tuple(version) >= (0, 12, 0)
+    docs = state.get("documents", {})
+    fail = state.get("fail")
+
+    def maybe_fail(command, ids):
+        if fail and command in fail.get("commands", [command]) and (
+                not fail.get("ids") or set(ids) & set(fail["ids"])):
+            die(fail["code"], fail.get("exit", 1))
+
+    if argv[:2] == ["documents", "versions"]:
+        if not versioned:
+            usage("unrecognized subcommand 'versions'")
+        if argv[-2:] != ["--output", "json"] or len(argv) < 5:
+            usage("expected documents versions <ids...> --output json")
+        ids = argv[2:-2]
+        maybe_fail("versions", ids)
+        if state.get("metadata") is not None:
+            print(state["metadata"])
+            return
+        out = []
+        for doc_id in ids:
+            doc = docs.get(doc_id)
+            if doc is None:
+                die("not_found", 3, "Not found")
+            versions = []
+            for vid, v in sorted(doc["versions"].items(), key=lambda kv: int(kv[0])):
+                data = Path(v["pdf"]).read_bytes()
+                algo = state.get("checksum", "sha256")
+                versions.append({
+                    "id": int(vid),
+                    "checksum": v.get("checksum", digest(data, algo)),
+                    "archive_checksum": v.get("archive_checksum", digest(data, algo)),
+                    "is_current": int(vid) == doc["current"],
+                })
+            out.append({"document_id": int(doc_id), "versions": versions})
+        print(json.dumps(out))
+        return
+
+    if argv[:2] == ["documents", "download"]:
+        rest = argv[2:]
+        if "--original" in rest:
+            usage("the adapter must not request originals")
+        if len(rest) < 3 or rest[-2] != "--file":
+            usage("expected documents download <id> [--version <v>] --file <path>")
+        doc_id, target = rest[0], rest[-1]
+        vid = None
+        if rest[1:-2]:
+            if rest[1] != "--version" or len(rest) != 5:
+                usage("unexpected argument")
+            if not versioned:
+                usage("unexpected argument '--version' found")
+            vid = rest[2]
+        maybe_fail("download", [doc_id])
+        doc = docs.get(doc_id)
+        if doc is None:
+            die("not_found", 3, "Not found")
+        vid = vid or str(doc["current"])
+        if vid not in doc["versions"]:
+            die("not_found", 3, "Not found")
+        data = Path(doc["versions"][vid]["pdf"]).read_bytes()
+        mode = state.get("download", "ok")
+        if mode == "no-output":
+            return
+        data = {"ok": data, "invalid-pdf": b"not a PDF\n",
+                "truncated": data[: len(data) // 2], "empty": b"",
+                "html": b"<!DOCTYPE html><html><body>login</body></html>\n"}[mode]
+        Path(target).write_bytes(data)
+        return
+
+    usage("unrecognized subcommand")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,19 @@
+% pdfannex-paperless: Paperless-ngx documents as pdfannex annexes.
+%
+%   \includepaperless[<annex options>]{<document id>}{<title>}
+%
+% is \includeannex[<annex options>]{pdfannex://paperless/<document id>}{<title>}.
+% Use \includeannex with pdfannex://paperless/<id>?version=<vid> for one exact
+% file version. TeX never contacts Paperless: the pdfannex CLI runs the
+% pdfannex-resolver-paperless script during `pdfannex prepare' or `update'.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{pdfannex-paperless}[2026/12/19 v0.1.0 Paperless-ngx source for pdfannex] % x-release-please-version
+\RequirePackage{pdfannex}[2026/05/01]
+\makeatletter
+\@ifundefined{NewAnnexSource}
+  {\PackageError{pdfannex-paperless}
+     {pdfannex 0.2.0 or later is required}
+     {Update pdfannex to a release dated 2026/05/01 or later.}}
+  {\NewAnnexSource{\includepaperless}{paperless}}
+\makeatother
+\endinput

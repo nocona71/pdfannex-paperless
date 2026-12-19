@@ -1,0 +1,19 @@
+*.aux
+*.log
+*.out
+*.toc
+*.loa
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+build/
+/pdfannex-paperless-ctan.zip
+/ctan/pdfannex-paperless-doc.pdf
+missfont.log
+.DS_Store
+*.xdv
+.env
+__pycache__/
+
+# Local, private working notes (may contain machine paths)
+docs/local/

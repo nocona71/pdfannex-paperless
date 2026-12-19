@@ -1,0 +1,11 @@
+% Needs pngx 0.12.0 or later and Paperless-ngx 3.0.0 or later for the
+% explicit ?version= source; the other sources work with pngx 0.11.1.
+\documentclass{article}
+\usepackage{pdfannex-paperless}
+\begin{document}
+See Annex~\annexref{invoice} on page~\annexpageref{invoice}.
+\listofannexes
+\includeannex[label=contract]{contract.pdf}{Contract}
+\includepaperless[label=invoice,pages=1-2]{1339}{Invoice}
+\includeannex[label=historic]{pdfannex://paperless/1339?version=1654}{Earlier invoice}
+\end{document}

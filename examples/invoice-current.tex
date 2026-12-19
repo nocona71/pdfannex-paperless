@@ -1,0 +1,14 @@
+% Works with pngx 0.11.1 or later: current PDFs only.
+% Build: pdfannex init; pdflatex invoice-current; pdfannex prepare invoice-current.tex;
+%        pdflatex invoice-current; pdflatex invoice-current
+% (or latexmk with pdfannex's opt-in latexmk integration).
+\documentclass{article}
+\usepackage{pdfannex-paperless}
+\begin{document}
+\section*{Expense report}
+The invoice is Annex~\annexref{invoice} on page~\annexpageref{invoice}.
+\listofannexes
+\includeannex[label=receipt]{receipt.pdf}{Receipt}
+\includepaperless[label=invoice,pages=1-2]{1339}{Invoice}
+\includepaperless[pages=3]{1339}{Invoice, terms}
+\end{document}

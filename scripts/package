@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Packages the fixture skeleton package into CTAN and TDS archives. New
+# adapters should rename the file list below to match their own package name.
+root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+stage="$(mktemp -d)"
+trap 'rm -rf -- "$stage"' EXIT
+
+mkdir -p "$stage/ctan"
+cp "$root/build.lua" \
+  "$root/pdfannex-paperless.sty" \
+  "$root/pdfannex-resolver-paperless" \
+  "$root/pdfannex-paperless-lib.lua" \
+  "$stage/"
+cp "$root/ctan/LICENSE" \
+  "$root/ctan/README.md" \
+  "$root/ctan/pdfannex-paperless-doc.tex" \
+  "$root/ctan/pdfannex-resolver-paperless.1" \
+  "$stage/ctan/"
+
+(
+  cd "$stage"
+  l3build ctan
+)
+
+cp "$stage/pdfannex-paperless-ctan.zip" "$root/"
+mkdir -p "$root/build/distrib/tds"
+cp "$stage/build/distrib/tds/pdfannex-paperless.tds.zip" \
+  "$root/build/distrib/tds/"
+cp -p "$root/scripts/install-texmfhome-tds.sh" \
+  "$root/build/distrib/tds/"

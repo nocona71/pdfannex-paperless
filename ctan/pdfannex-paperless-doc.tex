@@ -1,0 +1,182 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\title{The \texttt{pdfannex-paperless} package\\[1ex]
+  \large Paperless-ngx documents as \texttt{pdfannex} annexes}
+\author{pdfannex-paperless contributors}
+\date{Version 0.1.0} % # x-release-please-version
+
+\begin{document}
+\maketitle
+
+\section{Purpose}
+
+\texttt{pdfannex-paperless} lets a \texttt{pdfannex} document include PDFs
+stored in a Paperless-ngx server. It adds one command:
+\begin{verbatim}
+\includepaperless[<annex options>]{<document id>}{<title>}
+\end{verbatim}
+It is \verb|\includeannex[...]{pdfannex://paperless/<id>}{<title>}|, so page
+selection, layouts, \verb|\listofannexes|, bookmarks and
+\verb|\annexref| work as for local files.
+
+TeX never contacts Paperless and needs no shell escape. The
+\texttt{pdfannex} CLI runs the adapter's resolver during
+\texttt{pdfannex prepare} and \texttt{pdfannex update}. The resolver
+downloads through the \href{https://github.com/lukasmalkmus/pngx}{pngx}
+client. The CLI stores each PDF by SHA-256 in \texttt{.pdfannex/} and
+records it in \texttt{pdfannex.lock}. A build then uses the stored copy,
+even offline, and never moves to a newer Paperless version on its own.
+
+\section{Requirements}
+
+\begin{tabular}{@{}ll@{}}
+\toprule
+Component & Version \\
+\midrule
+\texttt{pdfannex} & 0.2.0 or later (\verb|\NewAnnexSource|); tested with 0.7.4 \\
+\texttt{texlua} & TeX Live \\
+\texttt{pngx} & 0.11.1 or later: current PDFs \\
+& 0.12.0 or later and Paperless-ngx 3.0.0 or later: file versions \\
+\bottomrule
+\end{tabular}
+
+\medskip
+Documents that include only local PDFs need neither this package nor pngx.
+
+\section{Quick start}
+
+Configure pngx for your server once (\texttt{pngx auth login}). Then write:
+\begin{verbatim}
+\documentclass{article}
+\usepackage{pdfannex-paperless}
+\begin{document}
+See Annex~\annexref{invoice} on page~\annexpageref{invoice}.
+\listofannexes
+\includeannex[label=contract]{contract.pdf}{Contract}
+\includepaperless[label=invoice,pages=1-2]{1339}{Invoice}
+\end{document}
+\end{verbatim}
+and build it with the \texttt{pdfannex} workflow:
+\begin{verbatim}
+pdfannex init                 # once per project
+pdflatex document             # records the requested sources
+pdfannex prepare document.tex # downloads and locks them
+pdflatex document
+pdflatex document
+\end{verbatim}
+With the opt-in \texttt{latexmk} integration of \texttt{pdfannex}
+(\texttt{pdfannex\_latexmkrc}), \texttt{latexmk document.tex} runs these
+steps for you.
+
+\section{Sources}
+
+\begin{tabular}{@{}ll@{}}
+\toprule
+Source & Meaning \\
+\midrule
+\texttt{pdfannex://paperless/1339} & the current PDF of document 1339 \\
+\texttt{pdfannex://paperless/1339?selector=latest} & the same \\
+\texttt{pdfannex://paperless/1339?version=1654} & exactly file version 1654 \\
+\bottomrule
+\end{tabular}
+
+\medskip
+Write an exact version with \verb|\includeannex|:
+\verb|\includeannex{pdfannex://paperless/1339?version=1654}{Earlier invoice}|.
+Document and version ids are positive decimal numbers. Any other form, and
+any other option, is rejected before pngx runs.
+
+\subsection{Versions and snapshots}
+
+With pngx 0.12.0 or later, a current document is locked as its exact file
+version, for example \texttt{pdfannex://paperless/1339?version=1654}. The
+download is checked against the checksum Paperless reports (MD5 or
+SHA-256). If the stored PDF is lost, \texttt{pdfannex prepare} downloads that
+exact version again.
+
+pngx 0.11.x can download only the current PDF. The lock then records the
+unversioned source and the PDF's SHA-256: a \emph{snapshot}. If the stored PDF
+is lost after the document changed in Paperless, the snapshot cannot be
+restored, and \texttt{pdfannex prepare} fails with a hash mismatch instead
+of using different content. Keep \texttt{.pdfannex/} (or a backup of it)
+for as long as you need to rebuild such documents.
+
+\subsection{Updates}
+
+\texttt{pdfannex status document.tex} reports
+\texttt{update-available} when Paperless has a newer current version, or
+different bytes for a snapshot. An explicit \texttt{?version=} source stays
+\texttt{up-to-date}. Accept updates with \texttt{pdfannex update
+document.tex}; if any download fails, the previous lock and map are kept.
+
+\section{Configuration}
+
+The Paperless URL and token are pngx configuration
+(\texttt{pngx auth login}, \texttt{PNGX\_URL}, \texttt{PNGX\_TOKEN}); they
+never appear in the document, the lock or the resolver's messages. The
+resolver reads these environment variables:
+
+\begin{tabular}{@{}lp{0.55\linewidth}@{}}
+\toprule
+Variable & Meaning \\
+\midrule
+\texttt{PDFANNEX\_PAPERLESS\_PNGX} & pngx executable (default: \texttt{pngx} on \texttt{PATH}) \\
+\texttt{PDFANNEX\_PAPERLESS\_MODE} & \texttt{auto} (default), \texttt{current} or \texttt{versions}; \texttt{current} helps with pngx 0.12 and a Paperless older than 3.0 \\
+\texttt{PDFANNEX\_PAPERLESS\_TIMEOUT} & seconds per pngx call (default 120) \\
+\texttt{PDFANNEX\_PAPERLESS\_MAX\_BYTES} & largest accepted PDF (default 512\,MiB) \\
+\texttt{PDFANNEX\_PAPERLESS\_STAGING} & private download directory (default \texttt{\$TMPDIR/pdfannex-paperless-\$USER}, mode 0700) \\
+\bottomrule
+\end{tabular}
+
+\section{Storage and privacy}
+
+Downloaded PDFs are copied into the project's \texttt{.pdfannex/objects/}.
+They are as sensitive as the Paperless documents: protect that directory,
+and decide deliberately whether to commit it to version control. The lock
+contains document ids, version ids and SHA-256 digests, not titles or
+contents. Staged downloads are removed after one hour.
+
+\section{Troubleshooting}
+
+\begin{tabular}{@{}lp{0.6\linewidth}@{}}
+\toprule
+Message & What to do \\
+\midrule
+\texttt{unsupported-client} & install pngx 0.11.1 or later, or 0.12.0 for \texttt{?version=} \\
+\texttt{authentication-required} & run \texttt{pngx auth login}; pngx reports 401 and 403 alike \\
+\texttt{resource-not-found} & check the document or version id in Paperless \\
+\texttt{temporarily-unavailable} & server unreachable or slow; retry, or raise the timeout \\
+\texttt{invalid-artifact} & Paperless did not return a complete PDF matching its checksum \\
+\texttt{invalid-response} & unexpected pngx output; check the pngx version \\
+\texttt{hash mismatch} & the document changed after a snapshot lock; see above \\
+\bottomrule
+\end{tabular}
+
+\section{Migrating from \texttt{paperlessngx}}
+
+The standalone \texttt{paperlessngx} package uses
+\verb|\paperlessattachment[<pdfpages options>]{<id>}{<version>}|. Its second
+argument is an optional version, while \verb|\includepaperless| takes a
+title, so the commands are not aliases. Translate them by hand:
+
+\begin{tabular}{@{}ll@{}}
+\toprule
+\texttt{paperlessngx} & \texttt{pdfannex-paperless} \\
+\midrule
+\verb|\paperlessattachment{1339}| & \verb|\includepaperless{1339}{Invoice}| \\
+\verb|\paperlessattachment[pages=1-2]{1339}{1654}| &
+\verb|\includeannex[pages=1-2]{pdfannex://paperless/1339?version=1654}{Invoice}| \\
+\bottomrule
+\end{tabular}
+
+\medskip
+Keep the old \texttt{*.paperless.lock} files and caches until the new build
+is checked; a fresh lookup cannot prove that today's Paperless content
+equals what an old document used. The repository's
+\texttt{docs/migration.md} describes the checks.
+
+\end{document}

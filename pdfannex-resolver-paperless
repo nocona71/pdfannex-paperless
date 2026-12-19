@@ -1,0 +1,529 @@
+#!/usr/bin/env texlua
+-- pdfannex-resolver-paperless: Resolver Protocol 1 (pdfannex spec/08) for
+-- Paperless-ngx documents, reached only through the pngx command-line client.
+--
+--   pdfannex://paperless/<id>                  the document's current PDF
+--   pdfannex://paperless/<id>?selector=latest  the same, spelled out
+--   pdfannex://paperless/<id>?version=<vid>    one exact file version
+--
+-- With pngx 0.12.0 or later ("versions" mode) a floating source resolves to
+-- pdfannex://paperless/<id>?version=<vid>, and the download is checked
+-- against Paperless's checksum. With pngx 0.11.x ("current" mode) only the
+-- current PDF can be fetched; the resolved locator stays unversioned and the
+-- pdfannex CLI pins its bytes by SHA-256.
+--
+-- pngx owns the server URL and credentials. This resolver reads only:
+--   PDFANNEX_PAPERLESS_PNGX       pngx executable (default: pngx on PATH)
+--   PDFANNEX_PAPERLESS_MODE       auto (default), current or versions
+--   PDFANNEX_PAPERLESS_TIMEOUT    seconds per pngx call (default 120)
+--   PDFANNEX_PAPERLESS_MAX_BYTES  largest accepted PDF (default 536870912)
+--   PDFANNEX_PAPERLESS_STAGING    private download directory (default:
+--                                 $TMPDIR/pdfannex-paperless-$USER, mode 0700)
+--
+-- Hashing, the artifact store and pdfannex.lock belong to the pdfannex CLI.
+local script_dir = (arg[0] or ""):match("^(.*)[/\\][^/\\]*$") or "."
+local support = script_dir
+local probe = io.open(support .. "/pdfannex-paperless-lib.lua", "r")
+if probe then
+  probe:close()
+else
+  kpse.set_program_name("latex")
+  local found = kpse.find_file("pdfannex-paperless-lib.lua", "texmfscripts")
+  if found then support = found:match("^(.*)[/\\][^/\\]+$") or support end
+end
+package.path = support .. "/?.lua;" .. package.path
+local lib = require("pdfannex-paperless-lib")
+
+local VERSION = "0.1.0" -- x-release-please-version
+local SCHEME = "paperless"
+local PREFIX = "pdfannex://" .. SCHEME .. "/"
+local MIN_CLIENT = { 0, 11, 1 }
+local VERSIONS_CLIENT = { 0, 12, 0 }
+local MAX_METADATA = 16 * 1024 * 1024
+local STAGING_MAX_AGE = 3600
+
+local function env_number(name, default)
+  local n = tonumber(os.getenv(name) or "")
+  if n and n > 0 then return n end
+  return default
+end
+
+local config = {
+  pngx = os.getenv("PDFANNEX_PAPERLESS_PNGX") or "pngx",
+  mode = os.getenv("PDFANNEX_PAPERLESS_MODE") or "auto",
+  timeout = env_number("PDFANNEX_PAPERLESS_TIMEOUT", 120),
+  max_bytes = env_number("PDFANNEX_PAPERLESS_MAX_BYTES", 512 * 1024 * 1024),
+  staging = os.getenv("PDFANNEX_PAPERLESS_STAGING"),
+}
+
+local function reply(obj) io.stdout:write(lib.json_encode(obj), "\n") end
+local function fail(id, code, message) return { id = id, error = { code = code, message = message } } end
+local function note(message) io.stderr:write("pdfannex-resolver-paperless: ", message, "\n") end
+
+---------------------------------------------------------------- locators
+local function positive_id(s)
+  return s and #s <= 10 and s:match("^[1-9]%d*$") ~= nil
+end
+
+-- Returns { id, version|nil } or nil, code, message. Nothing here runs a process.
+local function parse_source(source)
+  if type(source) ~= "string" or #source > 128 or source:sub(1, #PREFIX) ~= PREFIX then
+    return nil, "invalid-source", "expected " .. PREFIX .. "<document id>"
+  end
+  local id, query = source:sub(#PREFIX + 1):match("^([^?]*)(.*)$")
+  if not positive_id(id) then
+    return nil, "invalid-source", "the document id must be a positive decimal number"
+  end
+  if query == "" then return { id = id } end
+  query = query:sub(2)
+  if not query:match("^[%w=&]+$") then
+    return nil, "invalid-source", "malformed query in " .. source
+  end
+  local key, value = query:match("^(%a+)=([^&=]*)$")
+  if not key then
+    return nil, "unsupported-source-option", "exactly one option is allowed: selector=latest or version=<id>"
+  end
+  if key == "selector" and value == "latest" then return { id = id } end
+  if key == "version" then
+    if not positive_id(value) then
+      return nil, "invalid-source", "the version must be a positive decimal number"
+    end
+    return { id = id, version = value }
+  end
+  return nil, "unsupported-source-option", "unsupported option " .. key .. "=" .. value
+end
+
+local function locator(id, version)
+  return PREFIX .. id .. (version and ("?version=" .. version) or "")
+end
+
+---------------------------------------------------------------- pngx
+local PNGX_CODES = {
+  not_found = "resource-not-found",
+  unauthorized = "authentication-required", -- pngx folds HTTP 401 and 403
+  config_error = "authentication-required",
+}
+
+local function scratch()
+  return os.tmpname()
+end
+
+local function read_limited(path, limit)
+  local size = lfs.attributes(path, "size")
+  if not size or size > limit then return nil, size end
+  return lib.read_file(path), size
+end
+
+-- Runs pngx with JSON errors. Returns stdout text (when capture is set) or
+-- true; on failure nil, protocol code, message. Raw pngx messages are never
+-- passed on: they may carry server details.
+local function pngx(args, capture)
+  local out, err = capture and scratch() or nil, scratch()
+  local argv = { config.pngx_path }
+  for _, a in ipairs(args) do argv[#argv + 1] = a end
+  local ok, status, timed_out = lib.run(argv, { stdout = out, stderr = err, timeout = config.timeout,
+                                               env = { PNGX_JSON_ERRORS = "true" } })
+  local errtext = read_limited(err, MAX_METADATA) or ""
+  os.remove(err)
+  local text
+  if out then
+    text = read_limited(out, MAX_METADATA)
+    os.remove(out)
+  end
+  local what = "pngx " .. args[1] .. " " .. (args[2] or "")
+  if timed_out then
+    return nil, "temporarily-unavailable", what .. " timed out after " .. config.timeout .. " s", true
+  end
+  if not ok then
+    local code
+    for line in errtext:gmatch("[^\r\n]+") do
+      local parsed, value = pcall(lib.json_decode, line)
+      if parsed and type(value) == "table" and type(value.code) == "string" then code = value.code end
+    end
+    if code then
+      return nil, PNGX_CODES[code] or "temporarily-unavailable",
+             what .. " failed: " .. code:gsub("[^%w_]", "") .. " (exit " .. status .. ")"
+    end
+    return nil, "temporarily-unavailable", what .. " failed with exit status " .. status
+  end
+  if capture and not text then
+    return nil, "invalid-response", what .. " produced no readable output or too much output"
+  end
+  return text or true
+end
+
+local function at_least(v, min)
+  for i = 1, 3 do
+    if v[i] ~= min[i] then return v[i] > min[i] end
+  end
+  return true
+end
+
+-- Decides once per run whether pngx can list and fetch file versions.
+local mode_result
+local function client_mode()
+  if mode_result then return table.unpack(mode_result) end
+  local function decide()
+    local wanted = config.mode
+    if wanted ~= "auto" and wanted ~= "current" and wanted ~= "versions" then
+      return nil, "unsupported-client", "PDFANNEX_PAPERLESS_MODE must be auto, current or versions"
+    end
+    config.pngx_path = lib.which(config.pngx)
+    if not config.pngx_path then
+      return nil, "unsupported-client", "pngx was not found; install pngx 0.11.1 or later "
+        .. "or set PDFANNEX_PAPERLESS_PNGX"
+    end
+    local text, code, message, timed_out = pngx({ "--version" }, true)
+    if not text then return nil, timed_out and code or "unsupported-client", message end
+    local a, b, c = text:match("pngx%s+v?(%d+)%.(%d+)%.(%d+)")
+    if not a then
+      return nil, "unsupported-client", "cannot determine the pngx version from 'pngx --version'"
+    end
+    local v = { tonumber(a), tonumber(b), tonumber(c) }
+    local found = table.concat(v, ".")
+    if not at_least(v, MIN_CLIENT) then
+      return nil, "unsupported-client", "pngx 0.11.1 or later is required, found " .. found
+    end
+    local capable = at_least(v, VERSIONS_CLIENT)
+    if wanted == "versions" and not capable then
+      return nil, "unsupported-client", "PDFANNEX_PAPERLESS_MODE=versions needs pngx 0.12.0 or later, found " .. found
+    end
+    if wanted == "current" or (wanted == "auto" and not capable) then return "current" end
+    return "versions"
+  end
+  mode_result = { decide() }
+  return table.unpack(mode_result)
+end
+
+local staging_result
+local function staging()
+  if not staging_result then
+    local dir, message = lib.staging_dir(config.staging)
+    if dir then
+      lib.prune(dir, STAGING_MAX_AGE)
+      staging_result = { dir }
+    else
+      staging_result = { nil, "temporarily-unavailable", "cannot use the staging directory: " .. message }
+    end
+  end
+  return table.unpack(staging_result)
+end
+
+---------------------------------------------------------------- metadata
+local function checksum_of(v)
+  local value = v.archive_checksum
+  if value == nil then value = v.checksum end
+  if type(value) ~= "string" then return nil end
+  value = value:lower()
+  if value:match("^%x+$") and (#value == 32 or #value == 64) then return value end
+  return nil
+end
+
+-- Validates `pngx documents versions` output for the given ids.
+-- Returns id -> { current = version|nil, byid = vid -> version } or nil, message.
+local function parse_versions(text, ids)
+  local ok, data = pcall(lib.json_decode, text)
+  if not ok or type(data) ~= "table" or data[1] == nil and next(data) ~= nil then
+    return nil, "pngx returned invalid version metadata"
+  end
+  local docs = {}
+  for _, entry in ipairs(data) do
+    if type(entry) ~= "table" or math.type(entry.document_id) ~= "integer"
+       or type(entry.versions) ~= "table" then
+      return nil, "pngx returned invalid version metadata"
+    end
+    local doc = { byid = {}, currents = 0 }
+    for _, v in ipairs(entry.versions) do
+      if type(v) ~= "table" or math.type(v.id) ~= "integer" or v.id <= 0
+         or type(v.is_current) ~= "boolean" then
+        return nil, "pngx returned an invalid file version entry"
+      end
+      local vid = tostring(v.id)
+      doc.byid[vid] = v
+      if v.is_current then doc.current = vid; doc.currents = doc.currents + 1 end
+    end
+    docs[tostring(entry.document_id)] = doc
+  end
+  for _, id in ipairs(ids) do
+    if not docs[id] then return nil, "pngx returned no file versions for document " .. id end
+  end
+  return docs
+end
+
+-- One batched call for all ids; pngx fails the whole call when one id is
+-- missing, so not_found is retried per id to isolate it.
+local function fetch_versions(ids)
+  local args = { "documents", "versions" }
+  for _, id in ipairs(ids) do args[#args + 1] = id end
+  args[#args + 1] = "--output"
+  args[#args + 1] = "json"
+  local text, code, message = pngx(args, true)
+  local result = {}
+  if text then
+    local docs, perr = parse_versions(text, ids)
+    for _, id in ipairs(ids) do
+      result[id] = docs and { doc = docs[id] } or { code = "invalid-response", message = perr }
+    end
+  elseif code == "resource-not-found" and #ids > 1 then
+    for _, id in ipairs(ids) do result[id] = fetch_versions({ id })[id] end
+  else
+    for _, id in ipairs(ids) do result[id] = { code = code, message = message } end
+  end
+  return result
+end
+
+-- Picks the version for a request: the exact one or the unique current one.
+-- Returns version table, vid or nil, code, message.
+local function pick(doc, id, vid)
+  if vid then
+    local v = doc.byid[vid]
+    if not v then return nil, "resource-not-found", "document " .. id .. " has no file version " .. vid end
+    return v, vid
+  end
+  if doc.currents ~= 1 then
+    return nil, "invalid-response", "document " .. id .. " does not have exactly one current file version"
+  end
+  return doc.byid[doc.current], doc.current
+end
+
+---------------------------------------------------------------- downloads
+-- Downloads to a fresh staging file and validates it. expected is an MD5 or
+-- SHA-256 hex digest, or nil. Returns path, data or nil, code, message;
+-- nothing is left behind on failure.
+local function download(id, vid, expected)
+  local dir, code, message = staging()
+  if not dir then return nil, code, message end
+  local path = lib.unique_path(dir, id .. "-" .. (vid or "current"), ".pdf")
+  if not path then return nil, "temporarily-unavailable", "cannot create a staging file" end
+  local args = { "documents", "download", id }
+  if vid then args[#args + 1] = "--version"; args[#args + 1] = vid end
+  args[#args + 1] = "--file"
+  args[#args + 1] = path
+  local ok
+  ok, code, message = pngx(args, false)
+  local function reject(c, m) os.remove(path); return nil, c, m end
+  if not ok then return reject(code, message) end
+  local data, size = read_limited(path, config.max_bytes)
+  local what = "document " .. id .. (vid and (" version " .. vid) or "")
+  if not size then return reject("invalid-artifact", "pngx wrote no file for " .. what) end
+  if not data then return reject("invalid-artifact", what .. " exceeds PDFANNEX_PAPERLESS_MAX_BYTES") end
+  if not lib.looks_like_pdf(data) then
+    return reject("invalid-artifact", what .. " is not a complete PDF")
+  end
+  if expected then
+    local actual = #expected == 32 and lib.md5_hex(data) or lib.sha256_hex(data)
+    if actual ~= expected then
+      return reject("invalid-artifact", what .. " does not match the checksum reported by Paperless")
+    end
+  end
+  return path, data
+end
+
+---------------------------------------------------------------- operations
+-- Shared setup: parse every request, then staging and client checks once.
+local function prepare_batch(requests, parse_extra)
+  local parsed, failed = {}, {}
+  local any = false
+  for i, req in ipairs(requests) do
+    local src, code, message = parse_source(req.source)
+    if src then
+      parsed[i] = src
+      if parse_extra then parse_extra(i, req, src) end
+      any = true
+    else
+      failed[i] = fail(req.id, code, message)
+    end
+  end
+  local mode, code, message
+  if any then
+    local dir
+    dir, code, message = staging()
+    if dir then mode, code, message = client_mode() end
+  end
+  return parsed, failed, mode, code, message
+end
+
+local function resolve_all(requests)
+  local results = {}
+  local parsed, failed, mode, code, message = prepare_batch(requests)
+  local need = {}
+  for i, req in ipairs(requests) do
+    local src = parsed[i]
+    if failed[i] then
+      results[i] = failed[i]
+    elseif not mode then
+      results[i] = fail(req.id, code, message)
+    elseif mode == "current" and src.version then
+      results[i] = fail(req.id, "unsupported-client",
+        "explicit file versions need pngx 0.12.0 or later and Paperless-ngx 3.0.0 or later")
+    elseif mode == "versions" and not need[src.id] then
+      need[src.id] = true
+      need[#need + 1] = src.id
+    end
+  end
+  local meta = #need > 0 and fetch_versions(need) or {}
+  local cache = {}
+  for i, req in ipairs(requests) do
+    if not results[i] then
+      local src = parsed[i]
+      local key, vid, expected
+      local m = meta[src.id]
+      local ok = true
+      if mode == "versions" then
+        if not m.doc then
+          results[i] = fail(req.id, m.code, m.message); ok = false
+        else
+          local v, c, msg = pick(m.doc, src.id, src.version)
+          if not v then
+            results[i] = fail(req.id, c, msg); ok = false
+          else
+            vid = c
+            expected = checksum_of(v)
+            if not expected then
+              results[i] = fail(req.id, "invalid-response",
+                "Paperless reported no usable checksum for document " .. src.id .. " version " .. vid)
+              ok = false
+            end
+          end
+        end
+      end
+      if ok then
+        key = src.id .. "/" .. (vid or "current")
+        if not cache[key] then cache[key] = { download(src.id, vid, expected) } end
+        local path, c, msg = table.unpack(cache[key])
+        if path then
+          results[i] = { id = req.id, resolved = locator(src.id, vid), artifact = { path = path } }
+        else
+          results[i] = fail(req.id, c, msg)
+        end
+      end
+    end
+  end
+  return results
+end
+
+-- Parses req.resolved for the same document. Returns { version|nil } or nil.
+local function locked_of(req, src)
+  local r = type(req.resolved) == "string" and parse_source(req.resolved)
+  if not r or r.id ~= src.id then return nil end
+  return r
+end
+
+local function compare_bytes(req, data)
+  return { id = req.id, state = lib.sha256_hex(data) == req.lockedSha256 and "up-to-date" or "update-available" }
+end
+
+local function status_all(requests)
+  local results = {}
+  local locked = {}
+  local parsed, failed, mode, code, message = prepare_batch(requests, function(i, req, src)
+    locked[i] = locked_of(req, src)
+  end)
+  local need = {}
+  for i, req in ipairs(requests) do
+    local src = parsed[i]
+    if failed[i] then
+      results[i] = failed[i]
+    elseif not locked[i] then
+      results[i] = { id = req.id, state = "unknown" }
+    elseif not mode then
+      results[i] = fail(req.id, code, message)
+    elseif locked[i].version and mode == "versions" and not need[src.id] then
+      need[src.id] = true
+      need[#need + 1] = src.id
+    end
+  end
+  local meta = #need > 0 and fetch_versions(need) or {}
+  for i, req in ipairs(requests) do
+    if not results[i] then
+      local src, lock = parsed[i], locked[i]
+      if lock.version and mode == "versions" then
+        local m = meta[src.id]
+        if not m.doc then
+          results[i] = fail(req.id, m.code, m.message)
+        elseif not m.doc.byid[lock.version] then
+          results[i] = fail(req.id, "resource-not-found",
+            "locked version " .. lock.version .. " of document " .. src.id .. " no longer exists")
+        elseif not src.version and m.doc.currents == 1 and m.doc.current ~= lock.version then
+          results[i] = { id = req.id, state = "update-available" }
+        elseif not src.version and m.doc.currents ~= 1 then
+          results[i] = fail(req.id, "invalid-response",
+            "document " .. src.id .. " does not have exactly one current file version")
+        elseif type(req.lockedSha256) ~= "string" then
+          results[i] = { id = req.id, state = "up-to-date" }
+        else
+          local expected = checksum_of(m.doc.byid[lock.version])
+          if expected and #expected == 64 then
+            results[i] = { id = req.id, state = expected == req.lockedSha256 and "up-to-date" or "update-available" }
+          else
+            -- MD5 cannot be compared with the locked SHA-256: fetch the bytes.
+            local path, data_or_code, msg = download(src.id, lock.version, expected)
+            if path then
+              os.remove(path)
+              results[i] = compare_bytes(req, data_or_code)
+            else
+              results[i] = fail(req.id, data_or_code, msg)
+            end
+          end
+        end
+      elseif src.version then
+        -- An explicitly versioned source cannot be checked without versions.
+        results[i] = fail(req.id, "unsupported-client",
+          "checking an explicit file version needs pngx 0.12.0 or later")
+      elseif type(req.lockedSha256) ~= "string" then
+        results[i] = { id = req.id, state = "unknown" }
+      else
+        -- Snapshot lock, or versioned lock with a current-only client:
+        -- compare the current bytes with the locked digest.
+        local path, data_or_code, msg = download(src.id, nil, nil)
+        if path then
+          os.remove(path)
+          results[i] = compare_bytes(req, data_or_code)
+        else
+          results[i] = fail(req.id, data_or_code, msg)
+        end
+      end
+    end
+  end
+  return results
+end
+
+-- ---------------------------------------------------------------------------
+-- Protocol plumbing (from pdfannex-adapter-template).
+-- ---------------------------------------------------------------------------
+
+local ok, request = pcall(lib.json_decode, io.stdin:read("a"))
+if not ok or type(request) ~= "table" then
+  note("malformed request")
+  reply({ error = { code = "malformed-request", message = "stdin is not a JSON object" } })
+  os.exit(1)
+end
+
+local op = request.operation
+if op == "describe" then
+  reply({ resolver = { name = SCHEME, version = VERSION }, protocolVersions = { 1 },
+          schemes = { SCHEME }, capabilities = { "resolve", "status" } })
+elseif op == "resolve" or op == "status" then
+  if request.protocolVersion ~= 1 then
+    reply({ error = { code = "unsupported-protocol", message = "only protocol version 1 is supported" } })
+    os.exit(1)
+  end
+  if type(request.requests) ~= "table" then
+    reply({ error = { code = "invalid-request", message = "requests must be an array" } })
+    os.exit(1)
+  end
+  for _, req in ipairs(request.requests) do
+    if type(req) ~= "table" then
+      reply({ error = { code = "invalid-request", message = "each request must be an object" } })
+      os.exit(1)
+    end
+  end
+  local results = (op == "resolve" and resolve_all or status_all)(request.requests)
+  for _, r in ipairs(results) do
+    if r.error then note((r.id and tostring(r.id) or "?") .. ": " .. r.error.code .. ": " .. r.error.message) end
+  end
+  reply({ protocolVersion = 1, results = results })
+else
+  reply({ error = { code = "invalid-request", message = "unknown operation: " .. tostring(op) } })
+  os.exit(1)
+end

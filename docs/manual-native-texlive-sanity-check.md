@@ -1,0 +1,68 @@
+# Install into your TeX Live user tree
+
+This installs the pinned `pdfannex` core and this adapter into your personal
+TeX tree (`TEXMFHOME`) without `sudo`, then builds a real document against
+your own Paperless-ngx server. Unlike `texlive_e2e.py`, which uses a
+throwaway tree and `tlmgr`, this install persists.
+
+The installer beside each TDS ZIP records what it installs, runs `mktexlsr`,
+and refuses to overwrite files it did not install. If you extracted a
+`pdfannex` TDS ZIP by hand before, remove those files first, or use a
+separate user tree (third argument of `install`).
+
+## Build the archives
+
+No release of this adapter is published yet, so build both archives from a
+checkout:
+
+```bash
+make core-dependency   # downloads and verifies pdfannex v0.7.4
+make package           # builds pdfannex-paperless's CTAN and TDS archives
+mkdir -p /tmp/pdfannex-artifacts/core
+python3 - <<'PY'
+import shutil
+from core_dependency import TDS_ARCHIVE
+shutil.copy2(TDS_ARCHIVE, "/tmp/pdfannex-artifacts/core/pdfannex.tds.zip")
+shutil.copy2("scripts/install-texmfhome-tds.sh", "/tmp/pdfannex-artifacts/core/")
+PY
+```
+
+## Install and uninstall
+
+```bash
+CORE=/tmp/pdfannex-artifacts/core
+ADAPTER=build/distrib/tds
+bash "$CORE/install-texmfhome-tds.sh" install "$CORE/pdfannex.tds.zip"
+bash "$ADAPTER/install-texmfhome-tds.sh" install "$ADAPTER/pdfannex-paperless.tds.zip"
+kpsewhich pdfannex.sty pdfannex-paperless.sty
+kpsewhich -format=texmfscripts pdfannex pdfannex-resolver-paperless
+```
+
+If `pdfannex` is not on `PATH` afterwards, run it as
+`texlua "$(kpsewhich -format=texmfscripts pdfannex)"`. The CLI finds
+`pdfannex-resolver-paperless` on `PATH` or in the TeX scripts tree.
+
+To remove both, uninstall the adapter first:
+
+```bash
+bash "$ADAPTER/install-texmfhome-tds.sh" uninstall "$ADAPTER/pdfannex-paperless.tds.zip"
+bash "$CORE/install-texmfhome-tds.sh" uninstall "$CORE/pdfannex.tds.zip"
+```
+
+## Build a document
+
+Configure pngx once (`pngx auth login`) and check it with
+`pngx documents get <id>`. Then, in a project directory, enable the optional
+latexmk integration as described in
+[pdfannex's latexmk integration guide](https://github.com/nocona71/pdfannex/blob/main/docs/latexmk-integration.md)
+and run:
+
+```bash
+latexmk -pdf project.tex
+```
+
+The first run creates `pdfannex.lock`, downloads the Paperless PDFs after the
+discovery pass and reruns LaTeX until references converge. Later builds use
+`.pdfannex/` without contacting Paperless; `pdfannex status project.tex`
+reports newer versions and `pdfannex update project.tex` accepts them.
+`test_package.py` automates the same check against the fake pngx.

@@ -1,0 +1,16 @@
+{
+  "packages": {
+    ".": {
+      "release-type": "simple",
+      "package-name": "pdfannex-paperless",
+      "include-v-in-tag": true,
+      "bump-minor-pre-major": true,
+      "extra-files": [
+        "VERSION",
+        "pdfannex-paperless.sty",
+        "pdfannex-resolver-paperless",
+        "ctan/pdfannex-paperless-doc.tex"
+      ]
+    }
+  }
+}
