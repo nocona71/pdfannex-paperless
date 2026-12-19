@@ -13,7 +13,7 @@ contains machine paths).
 | Input | Exact reference |
 |---|---|
 | Template | `nocona71/pdfannex-adapter-template` `1937f6607963df416a5b29830340008d36ec040f` (2026-10-07), copied with `git archive`, fresh history |
-| Core release pin | `pdfannex-v0.7.4`, `pdfannex-ctan-v0.7.4.zip`, SHA-256 `2b16ead60fbf51d5129698b5c059c94a44c9fc81d63c8d6466488df00cc0d122` (downloaded with `gh release download`; the CLI in the zip is byte-identical to `cli/pdfannex` at the tag) |
+| Core release pin | `pdfannex-v0.7.5`, `pdfannex-ctan-v0.7.5.zip`, SHA-256 `f7b8f5169954c8d07be6411f98612d209e35752ef9045a3eb357dbf30cbb27cf` (downloaded with `gh release download`; the CLI in the zip is byte-identical to `cli/pdfannex` at the tag) |
 | Template's original pin | `pdfannex-v0.5.1` (CLI byte-identical to v0.7.4; only `pdfannex.sty` and spec wording differ) |
 | Behavior reference | `nocona71/paperlessngx-latex` `5eaa05c` (Perl resolver, `docs/pngx-contract.md`, decision 0007) |
 | pngx | 0.11.1 installed locally; latest release 0.11.5; 0.12.0 (file versions) unreleased |
@@ -27,7 +27,7 @@ Python 3.12.3 · GNU Make 4.3 · curl 8.5.0 · pngx 0.11.1 · shellcheck 0.12.0
 was used) · actionlint missing (CI only).
 
 The user tree has an older `pdfannex.sty` in `texmf-local` that differs
-from the v0.7.4 release. Tests put the pinned release first on `TEXINPUTS`;
+from the pinned core release. Tests put the pinned release first on `TEXINPUTS`;
 never rely on `kpsewhich pdfannex.sty` in tests.
 
 Unchanged template, pinned v0.5.1: `make core-dependency`, `make test-fast`
@@ -42,8 +42,10 @@ D1. **Names.** Package `pdfannex-paperless`, scheme `paperless`, resolver
 naming rule. The docstore adapter uses `\includedoc`/`docstore`, so there is no
 collision.
 
-D2. **Core pin v0.7.4.** The CLI is identical to the template's v0.5.1, the
-package is newer, and it is the latest release. The supported minimum for
+D2. **Core pin v0.7.5.** Pinned to v0.7.4 until the class-neutral
+list-heading fix (nocona71/pdfannex#54) made `\listofannexes` work in letter
+classes. The CLI is identical to the template's v0.5.1, the package is newer,
+and it is the latest release. The supported minimum for
 users stays "a pdfannex with `\NewAnnexSource`" (checked at load time).
 
 D3. **Locators.** `pdfannex://paperless/<id>` (current document),

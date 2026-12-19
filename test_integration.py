@@ -269,6 +269,19 @@ class Integration(unittest.TestCase):
             self.assertIn("INVONE", text)
             self.assertIn(expected, text)
 
+    def test_letter_example_builds_with_enclosure_list(self):
+        """The list heading must work in a class without \\section (scrlttr2)."""
+        self.assertEqual(self.cli("init").returncode, 0)
+        self.fake.set(version="0.11.1")
+        self.fake.add_version(1339, 1655, self.inv)
+        shutil.copy(HERE / "examples" / "letter-enclosures.tex", self.d / "host.tex")
+        text = self.build()
+        self.assertIn("Enclosures", text)
+        self.assertIn("Enclosure 1: Invoice INV-2026-0815", text)
+        self.assertIn("Enclosure 2: Terms and conditions", text)
+        self.assertIn("INVONE", text)
+        self.assertIn("INVTWO", text)
+
     def test_local_only_document_needs_no_provider(self):
         (self.d / "host.tex").write_text(
             r"\documentclass{article}\usepackage{pdfannex}\begin{document}"
