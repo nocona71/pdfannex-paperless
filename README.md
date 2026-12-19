@@ -1,11 +1,23 @@
 # pdfannex-paperless
 
-> Status: early release (0.1.0). Like the other pdfannex packages it is CTAN
-> ready (`make package` builds the CTAN archive) but not available on CTAN;
-> install from the GitHub release as described below.
+[![CI](https://github.com/nocona71/pdfannex-paperless/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nocona71/pdfannex-paperless/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnocona71%2Fpdfannex-paperless%2Fmain%2F.release-please-manifest.json&query=%24%5B'.'%5D&label=version&prefix=v&color=blue)](https://github.com/nocona71/pdfannex-paperless/releases/latest)
+[![License: LPPL 1.3c](https://img.shields.io/badge/license-LPPL%201.3c-green)](LICENSE)
+[![Engines](https://img.shields.io/badge/engines-pdfLaTeX%20%7C%20LuaLaTeX%20%7C%20XeLaTeX-informational)](#requirements)
+[![No shell-escape](https://img.shields.io/badge/shell--escape-not%20required-success)](#how-it-works)
+[![Offline rebuilds](https://img.shields.io/badge/rebuilds-offline%20%26%20reproducible-success)](#sources)
+[![pdfannex](https://img.shields.io/badge/pdfannex-%E2%89%A5%200.2.0-blueviolet)](https://github.com/nocona71/pdfannex)
+[![pngx](https://img.shields.io/badge/pngx-%E2%89%A5%200.11.1-orange)](https://github.com/lukasmalkmus/pngx)
+[![Paperless-ngx](https://img.shields.io/badge/Paperless--ngx-integration-17541f)](https://docs.paperless-ngx.com/)
 
-Paperless-ngx documents as [`pdfannex`](https://github.com/nocona71/pdfannex)
-annexes:
+**Attach documents from your Paperless-ngx archive to a LaTeX document by their
+ID, and keep building that document years later — byte for byte, offline.**
+
+Your invoices, contracts and official letters already live in Paperless. When a
+report, an application or a letter has to carry them as appendices, the usual
+route is to download each PDF, drop it into the project folder, and hope nobody
+replaces it. This package removes that step: you name the document, the build
+fetches it once, and from then on the exact bytes are part of your project.
 
 ```latex
 \documentclass{article}
@@ -19,12 +31,44 @@ See Annex~\annexref{invoice} on page~\annexpageref{invoice}.
 \end{document}
 ```
 
-TeX never contacts Paperless and needs no shell escape. The `pdfannex` CLI
-runs this adapter's resolver during `pdfannex prepare` and `pdfannex update`.
-The resolver downloads PDFs through [pngx](https://github.com/lukasmalkmus/pngx).
-The CLI stores each PDF by SHA-256 in `.pdfannex/` and locks it in
-`pdfannex.lock`. Later builds use the stored copies, even offline. A newer
-Paperless version enters the document only after `pdfannex update`.
+## What you get
+
+- **Documents by ID, not by file path.** `\includepaperless{1339}{Invoice}`
+  attaches Paperless document 1339. No manual download, no stale copy in the
+  project folder, no file to keep in sync.
+- **Builds that stay reproducible.** Every fetched PDF is stored by SHA-256 and
+  recorded in `pdfannex.lock`. Later builds use the stored copy and never
+  contact the server. A changed document in Paperless enters your text only
+  when you run `pdfannex update`.
+- **Local and archived PDFs side by side.** Both are annexes of the same kind,
+  in one numbered list, with cross references, page references and PDF
+  bookmarks — from [pdfannex](https://github.com/nocona71/pdfannex), the core
+  this plugs into.
+- **Pick the pages you need.** `pages=1-2` attaches a page range; the rest of
+  the document stays out.
+- **Letters, reports, applications.** Works with any document class, including
+  KOMA-Script letters, where the annexes become numbered enclosures with an
+  enclosure list.
+- **Your credentials stay with pngx.** The server URL and token live in
+  [pngx](https://github.com/lukasmalkmus/pngx) alone, never in your `.tex`
+  files, your lock file or any error message — so a document can be shared or
+  published without leaking where it came from.
+
+## How it works
+
+TeX never contacts Paperless and needs no shell escape. During the build,
+LaTeX only *records* which documents it wants. The `pdfannex` command-line tool
+then runs this adapter's resolver, which downloads the PDFs through pngx,
+verifies them against Paperless's own checksum, stores them in `.pdfannex/`
+and writes `pdfannex.lock`. The next LaTeX run includes the stored files.
+
+That split is what makes the result durable: the network step happens once, on
+purpose, and everything afterwards is a local, deterministic build — on your
+machine, on a colleague's, or in CI with no access to your archive at all.
+
+> Status: early release. Like the other pdfannex packages it is CTAN ready
+> (`make package` builds the CTAN archive) but not available on CTAN; install
+> from the GitHub release as described below.
 
 ## Requirements
 
@@ -127,6 +171,22 @@ and status: [docs/development-status.md](docs/development-status.md).
 This repository started from
 [pdfannex-adapter-template](https://github.com/nocona71/pdfannex-adapter-template)
 (commit `1937f66`).
+
+## Related projects
+
+| Project | Role |
+|---|---|
+| [pdfannex](https://github.com/nocona71/pdfannex) | the core package: annexes, list of annexes, references, bookmarks, the CLI and the resolver protocol |
+| [pngx](https://github.com/lukasmalkmus/pngx) | the Paperless-ngx command-line client this adapter calls |
+| [Paperless-ngx](https://docs.paperless-ngx.com/) | the document archive itself |
+| [paperlessngx](https://github.com/nocona71/paperlessngx-latex) | the deprecated predecessor of this package |
+| [pdfannex-adapter-template](https://github.com/nocona71/pdfannex-adapter-template) | starting point for an adapter to another document source |
+
+**Keywords:** LaTeX Paperless-ngx integration, attach PDF appendices from a
+document management system, include archived invoices and contracts in LaTeX,
+reproducible and offline PDF annexes, locked document sources, list of annexes,
+enclosures in KOMA-Script letters (Anlagen, Anlagenverzeichnis), pdfpages
+appendix automation, pdfLaTeX, LuaLaTeX, XeLaTeX, texlua resolver, CTAN ready.
 
 ## License
 
