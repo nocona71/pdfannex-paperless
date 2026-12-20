@@ -23,7 +23,12 @@
       "seconds": 6,
       "action": "Open the fictional invoice in Paperless and highlight its actual document ID.",
       "caption": "Copy the document ID",
-      "narration": "It starts with a document already in Paperless. All you take from it is the number."
+      "narration": "It starts with a document already in Paperless. All you take from it is the number.",
+      "kind": "capture",
+      "trim": {
+        "inMs": 2300,
+        "outMs": 9338
+      }
     },
     {
       "id": "code",
