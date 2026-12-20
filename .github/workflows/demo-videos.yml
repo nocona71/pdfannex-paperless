@@ -17,6 +17,6 @@ concurrency:
   cancel-in-progress: true
 jobs:
   render:
-    uses: nocona71/pdfannex-demos/.github/workflows/render-storyboards.yml@3159c90f210edcdeae582b08c4d282a075e34203
+    uses: nocona71/pdfannex-demos/.github/workflows/render-storyboards.yml@0bb8b5c477a8c05c95b735e0145c15a33d059d2e
     with:
-      renderer-ref: 3159c90f210edcdeae582b08c4d282a075e34203
+      renderer-ref: 0bb8b5c477a8c05c95b735e0145c15a33d059d2e
