@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "title": "From Paperless to a LaTeX annex",
   "status": "planned",
   "fps": 30,
@@ -11,7 +11,12 @@
       "seconds": 4,
       "action": "Click the invoice reference in the actual generated PDF.",
       "caption": "From Paperless to a linked PDF annex",
-      "narration": "Every document in this report came out of a Paperless archive, and every one of them is still exactly the file that was filed."
+      "narration": "Every document in this report came out of a Paperless archive, and every one of them is still exactly the file that was filed.",
+      "kind": "capture",
+      "trim": {
+        "inMs": 1500,
+        "outMs": 8500
+      }
     },
     {
       "id": "source",
