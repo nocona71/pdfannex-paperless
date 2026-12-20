@@ -43,8 +43,8 @@
       "id": "annexes",
       "seconds": 11,
       "action": "Click the annex list and inspect both selected pages.",
-      "caption": "One list, two sources",
-      "narration": "The result carries both the archived invoice and a local PDF as annexes of the same kind, in one numbered list."
+      "caption": "Two annexes, one archived file",
+      "narration": "Both the invoice and its terms come from a single document in the archive: page one and page two, chosen in the source and numbered here as separate annexes."
     },
     {
       "id": "offline",
