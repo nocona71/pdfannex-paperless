@@ -26,8 +26,8 @@
       "narration": "It starts with a document already in Paperless. All you take from it is the number.",
       "kind": "capture",
       "trim": {
-        "inMs": 2300,
-        "outMs": 9338
+        "inMs": 3400,
+        "outMs": 10521
       }
     },
     {
