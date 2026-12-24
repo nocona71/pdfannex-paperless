@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.3.0](https://github.com/nocona71/pdfannex-paperless/compare/pdfannex-paperless-v0.2.0...pdfannex-paperless-v0.3.0) (2026-12-20)
+
+
+### Features
+
+* make the opening scene real application footage ([87a8677](https://github.com/nocona71/pdfannex-paperless/commit/87a86779cc72ef4a36f757ec0b149213fbc1599b))
+* narrate the introduction storyboard ([b0321e2](https://github.com/nocona71/pdfannex-paperless/commit/b0321e2b9b38ad84645b6140ca28406450ecd946))
+* push in on the document id in the source scene ([b818438](https://github.com/nocona71/pdfannex-paperless/commit/b81843885fe10ae15be206264ae70a64a5a6c108))
+* tell the Paperless story in the annexes scene ([ddaff26](https://github.com/nocona71/pdfannex-paperless/commit/ddaff26dbbcea3b0b43b6cd21b17b5786e156afe))
+* the source scene is a capture of the Paperless UI ([abe9947](https://github.com/nocona71/pdfannex-paperless/commit/abe9947ecd5407326bc0b5054faadbb780e8b699))
+
+
+### Bug Fixes
+
+* retrim the source scene for the re-recorded capture ([3a4a2c7](https://github.com/nocona71/pdfannex-paperless/commit/3a4a2c77429d88837bd39c6890080d8c9faf8746))
+
 ## [0.2.0](https://github.com/nocona71/pdfannex-paperless/compare/pdfannex-paperless-v0.1.0...pdfannex-paperless-v0.2.0) (2026-12-19)
 
 
