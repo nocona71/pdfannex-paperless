@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+case "${1:-}" in
+  core-dependency) tools=(python3 curl) ;;
+  conformance) tools=(python3 texlua) ;;
+  package) tools=(l3build pdflatex kpsewhich zip grep) ;;
+  test-fast) tools=(python3 texlua pdflatex lualatex xelatex l3build latexmk
+                    pdftotext kpsewhich mktexlsr curl unzip zip zipinfo grep) ;;
+  test) tools=(python3 texlua pdflatex lualatex xelatex l3build latexmk
+               pdftotext kpsewhich mktexlsr curl unzip zip zipinfo grep shellcheck) ;;
+  *) echo "usage: require-tools <core-dependency|conformance|package|test-fast|test>" >&2; exit 2 ;;
+esac
+
+missing=()
+for tool in "${tools[@]}"; do
+  command -v "$tool" >/dev/null 2>&1 || missing+=("$tool")
+done
+if ((${#missing[@]})); then
+  echo "make $1: missing: ${missing[*]}" >&2
+  echo "Use the devcontainer or install the missing tools." >&2
+  exit 1
+fi

@@ -19,11 +19,11 @@
 - Archived PDF only (never `--original`); validate `%PDF-` in the first 1024 bytes and `%%EOF` in the last 1024.
 - Configuration via `PDFANNEX_PAPERLESS_*` env only; pngx owns URL/token.
 - No sibling checkout at build or test time; core comes from the pinned release (`core_dependency.py`).
-- Tests never contact a real Paperless server: fake pngx first on an isolated `PATH`.
+- Tests never contact a real Paperless-ngx server: fake pngx first on an isolated `PATH`.
 
 ## Review Focus
 
-1. Paperless checksum format: MD5 (32 hex) vs SHA-256 (64 hex) on real servers. Expect both accepted; tested in Task 3 (`test_md5_and_sha256_checksums`).
+1. Paperless-ngx checksum format: MD5 (32 hex) vs SHA-256 (64 hex) on real servers. Expect both accepted; tested in Task 3 (`test_md5_and_sha256_checksums`).
 2. One missing ID in a batch must not fail the others; pngx fails the whole `versions` call. Fallback to per-ID calls (Task 3, `test_batch_isolates_missing_document`).
 3. Hanging pngx. Expect `temporarily-unavailable` after the timeout (Task 2, `test_timeout`).
 4. Snapshot lock and a later pngx 0.12 upgrade: status and recovery must still compare bytes (Task 4, `test_snapshot_lock_after_upgrade`).
@@ -59,10 +59,10 @@
 ### Task 5: LaTeX package and integration
 
 - [ ] `pdfannex-paperless.sty` registers `\includepaperless`; older core fails clearly.
-- [ ] `test_integration.py` with pinned CLI + fake pngx: mixed local + Paperless + repeated ranges; offline locked rebuild with zero pngx calls; controlled update; explicit old version stays pinned; missing versioned object restored exactly; missing changed snapshot fails; verify detects tampering; failed batch keeps lock and map.
+- [ ] `test_integration.py` with pinned CLI + fake pngx: mixed local + Paperless-ngx + repeated ranges; offline locked rebuild with zero pngx calls; controlled update; explicit old version stays pinned; missing versioned object restored exactly; missing changed snapshot fails; verify detects tampering; failed batch keeps lock and map.
 
 ### Task 6: Packaging, docs, CI
 
 - [ ] `test_package.py` CTAN/TDS install with fake pngx; archive scan for stale identifiers/secrets; collision check with docstore names.
-- [ ] README quick start, dependency matrix, privacy, troubleshooting; `ctan/` manual; `docs/migration.md`; example `examples/`.
+- [ ] README quick start, dependency matrix, privacy, troubleshooting; `ctan/` manual; example `examples/`.
 - [ ] Wire conformance into `make test`; update workflows' names.

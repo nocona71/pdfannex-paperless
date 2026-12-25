@@ -12,16 +12,20 @@ which is `\includeannex[...]{pdfannex://paperless/1339}{Invoice}`. The
 annexes appear in `\listofannexes` and can be cross-referenced like any
 other `pdfannex` annex.
 
-TeX never contacts Paperless and needs no shell escape. The `pdfannex` CLI
+The included `pdfannex-paperless-doc.pdf` documents the LaTeX commands and
+options. After installing the TDS archive, open it with
+`texdoc pdfannex-paperless`.
+
+TeX never contacts the Paperless-ngx server and needs no shell escape. The `pdfannex` CLI
 downloads the PDF through the [pngx](https://github.com/lukasmalkmus/pngx)
 client during `pdfannex prepare`, stores it by SHA-256 in `.pdfannex/` and
 records it in `pdfannex.lock`. Later builds use the stored copy, even
-offline. A newer Paperless version enters the document only after
+offline. A newer Paperless-ngx document version enters the document only after
 `pdfannex update`.
 
 ## Requirements
 
-- `pdfannex` 0.2.0 or later (tested with 0.7.5) and `texlua` from TeX Live.
+- `pdfannex` 0.9.0 or later (tested with 0.9.0) and `texlua` from TeX Live.
 - `pngx` 0.11.1 or later, configured for your server (`pngx auth login`).
   pngx 0.12.0 or later, with Paperless-ngx 3.0.0 or later, adds exact file
   versions.

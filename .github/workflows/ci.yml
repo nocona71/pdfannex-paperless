@@ -24,10 +24,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            curl make poppler-utils python3 shellcheck texlive-extra-utils texlive-fonts-recommended \
-            texlive-latex-base texlive-latex-extra texlive-luatex
+            curl latexmk make poppler-utils python3 shellcheck unzip zip texlive-extra-utils texlive-fonts-recommended \
+            texlive-latex-base texlive-latex-extra texlive-luatex texlive-xetex
 
-      - name: Test Paperless adapter and harness
+      - name: Test Paperless-ngx adapter and harness
         uses: ./.github/actions/test
 
       - name: Build CTAN archive

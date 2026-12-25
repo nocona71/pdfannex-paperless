@@ -21,18 +21,22 @@
 --                                 $TMPDIR/pdfannex-paperless-$USER, mode 0700)
 --
 -- Hashing, the artifact store and pdfannex.lock belong to the pdfannex CLI.
-local script_dir = (arg[0] or ""):match("^(.*)[/\\][^/\\]*$") or "."
-local support = script_dir
-local probe = io.open(support .. "/pdfannex-paperless-lib.lua", "r")
-if probe then
-  probe:close()
-else
-  kpse.set_program_name("latex")
-  local found = kpse.find_file("pdfannex-paperless-lib.lua", "texmfscripts")
-  if found then support = found:match("^(.*)[/\\][^/\\]+$") or support end
+local script_path = (arg[0] or ""):gsub("\\", "/")
+local script_dir = script_path:match("^(.*)/[^/]*$") or "."
+if not script_dir:match("^/") and not script_dir:match("^%a:/") then
+  script_dir = lfs.currentdir():gsub("\\", "/") .. "/" .. script_dir
 end
-package.path = support .. "/?.lua;" .. package.path
-local lib = require("pdfannex-paperless-lib")
+local library = script_dir .. "/pdfannex-paperless-lib.lua"
+if lfs.attributes(library, "mode") ~= "file" then
+  kpse.set_program_name("latex")
+  library = (kpse.find_file("pdfannex-paperless-lib.lua", "texmfscripts") or "")
+    :gsub("\\", "/")
+  if not library:match("^/") and not library:match("^%a:/") then
+    io.stderr:write("pdfannex-resolver-paperless: cannot locate pdfannex-paperless-lib.lua\n")
+    os.exit(1)
+  end
+end
+local lib = dofile(library)
 
 local VERSION = "0.3.0" -- x-release-please-version
 local SCHEME = "paperless"

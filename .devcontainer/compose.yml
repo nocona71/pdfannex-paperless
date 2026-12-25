@@ -7,3 +7,4 @@ services:
     init: true
     volumes:
       - ..:/workspace/pdfannex-paperless
+      - /var/run/docker.sock:/var/run/docker.sock

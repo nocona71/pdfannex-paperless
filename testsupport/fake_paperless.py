@@ -1,6 +1,6 @@
 """Test helpers: a fake Paperless-ngx reached only through testsupport/bin/pngx.
 
-`FakePaperless` keeps the fake pngx's JSON state in a temporary directory and
+`FakePaperless` keeps the fake pngx client's JSON state in a temporary directory and
 builds an environment whose PATH contains the fake pngx, texlua and basic
 system tools, but never the directory of a real pngx installation.
 """

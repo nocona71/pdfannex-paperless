@@ -65,7 +65,7 @@ Body.
 The local appendix is \annexref{local} on page \annexpageref{local}.
 The current project memo is \annexref{memo} on page \annexpageref{memo}.
 \includeannex[label=local]{local.pdf}{Locally supplied appendix}
-\includepaperless[label=memo]{1339}{Project memo from Paperless}
+\includepaperless[label=memo]{1339}{Project memo from Paperless-ngx}
 \end{document}
 """
 
@@ -156,6 +156,77 @@ class AdapterPackage(unittest.TestCase):
                     data = z.read(name)
                     self.assertIsNone(stale.search(data), f"{archive.name}:{name}")
 
+    def test_manual_overflow_fails_packaging(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp)
+            for name in BUILD_INPUTS:
+                source = HERE / name
+                target = project / name
+                if source.is_dir():
+                    ignore = shutil.ignore_patterns("*.pdf") if name == "ctan" else None
+                    shutil.copytree(source, target, ignore=ignore)
+                else:
+                    shutil.copy2(source, target)
+            manual = project / "ctan/pdfannex-paperless-doc.tex"
+            manual.write_text(manual.read_text().replace(
+                r"\end{document}",
+                r"\noindent\hbox to 1pt{This line intentionally overflows.}" "\n"
+                r"\end{document}"))
+            result = run(["make", "package"], project, os.environ.copy(), check=False)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("manual has content overflowing", result.stderr)
+            self.assertFalse((project / "pdfannex-paperless-ctan.zip").exists())
+
+    @unittest.skipUnless(
+        all(shutil.which(tool) for tool in ("mktexlsr", "unzip", "zipinfo")),
+        "TDS installer tools missing",
+    )
+    def test_piped_latest_installer_and_existing_installation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            bindir = work / "bin"
+            bindir.mkdir()
+            curl = bindir / "curl"
+            curl.write_text(
+                "#!/bin/sh\n"
+                "if [ \"${FAIL_DOWNLOAD:-}\" = 1 ]; then exit 1; fi\n"
+                "case \"$4\" in\n"
+                "  */pdfannex-paperless.tds.zip) cp \"$TEST_ARCHIVE\" \"$3\" ;;\n"
+                "  */install-texmfhome-tds.sh) cp \"$TEST_INSTALLER\" \"$3\" ;;\n"
+                "  *) exit 1 ;;\n"
+                "esac\n"
+            )
+            curl.chmod(0o755)
+            env = os.environ.copy()
+            env.update(
+                PATH=f"{bindir}{os.pathsep}{env['PATH']}",
+                TEXMFHOME=str(work / "texmf"),
+                TEST_ARCHIVE=str(self.tds_archive),
+                TEST_INSTALLER=str(HERE / "scripts/install-texmfhome-tds.sh"),
+            )
+            script = (HERE / "scripts/install-latest.sh").read_text()
+
+            def install():
+                return subprocess.run(
+                    ["bash", "-s", "--", "--yes"], input=script, cwd=work,
+                    env=env, capture_output=True, text=True,
+                )
+
+            env["FAIL_DOWNLOAD"] = "1"
+            result = install()
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse((work / "texmf").exists())
+            del env["FAIL_DOWNLOAD"]
+
+            result = install()
+            self.assertEqual(result.returncode, 0, result.stderr)
+            installed = work / "texmf/tex/latex/pdfannex-paperless/pdfannex-paperless.sty"
+            original = installed.read_bytes()
+            result = install()
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("already installed", result.stderr)
+            self.assertEqual(installed.read_bytes(), original)
+
     @unittest.skipUnless(CAN_INSTALL_TEST, "TeX/curl tools missing")
     def test_installed_adapter_works_with_cli_and_locked_rebuild(self):
         for adapter_format in ("tds", "ctan"):
@@ -212,7 +283,7 @@ class AdapterPackage(unittest.TestCase):
                 str(texmf / "tex/latex/pdfannex-paperless/pdfannex-paperless.sty"),
             )
 
-            # Paperless is the fake pngx; no real pngx may be reachable.
+            # Paperless-ngx is represented by fake pngx; no real client may be reachable.
             fake = FakePaperless(work / "paperless")
             env.update({k: v for k, v in fake.env().items() if k != "PATH"})
             env["PATH"] = os.pathsep.join(
@@ -251,31 +322,40 @@ class AdapterPackage(unittest.TestCase):
                     "require $pdfannex_rc;\n"
                 )
                 for index, (flag, engine) in enumerate(LATEXMK_TEST_ENGINES):
-                    automated = work / f"automated-{engine}"
+                    automated = work / f"automated-Über space-{engine}"
                     automated.mkdir()
                     output_dir = automated
                     project_latexmkrc = latexmkrc
+                    use_cli_rc = engine == "lualatex"
+                    if use_cli_rc:
+                        project_latexmkrc = None
                     if index == 0:
                         output_dir = automated / "build"
                         output_dir.mkdir()
                         project_latexmkrc = "$out_dir = 'build';\n" + latexmkrc
-                    automated_projects.append((flag, automated, output_dir))
+                    automated_projects.append(
+                        (flag, automated, output_dir, use_cli_rc)
+                    )
                     for name, text in (
                         ("a1", "FIRSTANNEX"),
                         ("a3", "THIRDANNEX"),
                         ("local", "LOCALANNEX"),
                     ):
                         make_pdf(automated, name, text, env)
-                    (automated / ".latexmkrc").write_text(project_latexmkrc)
+                    if project_latexmkrc is not None:
+                        (automated / ".latexmkrc").write_text(project_latexmkrc)
                     (automated / "host.tex").write_text(SHOWCASE_TEX)
+                    latexmk_command = [
+                        "latexmk",
+                        flag,
+                        "-interaction=nonstopmode",
+                        "-halt-on-error",
+                        "host.tex",
+                    ]
+                    if use_cli_rc:
+                        latexmk_command[1:1] = ["-r", rc]
                     built = run(
-                        [
-                            "latexmk",
-                            flag,
-                            "-interaction=nonstopmode",
-                            "-halt-on-error",
-                            "host.tex",
-                        ],
+                        latexmk_command,
                         automated,
                         env,
                         check=False,
@@ -305,7 +385,7 @@ class AdapterPackage(unittest.TestCase):
                         "Third",
                         "Framed",
                         "Locally supplied appendix",
-                        "Project memo from Paperless",
+                        "Project memo from Paperless-ngx",
                     ):
                         self.assertIn(expected, text)
                     self.assertRegex(
@@ -343,14 +423,14 @@ class AdapterPackage(unittest.TestCase):
                 self.assertNotEqual(failed.returncode, 0)
                 self.assertIn("resource-not-found", failed.stdout + failed.stderr)
 
-            # Offline: neither Paperless nor pngx is available any more.
+            # Offline: neither the Paperless-ngx server nor pngx is available.
             env["PATH"] = os.pathsep.join(
                 [str(bindir), without_real_pngx(os.environ["PATH"])])
             env["PDFANNEX_PAPERLESS_PNGX"] = str(work / "no-pngx")
             fake.clear_calls()
             (work / "a.pdf").unlink()
             if CAN_LATEXMK_TEST:
-                for flag, automated, output_dir in automated_projects:
+                for flag, automated, output_dir, use_cli_rc in automated_projects:
                     for name in ("a1.pdf", "a3.pdf", "local.pdf"):
                         (automated / name).unlink()
                     for suffix in (
@@ -362,14 +442,17 @@ class AdapterPackage(unittest.TestCase):
                         ".pdf",
                     ):
                         (output_dir / f"host{suffix}").unlink(missing_ok=True)
+                    latexmk_command = [
+                        "latexmk",
+                        flag,
+                        "-interaction=nonstopmode",
+                        "-halt-on-error",
+                        "host.tex",
+                    ]
+                    if use_cli_rc:
+                        latexmk_command[1:1] = ["-r", rc]
                     offline = run(
-                        [
-                            "latexmk",
-                            flag,
-                            "-interaction=nonstopmode",
-                            "-halt-on-error",
-                            "host.tex",
-                        ],
+                        latexmk_command,
                         automated,
                         env,
                         check=False,
@@ -391,7 +474,7 @@ class AdapterPackage(unittest.TestCase):
                         "Third",
                         "Framed",
                         "Locally supplied appendix",
-                        "Project memo from Paperless",
+                        "Project memo from Paperless-ngx",
                     ):
                         self.assertIn(expected, text)
                     self.assertRegex(

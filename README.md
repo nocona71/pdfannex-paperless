@@ -5,25 +5,26 @@
 [![License: LPPL 1.3c](https://img.shields.io/badge/license-LPPL%201.3c-green)](LICENSE)
 [![Engines](https://img.shields.io/badge/engines-pdfLaTeX%20%7C%20LuaLaTeX%20%7C%20XeLaTeX-informational)](#requirements)
 [![No shell-escape](https://img.shields.io/badge/shell--escape-not%20required-success)](#how-it-works)
-[![Offline rebuilds](https://img.shields.io/badge/rebuilds-offline%20%26%20reproducible-success)](#sources)
-[![pdfannex](https://img.shields.io/badge/pdfannex-%E2%89%A5%200.2.0-blueviolet)](https://github.com/nocona71/pdfannex)
+[![Offline rebuilds](https://img.shields.io/badge/annex%20inputs-locked%20%26%20offline-success)](#sources)
+[![pdfannex](https://img.shields.io/badge/pdfannex-%E2%89%A5%200.9.0-blueviolet)](https://github.com/nocona71/pdfannex)
 [![pngx](https://img.shields.io/badge/pngx-%E2%89%A5%200.11.1-orange)](https://github.com/lukasmalkmus/pngx)
 [![Paperless-ngx](https://img.shields.io/badge/Paperless--ngx-integration-17541f)](https://docs.paperless-ngx.com/)
 
-**Attach documents from your Paperless-ngx archive to a LaTeX document by their
-ID, and keep building that document years later — byte for byte, offline.**
+**Attach Paperless-ngx documents to LaTeX by ID, and rebuild offline using the
+same stored annex PDFs—even years later.**
 
-Your invoices, contracts and official letters already live in Paperless. When a
-report, an application or a letter has to carry them as appendices, the usual
+Your invoices, contracts and official letters already live in Paperless-ngx.
+When a report, an application or a letter has to carry them as annexes, the usual
 route is to download each PDF, drop it into the project folder, and hope nobody
-replaces it. This package removes that step: you name the document, the build
-fetches it once, and from then on the exact bytes are part of your project.
+replaces it. This package removes that step: you name the document, and the
+first preparation downloads and locks its PDF in your project. Keep
+`pdfannex.lock` and `.pdfannex/` to rebuild without Paperless-ngx.
 
 ```latex
 \documentclass{article}
 \usepackage{pdfannex-paperless}
 \begin{document}
-See Annex~\annexref{invoice} on page~\annexpageref{invoice}.
+See \annexref{invoice} on page~\annexpageref{invoice}.
 \listofannexes
 \includeannex[label=contract]{contract.pdf}{Contract}
 \includepaperless[label=invoice,pages=1-2]{1339}{Invoice}
@@ -34,12 +35,12 @@ See Annex~\annexref{invoice} on page~\annexpageref{invoice}.
 ## What you get
 
 - **Documents by ID, not by file path.** `\includepaperless{1339}{Invoice}`
-  attaches Paperless document 1339. No manual download, no stale copy in the
+  attaches Paperless-ngx document 1339. No manual download, no stale copy in the
   project folder, no file to keep in sync.
-- **Builds that stay reproducible.** Every fetched PDF is stored by SHA-256 and
-  recorded in `pdfannex.lock`. Later builds use the stored copy and never
-  contact the server. A changed document in Paperless enters your text only
-  when you run `pdfannex update`.
+- **Locked annex inputs.** Every fetched PDF is stored by SHA-256 and recorded
+  in `pdfannex.lock`. With the lock and stored files intact, later builds use
+  the same annex inputs offline. A newer Paperless-ngx document version is
+  accepted only when you run `pdfannex update`.
 - **Local and archived PDFs side by side.** Both are annexes of the same kind,
   in one numbered list, with cross references, page references and PDF
   bookmarks — from [pdfannex](https://github.com/nocona71/pdfannex), the core
@@ -56,25 +57,74 @@ See Annex~\annexref{invoice} on page~\annexpageref{invoice}.
 
 ## How it works
 
-TeX never contacts Paperless and needs no shell escape. During the build,
-LaTeX only *records* which documents it wants. The `pdfannex` command-line tool
+TeX never contacts the Paperless-ngx server and needs no shell escape. During
+the build, LaTeX only *records* which documents it wants. The `pdfannex` command-line tool
 then runs this adapter's resolver, which downloads the PDFs through pngx,
-verifies them against Paperless's own checksum, stores them in `.pdfannex/`
-and writes `pdfannex.lock`. The next LaTeX run includes the stored files.
+checks the checksum reported by Paperless-ngx when version metadata is
+available, stores the PDFs in `.pdfannex/` and writes `pdfannex.lock`. With
+pngx 0.11.x, the core
+instead pins the downloaded bytes as a snapshot. The next LaTeX run includes
+the stored files.
 
-That split is what makes the result durable: the network step happens once, on
-purpose, and everything afterwards is a local, deterministic build — on your
-machine, on a colleague's, or in CI with no access to your archive at all.
+Keep the lock and artifact store with your project to reuse the same annex
+inputs offline, on your machine, a colleague's, or in CI. The final PDF is not
+guaranteed to be byte-identical: its output also depends on the TeX toolchain,
+fonts, timestamps and other build settings.
 
 > Status: early release. Like the other pdfannex packages it is CTAN ready
-> (`make package` builds the CTAN archive) but not available on CTAN; install
-> from the GitHub release as described below.
+> (`make package` builds the CTAN archive) but not available on CTAN.
+
+## Install
+
+Neither `pdfannex` nor this adapter is on CTAN yet. Install both from their
+GitHub releases into your TeX Live user tree (`TEXMFHOME`, no `sudo`). With
+the GitHub CLI:
+
+```bash
+tmp="$(mktemp -d)"
+core="$tmp/core"
+adapter="$tmp/adapter"
+mkdir -p "$core" "$adapter"
+gh release download --repo nocona71/pdfannex --dir "$core" \
+  --pattern pdfannex.tds.zip --pattern install-texmfhome-tds.sh
+gh release download --repo nocona71/pdfannex-paperless --dir "$adapter" \
+  --pattern pdfannex-paperless.tds.zip --pattern install-texmfhome-tds.sh
+bash "$core/install-texmfhome-tds.sh" install "$core/pdfannex.tds.zip"
+bash "$adapter/install-texmfhome-tds.sh" install "$adapter/pdfannex-paperless.tds.zip"
+```
+
+### Install with curl
+
+Alternatively, install the core and adapter without the GitHub CLI:
+
+```bash
+curl -fsSL https://github.com/nocona71/pdfannex/releases/latest/download/install-latest.sh | bash
+curl -fsSL https://github.com/nocona71/pdfannex-paperless/releases/latest/download/install-latest.sh | bash
+```
+
+The adapter command will be available with the next release. Each script asks
+for confirmation; to inspect before executing, download the script with
+`curl -fsSLO` and read it. The adapter script installs only the adapter, not
+the core or pngx. It refuses to overwrite an existing installation; for
+upgrades, see the install guide. Ensure `pdfannex` is on `PATH` when using the
+automatic latexmk build.
+
+The [install guide](docs/manual-native-texlive-sanity-check.md) has a
+browser-download alternative and uninstall instructions.
+
+Authenticate pngx as the same operating-system user that will build the
+document, then verify access to a document:
+
+```sh
+pngx auth login
+pngx documents get 1339
+```
 
 ## Requirements
 
 | Component | Version |
 |---|---|
-| `pdfannex` | 0.2.0 or later (`\NewAnnexSource`); tested with 0.7.5 |
+| `pdfannex` | 0.9.0 or later (tested with 0.9.0) |
 | `texlua` | TeX Live |
 | `pngx` | 0.11.1 or later for current PDFs. 0.12.0 or later, with Paperless-ngx 3.0.0 or later, for file versions |
 
@@ -82,27 +132,31 @@ Documents with only local PDFs need neither this package nor pngx.
 
 ## Quick start
 
-1. Install `pdfannex` and this adapter from their GitHub releases (TDS archive
-   plus installer, no checkout needed), see
-   [docs/manual-native-texlive-sanity-check.md](docs/manual-native-texlive-sanity-check.md).
-2. Configure pngx for your server: `pngx auth login`.
-3. Build:
+Save the example above as `document.tex`. On Linux or macOS, one command
+builds it and prepares the annex automatically:
 
-   ```sh
-   pdfannex init                  # once per project
-   pdflatex document              # records the requested sources
-   pdfannex prepare document.tex  # downloads and locks them
-   pdflatex document && pdflatex document
-   ```
+```sh
+latexmk -r "$(kpsewhich -format=texmfscripts pdfannex_latexmkrc)" -lualatex document.tex
+```
 
-   With pdfannex's opt-in latexmk integration, `latexmk document.tex` does all
-   of this.
-4. Later: `pdfannex status document.tex` reports newer Paperless versions, and
-   `pdfannex update document.tex` accepts them.
+TeXstudio setup, Windows instructions and recovery are in the TeXstudio
+section of the [package manual](ctan/pdfannex-paperless-doc.tex). Later,
+`pdfannex status document.tex` reports newer versions of Paperless-ngx documents and
+`pdfannex update document.tex` accepts them.
 
 Examples: [examples/](examples/) — a current-version document, a
 version-pinned one, and a KOMA-Script letter whose enclosures come from
-Paperless.
+Paperless-ngx.
+
+## LaTeX command reference
+
+The [package manual](ctan/pdfannex-paperless-doc.tex) documents
+`\includepaperless`, inherited `pdfannex` commands and their options. The
+CTAN and TDS archives include the manual as `pdfannex-paperless-doc.pdf`;
+after installation, open it with `texdoc pdfannex-paperless`. See the
+`pdfannex` manual for further examples and details of the core package.
+With `pdfannex` 0.8.0 or later, `\annexlink{invoice}{the invoice}` links custom
+text to an annex.
 
 ## Sources
 
@@ -115,7 +169,7 @@ Paperless.
 With pngx 0.12.0 or later, a current document is locked as its exact
 version, and a lost stored PDF is downloaded again by that version. With
 pngx 0.11.x the lock is a byte *snapshot* of the current PDF. Once
-Paperless changes the document, a lost snapshot cannot be restored, and
+Paperless-ngx changes the document, a lost snapshot cannot be restored, and
 `pdfannex prepare` fails instead of using different content. Keep
 `.pdfannex/` for as long as you need offline rebuilds.
 
@@ -132,8 +186,19 @@ or resolver messages. The resolver reads only:
 | `PDFANNEX_PAPERLESS_MAX_BYTES` | `536870912` | largest accepted PDF |
 | `PDFANNEX_PAPERLESS_STAGING` | `$TMPDIR/pdfannex-paperless-$USER` | private (0700) download directory, pruned after one hour |
 
-`.pdfannex/objects/` holds copies of your Paperless PDFs. Protect it like the
+`.pdfannex/objects/` holds copies of your Paperless-ngx PDFs. Protect it like the
 documents themselves, and decide deliberately whether to commit it.
+The resolver ignores empty and relative `PATH` entries when locating pngx
+and POSIX helpers. An explicitly configured `PDFANNEX_PAPERLESS_PNGX` path
+is used as given. On Windows, PowerShell uses the operating system's
+executable search order.
+
+Only build projects you trust: LaTeX, latexmk configuration and generated
+resolution maps can execute code. Core pdfannex 0.9.0 includes the additional
+CLI protections described in the core
+[security review](https://github.com/nocona71/pdfannex/blob/main/docs/security-review.md);
+older core releases may not include them. Check core release notes when
+upgrading.
 
 ## Troubleshooting
 
@@ -147,12 +212,6 @@ documents themselves, and decide deliberately whether to commit it.
 | `invalid-response` | unexpected pngx metadata |
 | `hash mismatch` (from pdfannex) | the document changed after a snapshot lock |
 
-## Migrating from paperlessngx
-
-The standalone [`paperlessngx`](https://github.com/nocona71/paperlessngx-latex)
-package keeps working. See [docs/migration.md](docs/migration.md) for
-translating `\paperlessattachment` and keeping old snapshots.
-
 ## Development
 
 | Command | What it does |
@@ -160,9 +219,12 @@ translating `\paperlessattachment` and keeping old snapshots.
 | `make test` | shellcheck, module tests (`test_paperless.py`), integration with the pinned core (`test_integration.py`), packaging and installed builds (`test_package.py`) |
 | `make test-fast` | core pin and packaging checks |
 | `make conformance` | generic Resolver Protocol 1 check |
-| `make package` | CTAN archive `pdfannex-paperless-ctan.zip` and TDS archive in `build/distrib/tds/` |
+| `make package` | CTAN and TDS archives; fails if the manual overflows its page area |
 
-The tests never contact a Paperless server. `testsupport/bin/pngx` stands in
+The test targets check their prerequisites before running; use the
+devcontainer or install the missing tools reported by the check.
+
+The tests never contact a Paperless-ngx server. `testsupport/bin/pngx` stands in
 for pngx and is first on an isolated `PATH`. The tests refuse to run if a
 real pngx is reachable there. The core dependency is a pinned, checksummed
 `pdfannex` release (`core_dependency.py`), not a sibling checkout. Decisions
@@ -179,14 +241,20 @@ This repository started from
 | [pdfannex](https://github.com/nocona71/pdfannex) | the core package: annexes, list of annexes, references, bookmarks, the CLI and the resolver protocol |
 | [pngx](https://github.com/lukasmalkmus/pngx) | the Paperless-ngx command-line client this adapter calls |
 | [Paperless-ngx](https://docs.paperless-ngx.com/) | the document archive itself |
-| [paperlessngx](https://github.com/nocona71/paperlessngx-latex) | the deprecated predecessor of this package |
 | [pdfannex-adapter-template](https://github.com/nocona71/pdfannex-adapter-template) | starting point for an adapter to another document source |
 
-**Keywords:** LaTeX Paperless-ngx integration, attach PDF appendices from a
+**Keywords:** LaTeX Paperless-ngx integration, attach PDF annexes from a
 document management system, include archived invoices and contracts in LaTeX,
 reproducible and offline PDF annexes, locked document sources, list of annexes,
 enclosures in KOMA-Script letters (Anlagen, Anlagenverzeichnis), pdfpages
-appendix automation, pdfLaTeX, LuaLaTeX, XeLaTeX, texlua resolver, CTAN ready.
+automation, pdfLaTeX, LuaLaTeX, XeLaTeX, `texlua` resolver, CTAN ready.
+
+## Maintainer
+
+pdfannex-paperless is written and maintained by Toni Incog. Questions, bug
+reports and patches belong in the
+[issue tracker](https://github.com/nocona71/pdfannex-paperless/issues),
+where they get a reply within a few days.
 
 ## License
 

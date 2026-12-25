@@ -31,8 +31,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            curl make poppler-utils shellcheck texlive-extra-utils texlive-fonts-recommended texlive-latex-base \
-            texlive-latex-extra texlive-luatex
+            curl latexmk make poppler-utils python3 shellcheck unzip zip texlive-extra-utils texlive-fonts-recommended texlive-latex-base \
+            texlive-latex-extra texlive-luatex texlive-xetex
 
       - name: Read release version
         env:
@@ -74,6 +74,7 @@ jobs:
             "pdfannex-paperless-ctan-v${VERSION}.zip" \
             build/distrib/tds/pdfannex-paperless.tds.zip \
             build/distrib/tds/install-texmfhome-tds.sh \
+            scripts/install-latest.sh \
             --clobber
 
       - name: Upload adapter TDS archive for installation tests

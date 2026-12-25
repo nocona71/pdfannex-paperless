@@ -21,6 +21,8 @@ RUN apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         ca-certificates \
         curl \
+        docker.io \
+        docker-compose-v2 \
         git \
         jq \
         latexmk \
@@ -35,7 +37,8 @@ RUN apt-get update \
         texlive-latex-extra \
         texlive-luatex \
         texlive-xetex \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && usermod -aG docker vscode
 
 RUN set -eux; \
     version="1.7.12"; \

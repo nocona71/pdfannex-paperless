@@ -1,12 +1,39 @@
 """Offline checks for the pinned release dependency."""
 
 from pathlib import Path
+import os
+import shutil
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
 import zipfile
 
 import core_dependency as dependency
+
+
+@unittest.skipUnless(shutil.which("bash"), "bash missing")
+class PrerequisiteChecks(unittest.TestCase):
+    def test_missing_tools_are_reported_before_work_starts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result = subprocess.run(
+                [shutil.which("bash"), str(dependency.HERE / "scripts/require-tools"), "package"],
+                env={**os.environ, "PATH": tmp}, capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("make package: missing:", result.stderr)
+            for tool in ("l3build", "pdflatex", "kpsewhich", "zip", "grep"):
+                self.assertIn(tool, result.stderr)
+
+    def test_present_tools_pass(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for tool in ("l3build", "pdflatex", "kpsewhich", "zip", "grep"):
+                executable = Path(tmp) / tool
+                executable.write_text("#!/bin/sh\nexit 0\n")
+                executable.chmod(0o755)
+            result = subprocess.run(
+                [shutil.which("bash"), str(dependency.HERE / "scripts/require-tools"), "package"],
+                env={**os.environ, "PATH": tmp}, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
 
 
 class CoreDependency(unittest.TestCase):
