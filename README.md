@@ -32,14 +32,11 @@ See \annexref{invoice} on page~\annexpageref{invoice}.
 \end{document}
 ```
 
-## User guide video
+## From Paperless to a LaTeX annex
 
-<video src="demos/paperless-introduction/media/storyboard-preview.mp4"
-       controls
-       preload="metadata"
-       width="800">
-  <a href="demos/paperless-introduction/media/storyboard-preview.mp4">Watch the user guide video</a>
-</video>
+[![Comic showing pdfannex linking Paperless documents to annexed LaTeX pages](demos/paperless-introduction/media/user-guide-comic.png)](demos/paperless-introduction/media/storyboard-preview.mp4)
+
+**Watch the [user guide video](demos/paperless-introduction/media/storyboard-preview.mp4).**
 
 ## What you get
 
