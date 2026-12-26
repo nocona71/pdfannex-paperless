@@ -10,11 +10,6 @@
 [![pngx](https://img.shields.io/badge/pngx-%E2%89%A5%200.11.1-orange)](https://github.com/lukasmalkmus/pngx)
 [![Paperless-ngx](https://img.shields.io/badge/Paperless--ngx-integration-17541f)](https://docs.paperless-ngx.com/)
 
-[![Comic showing pdfannex linking Paperless documents to annexed LaTeX pages](demos/paperless-introduction/media/user-guide-comic.png)](demos/paperless-introduction/media/storyboard-preview.mp4)
-
-> **Attach Paperless-ngx documents to LaTeX by ID, and rebuild offline using the
-same stored annex PDFs—even years later.**
-
 Your invoices, contracts and official letters already live in Paperless-ngx.
 When a report, an application or a letter has to carry them as annexes, the usual
 route is to download each PDF, drop it into the project folder, and hope nobody
