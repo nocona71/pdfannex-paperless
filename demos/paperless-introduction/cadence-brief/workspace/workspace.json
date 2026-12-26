@@ -1,0 +1,12 @@
+{
+  "id": "paperless-brief",
+  "brand": "paperless-demo@1.0.0",
+  "profiles": {
+    "tutorial-1080p30": {
+      "width": 1920,
+      "height": 1080,
+      "frameRate": 30,
+      "defaultSceneFrames": 300
+    }
+  }
+}

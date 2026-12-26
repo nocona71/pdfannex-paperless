@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="How to use pdfannex-paperless">
+  <rect width="1920" height="1080" fill="#182c35"/>
+  <circle cx="1570" cy="290" r="300" fill="#237b45" opacity=".11"/>
+  <circle cx="1570" cy="290" r="220" fill="none" stroke="#237b45" stroke-width="3" opacity=".55"/>
+  <circle cx="1570" cy="290" r="150" fill="none" stroke="#e6f2e6" stroke-width="2" opacity=".18"/>
+  <path d="M0 850H1920" stroke="#237b45" stroke-width="2" opacity=".65"/>
+  <rect x="160" y="292" width="12" height="360" rx="6" fill="#237b45"/>
+  <text x="220" y="420" fill="#e6f2e6" font-family="DejaVu Sans, sans-serif" font-size="38" letter-spacing="7">A FICTIONAL APPLICATION LETTER</text>
+  <text x="220" y="535" fill="#ffffff" font-family="DejaVu Sans, sans-serif" font-size="82" font-weight="700">How to use</text>
+  <text x="220" y="640" fill="#ffffff" font-family="DejaVu Sans, sans-serif" font-size="82" font-weight="700">pdfannex-paperless</text>
+  <text x="220" y="748" fill="#e6f2e6" font-family="DejaVu Sans, sans-serif" font-size="34" opacity=".85">Elara's letter, with her CV attached</text>
+  <image x="1500" y="890" width="290" height="70" href="pdfannex-paperless-wordmark-color.svg"/>
+</svg>

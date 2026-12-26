@@ -1,0 +1,20 @@
+\documentclass{article}
+\usepackage{pdfannex-paperless}
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+\begin{document}
+\pdfbookmark[0]{Application Letter}{application-letter}
+\section*{Application for Royal Mapmaker}
+Dear Keeper of Maps,\\
+I would love to join the Royal Cartography Guild.
+
+At Starfall Observatory I chart the night sky
+and guide explorers through unfamiliar lands.
+
+See my CV in annex \annexref{cv}.
+
+Yours sincerely,\\
+Elara Moonbrook
+\listofannexes
+\includepaperless[label=cv]{@@PAPERLESS_DOCUMENT_ID@@}{Curriculum Vitae}
+\end{document}

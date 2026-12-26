@@ -1,0 +1,36 @@
+name: Request private video preview
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Request preview build
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.CADENCE_DISPATCH_TOKEN }}
+          SOURCE_REPOSITORY: ${{ github.repository }}
+          SOURCE_COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "Configure the CADENCE_DISPATCH_TOKEN repository secret before running this workflow." >&2
+            exit 1
+          fi
+          gh api --silent --method POST \
+            repos/nocona71/video-as-code/actions/workflows/private-preview.yml/dispatches \
+            -f ref=main \
+            -f "inputs[source_repository]=$SOURCE_REPOSITORY" \
+            -f "inputs[source_commit]=$SOURCE_COMMIT" \
+            -f 'inputs[brief_path]=demos/paperless-introduction/cadence-brief' \
+            -f 'inputs[host_dependencies]=paperless'
+          {
+            echo "Private preview requested for $SOURCE_REPOSITORY at $SOURCE_COMMIT."
+            echo "This job only sends the request; check the private workflow for build status and artifacts:"
+            echo "https://github.com/nocona71/video-as-code/actions/workflows/private-preview.yml"
+          } >> "$GITHUB_STEP_SUMMARY"

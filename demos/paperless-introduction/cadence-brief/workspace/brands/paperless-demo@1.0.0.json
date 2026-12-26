@@ -1,0 +1,12 @@
+{
+  "id": "paperless-demo@1.0.0",
+  "tokens": {
+    "color": {
+      "background": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.094118, 0.172549, 0.207843] } },
+      "panel": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.14, 0.25, 0.28] } },
+      "accent": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.137255, 0.482353, 0.270588] } },
+      "title": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [1, 1, 1] } },
+      "body": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.9, 0.95, 0.9] } }
+    }
+  }
+}
