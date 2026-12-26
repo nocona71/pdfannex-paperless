@@ -1,0 +1,108 @@
+{
+  "title": "A cover letter with a Paperless CV",
+  "brand": "paperless-demo@1.0.0",
+  "language": "en",
+  "profile": "tutorial-1080p30",
+  "presentation": "finished",
+  "scenes": [
+    {
+      "id": "intro",
+      "template": "sw-capture",
+      "durationFrames": 240,
+      "footage": { "file": "assets/intro.webm", "inSeconds": 0 },
+      "swCapture": {
+        "workflow": "svg-card",
+        "steps": [{ "action": "render-svg", "file": "assets/intro.svg" }]
+      },
+      "narration": "I will explain how to use P D F annex paperless by writing Elara's fictional application letter with a CV attached."
+    },
+    {
+      "id": "latex-source",
+      "template": "sw-capture",
+      "durationFrames": 870,
+      "footage": { "file": "assets/source.webm", "inSeconds": 0 },
+      "swCapture": {
+        "workflow": "latex-source",
+        "steps": [
+          { "action": "insert-before", "before": "\\usepackage{hyperref}", "after": "\\usepackage{pdfannex-paperless}\n\\usepackage{hyperref}" },
+          { "action": "insert-before", "before": "\\end{document}", "after": "\\listofannexes\n\\includepaperless[label=cv]{}{Curriculum Vitae}\n\\end{document}" },
+          { "action": "replace-line", "before": "My CV is enclosed.", "after": "See my CV in annex \\annexref{cv}." }
+        ],
+        "narrationCues": [
+          { "startFrame": 0, "text": "Elara adds the P D F annex paperless package." },
+          { "startFrame": 210, "text": "Next, she adds her CV as an annex, leaving its Paperless ID blank." },
+          { "startFrame": 540, "text": "She refers to the annex by its label in the letter." },
+          { "startFrame": 720, "text": "She saves the file as letter dot tex." }
+        ]
+      }
+    },
+    {
+      "id": "paperless-document",
+      "template": "sw-capture",
+      "durationFrames": 315,
+      "footage": { "file": "assets/paperless.webm", "inSeconds": 0 },
+      "swCapture": {
+        "workflow": "paperless-document",
+        "steps": [{ "action": "open-document", "title": "Elara Moonbrook CV" }, { "action": "copy-document-id", "zoomSteps": 4 }],
+        "narrationCues": [
+          { "startFrame": 0, "text": "In Paperless N G X, Elara opens her two-page CV." },
+          { "startFrame": 165, "text": "She clicks its document ID to copy it." }
+        ]
+      }
+    },
+    {
+      "id": "insert-document-id",
+      "template": "sw-capture",
+      "durationFrames": 360,
+      "footage": { "file": "assets/insert-id.webm", "inSeconds": 0 },
+      "swCapture": {
+        "workflow": "latex-insert-id",
+        "steps": [{ "action": "insert-document-id" }, { "action": "save" }],
+        "narrationCues": [
+          { "startFrame": 0, "text": "The include paperless command uses this ID to retrieve her PDF from Paperless N G X." },
+          { "startFrame": 180, "text": "Elara enters the copied ID and saves the file." }
+        ]
+      }
+    },
+    {
+      "id": "compile-letter",
+      "template": "sw-capture",
+      "durationFrames": 420,
+      "footage": { "file": "assets/compile.webm", "inSeconds": 0 },
+      "swCapture": {
+        "workflow": "latex-compile",
+        "steps": [
+          { "action": "run", "command": "latexmk letter.tex", "createsRequests": true }
+        ]
+      },
+      "narration": "With the project configured for P D F annex, Elara runs lay tech make. It compiles the letter and fetches her CV automatically."
+    },
+    {
+      "id": "generated-report",
+      "template": "sw-capture",
+      "durationFrames": 720,
+      "footage": { "file": "assets/report.webm", "inSeconds": 0 },
+      "swCapture": {
+        "workflow": "pdf-preview",
+        "steps": [{ "action": "show-report" }],
+        "narrationCues": [
+          { "startFrame": 0, "text": "I scroll through Elara's finished letter and CV to the end of the document." },
+          { "startFrame": 225, "text": "The bookmarks show the parts of the document." },
+          { "startFrame": 345, "text": "I click the letter bookmark to return to the beginning." },
+          { "startFrame": 495, "text": "In the annex list, I click the CV link to jump to the attachment." }
+        ]
+      }
+    },
+    {
+      "id": "outro",
+      "template": "sw-capture",
+      "durationFrames": 180,
+      "footage": { "file": "assets/outro.webm", "inSeconds": 0 },
+      "swCapture": {
+        "workflow": "svg-card",
+        "steps": [{ "action": "render-svg", "file": "assets/outro.svg" }]
+      },
+      "narration": "P D F annex. No hassle with your lay tech attachments."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "workspace": "workspace",
+  "storyboard": "paperless-introduction",
+  "requirements": ["bash", "docker", "python3", "latexmk", "kpsewhich", "pdfannex", "pngx", "pdfinfo", "pdftotext", "ffmpeg", "node"],
+  "scripts": {
+    "setup": "scripts/setup.sh",
+    "capture": "scripts/capture.sh",
+    "teardown": "scripts/teardown.sh"
+  }
+}

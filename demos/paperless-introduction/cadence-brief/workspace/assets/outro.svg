@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="pdfannex-paperless — no hassle with your LaTeX attachments">
+  <rect width="1920" height="1080" fill="#182c35"/>
+  <circle cx="960" cy="470" r="390" fill="#237b45" opacity=".1"/>
+  <circle cx="960" cy="470" r="300" fill="none" stroke="#237b45" stroke-width="3" opacity=".48"/>
+  <image x="550" y="370" width="820" height="198" href="pdfannex-paperless-wordmark-color.svg"/>
+  <path d="M440 690H1480" stroke="#237b45" stroke-width="3"/>
+  <text x="960" y="790" text-anchor="middle" fill="#e6f2e6" font-family="DejaVu Sans, sans-serif" font-size="40" font-weight="600">no hassle with your LaTeX attachments</text>
+</svg>
