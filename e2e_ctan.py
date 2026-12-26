@@ -1,6 +1,6 @@
 """End-to-end test of installed core and pdfannex-paperless CTAN archives.
 
-Paperless is the fake pngx from testsupport/; no server is contacted.
+Paperless-ngx is represented by the fake pngx from testsupport/; no server is contacted.
 """
 
 import json

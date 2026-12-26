@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Module tests of pdfannex-resolver-paperless, independent of the pdfannex CLI.
 
-The resolver is driven through Resolver Protocol 1 on stdin/stdout. Paperless
+The resolver is driven through Resolver Protocol 1 on stdin/stdout. Paperless-ngx
 is reached only through the fake pngx in testsupport/bin, first on an
 isolated PATH; a real pngx installation must never be reachable.
 """
@@ -22,7 +22,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE / "testsupport"))
 from conformance import conform  # noqa: E402
-from fake_paperless import FakePaperless, SECRET_TOKEN, SECRET_URL, pdf_bytes  # noqa: E402
+from fake_paperless import FAKE_BIN, FakePaperless, SECRET_TOKEN, SECRET_URL, pdf_bytes  # noqa: E402
 
 ADAPTER = HERE / "pdfannex-resolver-paperless"
 TEXLUA = shutil.which("texlua")
@@ -80,6 +80,56 @@ class ResolverTestCase(unittest.TestCase):
 
 
 class Protocol(ResolverTestCase):
+    @unittest.skipIf(os.name == "nt", "POSIX PATH and symlink behavior")
+    def test_missing_installed_library_does_not_load_project_lua_path(self):
+        project = Path(self.tmp.name)
+        bindir = project / "bin"
+        bindir.mkdir()
+        resolver = bindir / ADAPTER.name
+        resolver.symlink_to(ADAPTER)
+        marker = project / "loaded-project-library"
+        (project / "pdfannex-paperless-lib.lua").write_text(
+            f'local f = assert(io.open("{marker}", "w")); f:write("loaded"); f:close()\n'
+            "return {}\n")
+        empty_scripts = project / "empty-scripts"
+        empty_scripts.mkdir()
+        env = self.fake.env(TEXMFSCRIPTS=empty_scripts, LUA_PATH=f"{project}/?.lua;;")
+        proc = subprocess.run(
+            [TEXLUA, str(resolver)], input='{"operation":"describe"}',
+            cwd=project, env=env, capture_output=True, text=True, timeout=20)
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertFalse(marker.exists())
+        self.assertIn("cannot locate pdfannex-paperless-lib.lua", proc.stderr)
+
+    @unittest.skipIf(os.name == "nt", "POSIX PATH behavior")
+    def test_project_path_entries_do_not_supply_pngx_or_env(self):
+        project = Path(self.tmp.name)
+        relative = project / "relative-bin"
+        relative.mkdir()
+        marker = project / "project-command-ran"
+        for directory in (project, relative):
+            for name in ("pngx", "env"):
+                executable = directory / name
+                executable.write_text(f"#!/bin/sh\nprintf invoked > '{marker}'\nexit 1\n")
+                executable.chmod(0o755)
+        self.fake.add_version(1339, 1654, pdf_bytes("invoice"))
+        self.extra_env["PATH"] = f":relative-bin:{self.fake.env()['PATH']}"
+        result = self.resolve_one(SCHEME + "1339")
+        self.assertNotIn("error", result, result)
+        self.assertFalse(marker.exists())
+        self.assertEqual(self.artifact(result), pdf_bytes("invoice"))
+
+    @unittest.skipIf(os.name == "nt", "POSIX symlink behavior")
+    def test_explicit_relative_pngx_path_is_supported(self):
+        project = Path(self.tmp.name)
+        bindir = project / "relative-bin"
+        bindir.mkdir()
+        (bindir / "pngx").symlink_to(FAKE_BIN / "pngx")
+        self.fake.add_version(1339, 1654, pdf_bytes("invoice"))
+        self.extra_env["PDFANNEX_PAPERLESS_PNGX"] = "relative-bin/pngx"
+        result = self.resolve_one(SCHEME + "1339")
+        self.assertEqual(self.artifact(result), pdf_bytes("invoice"))
+
     def test_conformance(self):
         self.fake.add_version(1339, 1654, pdf_bytes("invoice"))
         saved = dict(os.environ)

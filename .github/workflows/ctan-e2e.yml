@@ -1,6 +1,6 @@
 name: CTAN archive end-to-end test
 
-# Installs the Paperless adapter's CTAN/TDS archives into a fresh Ubuntu
+# Installs the Paperless-ngx adapter's CTAN/TDS archives into a fresh Ubuntu
 # container with only the TeX Live packages a user would have, alongside the
 # core pdfannex archives, and builds documents with the combination. New
 # adapters created from this template should keep this workflow and only

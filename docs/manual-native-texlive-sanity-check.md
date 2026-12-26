@@ -79,8 +79,8 @@ and run:
 latexmk -pdf project.tex
 ```
 
-The first run creates `pdfannex.lock`, downloads the Paperless PDFs after the
+The first run creates `pdfannex.lock`, downloads the Paperless-ngx PDFs after the
 discovery pass and reruns LaTeX until references converge. Later builds use
-`.pdfannex/` without contacting Paperless; `pdfannex status project.tex`
+`.pdfannex/` without contacting Paperless-ngx; `pdfannex status project.tex`
 reports newer versions and `pdfannex update project.tex` accepts them.
 `test_package.py` automates the same check against the fake pngx.

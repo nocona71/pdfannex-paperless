@@ -2,7 +2,7 @@
 
 Uses the pinned pdfannex release (core_dependency.py) and the fake pngx in
 testsupport/bin; no real Paperless-ngx server is contacted. Covers the
-handoff's acceptance list: mixed local and Paperless sources with repeated
+handoff's acceptance list: mixed local and Paperless-ngx sources with repeated
 page ranges, an offline locked rebuild with zero pngx calls, a controlled
 update, exact recovery, snapshot (pngx 0.11) semantics, tamper detection and
 failed-batch preservation. The project directory contains a space.
@@ -30,7 +30,8 @@ HOST = r"""\documentclass{article}
 \usepackage{pdfannex-paperless}
 \pdfannexsetup{page-style=empty}
 \begin{document}
-See Annex~\annexref{invoice} on page~\annexpageref{invoice}.
+See \annexref{invoice} on page~\annexpageref{invoice}.
+Read \annexlink{invoice}{the full invoice}.
 \listofannexes
 \includeannex[label=contract]{contract.pdf}{Contract}
 \includepaperless[label=invoice,pages=1-2]{1339}{Invoice}
@@ -55,7 +56,7 @@ class AdapterStyle(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)
             (d / "pdfannex.sty").write_text(
-                r"\ProvidesPackage{pdfannex}[2025/01/01 v0.1.0]" + "\n\\endinput\n")
+                r"\ProvidesPackage{pdfannex}[2026/05/01 v0.2.0]" + "\n\\endinput\n")
             (d / "check.tex").write_text(
                 r"\documentclass{article}\usepackage{pdfannex-paperless}"
                 r"\begin{document}x\end{document}")
@@ -65,7 +66,8 @@ class AdapterStyle(unittest.TestCase):
                 ["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "check.tex"],
                 cwd=d, env=env, capture_output=True, text=True)
             self.assertNotEqual(run.returncode, 0)
-            self.assertIn("pdfannex 0.2.0 or later is required", run.stdout + run.stderr)
+            self.assertIn(
+                r"pdfannex does not provide \NewAnnexSource", run.stdout + run.stderr)
 
 
 @unittest.skipUnless(NEEDS, "TeX tools missing")
@@ -136,6 +138,7 @@ class Integration(unittest.TestCase):
         positions = [text.index(word) for word in order]
         self.assertEqual(positions, sorted(positions))
         self.assertEqual(text.count("INVTHREE"), 1)
+        self.assertIn("the full invoice", text)
         self.assertNotIn("NEWONE", text)
         lock = self.lock()
         self.assertEqual(sorted(lock), ["pdfannex://file/contract.pdf",

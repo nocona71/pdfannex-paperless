@@ -4,7 +4,7 @@
 %
 % is \includeannex[<annex options>]{pdfannex://paperless/<document id>}{<title>}.
 % Use \includeannex with pdfannex://paperless/<id>?version=<vid> for one exact
-% file version. TeX never contacts Paperless: the pdfannex CLI runs the
+% file version. TeX never contacts a Paperless-ngx server: the pdfannex CLI runs the
 % pdfannex-resolver-paperless script during `pdfannex prepare' or `update'.
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{pdfannex-paperless}[2026/12/19 v0.3.0 Paperless-ngx source for pdfannex] % x-release-please-version
@@ -12,8 +12,8 @@
 \makeatletter
 \@ifundefined{NewAnnexSource}
   {\PackageError{pdfannex-paperless}
-     {pdfannex 0.2.0 or later is required}
-     {Update pdfannex to a release dated 2026/05/01 or later.}}
+     {pdfannex does not provide \string\NewAnnexSource}
+     {Install pdfannex 0.9.0 or later.}}
   {\NewAnnexSource{\includepaperless}{paperless}}
 \makeatother
 \endinput

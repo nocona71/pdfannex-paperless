@@ -13,9 +13,8 @@ contains machine paths).
 | Input | Exact reference |
 |---|---|
 | Template | `nocona71/pdfannex-adapter-template` `1937f6607963df416a5b29830340008d36ec040f` (2026-10-07), copied with `git archive`, fresh history |
-| Core release pin | `pdfannex-v0.7.5`, `pdfannex-ctan-v0.7.5.zip`, SHA-256 `f7b8f5169954c8d07be6411f98612d209e35752ef9045a3eb357dbf30cbb27cf` (downloaded with `gh release download`; the CLI in the zip is byte-identical to `cli/pdfannex` at the tag) |
+| Original core release pin | `pdfannex-v0.7.5`, `pdfannex-ctan-v0.7.5.zip`, SHA-256 `f7b8f5169954c8d07be6411f98612d209e35752ef9045a3eb357dbf30cbb27cf` (downloaded with `gh release download`; the CLI in the zip is byte-identical to `cli/pdfannex` at the tag) |
 | Template's original pin | `pdfannex-v0.5.1` (CLI byte-identical to v0.7.4; only `pdfannex.sty` and spec wording differ) |
-| Behavior reference | `nocona71/paperlessngx-latex` `5eaa05c` (Perl resolver, `docs/pngx-contract.md`, decision 0007) |
 | pngx | 0.11.1 installed locally; latest release 0.11.5; 0.12.0 (file versions) unreleased |
 | pngx error taxonomy | read from pngx `v0.11.1` `crates/pngx/src/main.rs`, `crates/pngx-client/src/error.rs` |
 
@@ -42,7 +41,7 @@ D1. **Names.** Package `pdfannex-paperless`, scheme `paperless`, resolver
 naming rule. The docstore adapter uses `\includedoc`/`docstore`, so there is no
 collision.
 
-D2. **Core pin v0.7.5.** Pinned to v0.7.4 until the class-neutral
+D2. **Original core pin v0.7.5.** Pinned to v0.7.4 until the class-neutral
 list-heading fix (nocona71/pdfannex#54) made `\listofannexes` work in letter
 classes. The CLI is identical to the template's v0.5.1, the package is newer,
 and it is the latest release. The supported minimum for
@@ -65,23 +64,22 @@ when a remote call is needed:
 - Older, unparsable or missing: `unsupported-client`.
 
 `PDFANNEX_PAPERLESS_MODE=auto|current|versions` overrides the choice, for
-example for pngx 0.12 against a Paperless older than 3.0, which has no file
+example for pngx 0.12 against a Paperless-ngx server older than 3.0, which has no file
 versions. `unsupported-client` is a new request-level code. `spec/08` lists
 example codes and the CLI prints any code verbatim.
 
 D5. **Resolved identity.**
 
 - In versions mode: `pdfannex://paperless/<id>?version=<vid>`.
-- In current mode: `pdfannex://paperless/<id>`. The core pins the bytes. Exact recovery then re-downloads the current file, and the core's hash check fails if it changed (snapshot semantics of the standalone decision 0007).
+- In current mode: `pdfannex://paperless/<id>`. The core pins the bytes. Exact recovery then re-downloads the current file, and the core's hash check fails if it changed.
 
-D6. **Checksums.** Paperless historically used MD5 for `checksum` and
-`archive_checksum`. The standalone contract assumed SHA-256 but never
-verified it against a real server, because pngx 0.12 is unreleased. The
-adapter therefore accepts 32-hex (MD5, `md5.sumhexa` in texlua) and 64-hex
+D6. **Checksums.** Paperless-ngx historically used MD5 for `checksum` and
+`archive_checksum`. Because pngx 0.12 is unreleased, checksum behavior was not
+verified against a real server. The adapter accepts 32-hex (MD5,
+`md5.sumhexa` in texlua) and 64-hex
 (SHA-256) values, compares the archive checksum, and falls back to the
 original checksum when the archive one is null. Anything else fails closed.
-This deviates from the standalone package on purpose; live verification
-remains open.
+Live verification remains open.
 
 D7. **Error mapping** (pngx `--json-errors`, last JSON line on stderr):
 
@@ -151,6 +149,19 @@ release its default 1.0.0, as happened in release PR #2;
 `bump-minor-pre-major` only affects bumps after a 0.x release. The setting
 only applies while no release exists, so it never needs removing.
 
+D18. **Core pin v0.9.0.** Integration and package tests use the published
+`pdfannex-ctan-v0.9.0.zip` (SHA-256
+`e8359575baccadd5acb829dfa3216acf6a6f84ec1cdc3ffb2985ab4b5cbdc492`).
+The adapter still supports cores with `\NewAnnexSource`; `\annexlink` and
+linked page references require 0.8.0. Core 0.9.0 includes the CLI hardening
+and refuses unknown `layout` and `pagination` values rather than silently
+falling back to defaults.
+
+D19. **Resolver discovery and build gates.** Load the adapter library by its
+located path, ignore relative and empty PATH entries for executable lookup,
+and keep explicit pngx paths supported. Test targets check required tools up
+front. Packaging fails when the manual has overfull boxes.
+
 ## Progress
 
 - [x] Baseline and provenance (above)
@@ -161,7 +172,7 @@ only applies while no release exists, so it never needs removing.
 - [x] Task 6: packaging (`test_package.py`, 3 tests: CTAN and TDS installs,
       latexmk with pdfLaTeX, XeLaTeX and LuaLaTeX, a `build` output
       directory, offline rebuild, archive hygiene, name-collision check),
-      `e2e_ctan.py` locally, docs, examples, migration guide, CI renames
+      `e2e_ctan.py` locally, docs, examples, CI renames
 
 ## Verification evidence (2026-12-19, local)
 
@@ -178,12 +189,12 @@ only applies while no release exists, so it never needs removing.
 
 ## Not verified / open risks
 
-1. **No live Paperless.** Everything ran against the fake pngx. The
-   optional disposable Paperless and Redis suite (standalone
-   `docs/e2e-testing.md`) is not ported yet.
+1. **No live Paperless-ngx server.** Everything ran against the fake pngx. A
+   disposable integration environment with Paperless-ngx and Redis is not
+   available yet.
 2. **Version-aware mode is unverified against real pngx 0.12**, which is
-   unreleased. The JSON shape and checksum algorithm (MD5 vs SHA-256) come
-   from the standalone contract and Paperless history (D6).
+   unreleased. The JSON shape and checksum algorithm (MD5 vs SHA-256) still
+   need live verification (D6).
 3. **Windows is untested.** The PowerShell runner was extended with
    environment, stderr and timeout but has never run. CI has no Windows job.
 4. **macOS is untested.** Without coreutils `timeout`, pngx calls have no
@@ -201,7 +212,7 @@ only applies while no release exists, so it never needs removing.
 0.1.0 is released (tag `pdfannex-paperless-v0.1.0`, with the CTAN zip,
 the TDS zip and the installer), and `main` is protected by the
 `main-branch-protection` ruleset (pull request and the `check` status
-check required). Next: port the optional live Paperless suite, verify
+check required). Next: port the optional live Paperless-ngx suite, verify
 version mode once pngx 0.12.0 is released, and test on Windows and macOS.
 Publishing a release or submitting to CTAN needs the user's approval.
 

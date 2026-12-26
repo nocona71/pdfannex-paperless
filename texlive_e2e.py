@@ -3,7 +3,7 @@
 Installs the core pdfannex TDS archive and this adapter's TDS archive into a
 clean TeX Live user tree via a local tlmgr repository, mirroring how a user
 would install both once they are available on CTAN, then builds and locks a combined document.
-Paperless is the fake pngx from testsupport/; no server is contacted.
+Paperless-ngx is represented by the fake pngx from testsupport/; no server is contacted.
 """
 
 import argparse
@@ -42,7 +42,7 @@ Body.
 The local appendix is \annexref{local} on page \annexpageref{local}.
 The current project memo is \annexref{memo} on page \annexpageref{memo}.
 \includeannex[label=local]{local.pdf}{Locally supplied appendix}
-\includepaperless[label=memo]{1339}{Project memo from Paperless}
+\includepaperless[label=memo]{1339}{Project memo from Paperless-ngx}
 \end{document}
 """
 LATEXMKRC = r"""my $pdfannex_rc = `kpsewhich -format=texmfscripts pdfannex_latexmkrc`;
@@ -282,7 +282,7 @@ def test_adapter(core_archive, adapter_archive):
         if lock["sources"]["pdfannex://paperless/1339"]["resolved"] != (
             "pdfannex://paperless/1339?version=2"
         ):
-            raise RuntimeError("Paperless source did not lock the current version")
+            raise RuntimeError("Paperless-ngx source did not lock the current version")
         for name in ("a1.pdf", "a3.pdf", "local.pdf"):
             if f"pdfannex://file/{name}" not in lock["sources"]:
                 raise RuntimeError(f"plain file source was not locked: {name}")
@@ -299,7 +299,7 @@ def test_adapter(core_archive, adapter_archive):
                 "Third",
                 "Framed",
                 "Locally supplied appendix",
-                "Project memo from Paperless",
+                "Project memo from Paperless-ngx",
             ),
             env,
         )
@@ -307,7 +307,7 @@ def test_adapter(core_archive, adapter_archive):
         if not re.search(r"The local appendix is\s+Annex 4 on page \d+\.", text):
             raise RuntimeError("local annex reference did not converge")
         if not re.search(r"The current project memo is\s+Annex 5 on page \d+\.", text):
-            raise RuntimeError("Paperless annex reference did not converge")
+            raise RuntimeError("Paperless-ngx annex reference did not converge")
         second_build = run(
             [
                 "latexmk",
@@ -362,7 +362,7 @@ def test_adapter(core_archive, adapter_archive):
                 "Third",
                 "Framed",
                 "Locally supplied appendix",
-                "Project memo from Paperless",
+                "Project memo from Paperless-ngx",
             ),
             env,
         )

@@ -6,8 +6,7 @@
     "dev"
   ],
   "features": {
-    "ghcr.io/devcontainers/features/github-cli:1": {},
-    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
+    "ghcr.io/devcontainers/features/github-cli:1": {}
   },
   "workspaceFolder": "/workspace/pdfannex-paperless",
   "mounts": [
@@ -29,7 +28,7 @@
     }
   },
   "remoteUser": "vscode",
-  "postCreateCommand": "sudo chown -R vscode:vscode /home/vscode/.config/gh /home/vscode/.ssh && chmod 700 /home/vscode/.config/gh /home/vscode/.ssh && make test-fast",
+  "postCreateCommand": "sudo /workspace/pdfannex-paperless/.devcontainer/configure-docker.sh && make test-fast",
   "remoteEnv": {
     "HISTFILE": "/home/vscode/.bash-history/history"
   }

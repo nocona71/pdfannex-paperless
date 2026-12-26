@@ -23,6 +23,13 @@ cp "$root/ctan/LICENSE" \
   l3build ctan
 )
 
+log="$stage/build/doc/pdfannex-paperless-doc.log"
+[[ -f "$log" ]] || { echo "package: manual build log is missing" >&2; exit 1; }
+if grep -A3 -E '^Overfull \\[hv]box' "$log"; then
+  echo "package: the manual has content overflowing the page area" >&2
+  exit 1
+fi
+
 cp "$stage/pdfannex-paperless-ctan.zip" "$root/"
 mkdir -p "$root/build/distrib/tds"
 cp "$stage/build/distrib/tds/pdfannex-paperless.tds.zip" \

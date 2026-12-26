@@ -214,16 +214,19 @@ local function powershell_encode(s)
   return table.concat(encoded)
 end
 
--- Locate an executable: a path is checked as given, a bare name on PATH.
+-- Locate an explicit path as given, or a bare name on absolute PATH entries.
 function M.which(name)
   local function is_file(p) return lfs.attributes(p, "mode") == "file" end
   if name:find("[/\\]") then return is_file(name) and name or nil end
   local sep = windows and ";" or ":"
   for dir in ((os.getenv("PATH") or "") .. sep):gmatch("(.-)" .. sep) do
-    if dir == "" then dir = "." end
-    for _, suffix in ipairs(windows and { ".exe", ".cmd", ".bat", "" } or { "" }) do
-      local candidate = dir .. "/" .. name .. suffix
-      if is_file(candidate) then return candidate end
+    local absolute = windows and (dir:match("^%a:[/\\]") or dir:match("^[/\\][/\\]"))
+      or (not windows and dir:sub(1, 1) == "/")
+    if absolute then
+      for _, suffix in ipairs(windows and { ".exe", ".cmd", ".bat", "" } or { "" }) do
+        local candidate = dir .. "/" .. name .. suffix
+        if is_file(candidate) then return candidate end
+      end
     end
   end
   return nil
@@ -275,7 +278,10 @@ function M.run(argv, opts)
   if windows then
     ok, status = run_windows(argv, opts)
   else
-    local parts = { "env" }
+    local env_exe = M.which("env")
+    local command = M.which(argv[1])
+    if not env_exe or not command then return false, 127, false end
+    local parts = { quote_arg(env_exe) }
     for name, value in pairs(opts.env or {}) do parts[#parts + 1] = quote_arg(name .. "=" .. value) end
     local timeout = opts.timeout and M.which("timeout")
     if timeout then
@@ -284,7 +290,8 @@ function M.run(argv, opts)
       parts[#parts + 1] = "5"
       parts[#parts + 1] = tostring(math.floor(opts.timeout))
     end
-    for _, arg in ipairs(argv) do parts[#parts + 1] = quote_arg(arg) end
+    parts[#parts + 1] = quote_arg(command)
+    for i = 2, #argv do parts[#parts + 1] = quote_arg(argv[i]) end
     parts[#parts + 1] = "</dev/null"
     parts[#parts + 1] = "> " .. quote_arg(opts.stdout or "/dev/null")
     parts[#parts + 1] = "2> " .. quote_arg(opts.stderr or "/dev/null")
