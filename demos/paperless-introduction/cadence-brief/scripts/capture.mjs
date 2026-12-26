@@ -22,6 +22,9 @@ fs.mkdirSync(path.dirname(output), { recursive: true });
 const compose = ['compose', '-p', state.project, '-f', path.join(process.env.CADENCE_BRIEF_DIR, 'compose.yml')];
 const env = { ...process.env, CADENCE_DEMO_PASSWORD: state.password, CADENCE_DEMO_SECRET: state.secret, COMPOSE_PROFILES: 'desktop' };
 const desktop = (...args) => execFileSync('docker', [...compose, 'exec', '-T', 'desktop', ...args], { env });
+const writeEditorSource = (source) => execFileSync('docker', [
+  ...compose, 'exec', '-T', 'desktop', 'sh', '-c', 'cat > /home/demo/letter.tex',
+], { env, input: source });
 const project = path.join(run, 'paperless-project');
 const pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 const sceneSeconds = scene.durationFrames / frameRate;
@@ -227,11 +230,9 @@ if (scene.swCapture.workflow === 'svg-card') {
     if (source.split(step.after).length !== 2) throw new Error('LaTeX source does not match the storyboard edits');
     source = source.replace(step.after, step.before);
   }
-  const sourceFile = path.join(run, 'source-before-id.tex');
-  fs.writeFileSync(sourceFile, source);
   const container = execFileSync('docker', [...compose, 'ps', '-q', 'desktop'], { env, encoding: 'utf8' }).trim();
   if (!container) throw new Error('Desktop container is not running');
-  execFileSync('docker', ['cp', sourceFile, `${container}:/home/demo/letter.tex`]);
+  writeEditorSource(source);
   execFileSync('docker', [...compose, 'exec', '-T', '-d', 'desktop', 'mousepad', '--disable-server', '/home/demo/letter.tex'], { env });
   desktop('sh', '-c', 'wid=$(xdotool search --sync --onlyvisible --name letter.tex | head -1); '
     + 'xdotool windowactivate --sync "$wid"; xdotool windowsize "$wid" 1800 1000 windowmove "$wid" 60 40; '
@@ -333,12 +334,10 @@ if (scene.swCapture.workflow === 'svg-card') {
   const lines = source.split('\n');
   const line = lines.findIndex((value) => value.includes('{}{Curriculum Vitae}'));
   const column = lines[line].indexOf('{}{Curriculum Vitae}') + 1;
-  const sourceFile = path.join(run, 'source-before-insert.tex');
-  fs.writeFileSync(sourceFile, source);
   const container = execFileSync('docker', [...compose, 'ps', '-q', 'desktop'], { env, encoding: 'utf8' }).trim();
   if (!container) throw new Error('Desktop container is not running');
   const editorFile = '/home/demo/letter.tex';
-  execFileSync('docker', ['cp', sourceFile, `${container}:${editorFile}`]);
+  writeEditorSource(source);
   execFileSync('docker', [...compose, 'exec', '-T', '-d', 'desktop',
     'mousepad', '--disable-server', editorFile], { env });
   desktop('sh', '-c', 'wid=$(xdotool search --sync --onlyvisible --name letter.tex | head -1); '
