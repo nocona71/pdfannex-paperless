@@ -10,6 +10,5 @@ if [ -z "$docker_group" ]; then
 fi
 
 usermod -aG "$docker_group" vscode
-chmod 666 /var/run/docker.sock
 chown -R vscode:vscode /home/vscode/.config/gh /home/vscode/.ssh
 chmod 700 /home/vscode/.config/gh /home/vscode/.ssh
