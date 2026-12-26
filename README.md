@@ -39,7 +39,7 @@ See \annexref{invoice} on page~\annexpageref{invoice}.
 
 [![Silent 20-second preview of the user guide](demos/paperless-introduction/media/storyboard-preview.gif)](demos/paperless-introduction/media/storyboard-preview.mp4)
 
-Silent preview. [Watch the full video with audio](demos/paperless-introduction/media/storyboard-preview.mp4).
+Silent preview. [Watch the full video with audio](https://github.com/user-attachments/assets/a47fd05a-8c92-4398-9c4e-46180e37312f).
 
 ## What you get
 
