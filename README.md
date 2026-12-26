@@ -32,6 +32,15 @@ See \annexref{invoice} on page~\annexpageref{invoice}.
 \end{document}
 ```
 
+## User guide video
+
+<video src="demos/paperless-introduction/media/storyboard-preview.mp4"
+       controls
+       preload="metadata"
+       width="800">
+  <a href="demos/paperless-introduction/media/storyboard-preview.mp4">Watch the user guide video</a>
+</video>
+
 ## What you get
 
 - **Documents by ID, not by file path.** `\includepaperless{1339}{Invoice}`

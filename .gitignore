@@ -14,6 +14,7 @@ missfont.log
 *.xdv
 .env
 __pycache__/
+raw/
 
 # Local, private working notes (may contain machine paths)
 docs/local/
