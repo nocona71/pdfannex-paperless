@@ -10,7 +10,10 @@
 [![pngx](https://img.shields.io/badge/pngx-%E2%89%A5%200.11.1-orange)](https://github.com/lukasmalkmus/pngx)
 [![Paperless-ngx](https://img.shields.io/badge/Paperless--ngx-integration-17541f)](https://docs.paperless-ngx.com/)
 
-**Attach Paperless-ngx documents to LaTeX by ID, and rebuild offline using the
+
+[![Comic showing pdfannex linking Paperless documents to annexed LaTeX pages](demos/paperless-introduction/media/user-guide-comic.png)](demos/paperless-introduction/media/storyboard-preview.mp4)
+
+> **Attach Paperless-ngx documents to LaTeX by ID, and rebuild offline using the
 same stored annex PDFs—even years later.**
 
 Your invoices, contracts and official letters already live in Paperless-ngx.
@@ -34,9 +37,9 @@ See \annexref{invoice} on page~\annexpageref{invoice}.
 
 ## From Paperless to a LaTeX annex
 
-[![Comic showing pdfannex linking Paperless documents to annexed LaTeX pages](demos/paperless-introduction/media/user-guide-comic.png)](demos/paperless-introduction/media/storyboard-preview.mp4)
+[![Silent 20-second preview of the user guide](demos/paperless-introduction/media/storyboard-preview.gif)](demos/paperless-introduction/media/storyboard-preview.mp4)
 
-**Watch the [user guide video](demos/paperless-introduction/media/storyboard-preview.mp4).**
+Silent preview. [Watch the full video with audio](demos/paperless-introduction/media/storyboard-preview.mp4).
 
 ## What you get
 
