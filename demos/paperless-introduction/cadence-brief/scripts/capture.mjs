@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { execFileSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { connectDesktopBrowser } from './desktop-browser.mjs';
+import { waitForSavedSource } from './wait-for-saved-source.mjs';
 
 const run = process.env.CADENCE_RUN_DIR;
 const workspace = process.env.CADENCE_WORKSPACE;
@@ -279,11 +280,11 @@ if (scene.swCapture.workflow === 'svg-card') {
       }
       desktop('xdotool', 'key', '--clearmodifiers', 'ctrl+s');
       source = lines.slice(0, line).concat(step.after.split('\n'), lines.slice(line + 1)).join('\n');
-      const saved = desktop('cat', '/home/demo/letter.tex').toString('utf8');
-      if (saved !== source) {
-        const index = [...source].findIndex((character, i) => character !== saved[i]);
-        throw new Error(`Editor did not apply storyboard edit: ${step.before} (first difference at ${index})`);
-      }
+      await waitForSavedSource(
+        () => desktop('cat', '/home/demo/letter.tex').toString('utf8'),
+        source,
+        step.before,
+      );
       edits.push({ source, time: (Date.now() - recordingStartedAt) / 1000 });
       await pause(step === steps.at(-1) ? 800 : 1300);
     }
