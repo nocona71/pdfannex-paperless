@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Install or upgrade pdfannex-paperless from the latest GitHub release into TEXMFHOME.
 set -euo pipefail
 
 confirm() {
@@ -29,6 +30,10 @@ main() {
   for file in pdfannex-paperless.tds.zip install-texmfhome-tds.sh; do
     curl -fsSL -o "$tmp/$file" "$base/$file"
   done
+  # Check the archive before removing a working installation.
+  unzip -tqq "$tmp/pdfannex-paperless.tds.zip"
+  # "no recorded installation" is expected the first time.
+  bash "$tmp/install-texmfhome-tds.sh" uninstall pdfannex-paperless || true
   bash "$tmp/install-texmfhome-tds.sh" install "$tmp/pdfannex-paperless.tds.zip"
 }
 

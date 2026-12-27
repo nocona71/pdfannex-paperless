@@ -181,7 +181,7 @@ class AdapterPackage(unittest.TestCase):
         all(shutil.which(tool) for tool in ("mktexlsr", "unzip", "zipinfo")),
         "TDS installer tools missing",
     )
-    def test_piped_latest_installer_and_existing_installation(self):
+    def test_piped_latest_installer_installs_and_upgrades(self):
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)
             bindir = work / "bin"
@@ -206,10 +206,10 @@ class AdapterPackage(unittest.TestCase):
             )
             script = (HERE / "scripts/install-latest.sh").read_text()
 
-            def install():
+            def install(changes=None):
                 return subprocess.run(
                     ["bash", "-s", "--", "--yes"], input=script, cwd=work,
-                    env=env, capture_output=True, text=True,
+                    env={**env, **(changes or {})}, capture_output=True, text=True,
                 )
 
             env["FAIL_DOWNLOAD"] = "1"
@@ -221,11 +221,28 @@ class AdapterPackage(unittest.TestCase):
             result = install()
             self.assertEqual(result.returncode, 0, result.stderr)
             installed = work / "texmf/tex/latex/pdfannex-paperless/pdfannex-paperless.sty"
-            original = installed.read_bytes()
+            current = installed.read_bytes()
+
+            # Make it look like an older release that had one more file.
+            installed.write_bytes(b"old")
+            dropped = installed.with_name("dropped.sty")
+            dropped.write_bytes(b"old")
+            manifest = work / "texmf/.pdfannex-tds-manifests/pdfannex-paperless.files"
+            with manifest.open("a") as file:
+                file.write("tex/latex/pdfannex-paperless/dropped.sty\n")
+
+            corrupt = work / "corrupt.zip"
+            corrupt.write_bytes(self.tds_archive.read_bytes()[:1000])
+            for problem in ({"FAIL_DOWNLOAD": "1"}, {"TEST_ARCHIVE": str(corrupt)}):
+                with self.subTest(problem=problem):
+                    result = install(problem)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertEqual(installed.read_bytes(), b"old")
+
             result = install()
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn("already installed", result.stderr)
-            self.assertEqual(installed.read_bytes(), original)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(installed.read_bytes(), current)
+            self.assertFalse(dropped.exists())
 
     @unittest.skipUnless(CAN_INSTALL_TEST, "TeX/curl tools missing")
     def test_installed_adapter_works_with_cli_and_locked_rebuild(self):
