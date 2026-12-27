@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/nocona71/pdfannex-paperless/compare/pdfannex-paperless-v0.4.0...pdfannex-paperless-v0.4.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* let the install script upgrade an installed version ([#24](https://github.com/nocona71/pdfannex-paperless/issues/24)) ([e9f9c68](https://github.com/nocona71/pdfannex-paperless/commit/e9f9c68c7f99e5f86a4c51c69466c7f8c0c9bedd))
+
 ## [0.4.0](https://github.com/nocona71/pdfannex-paperless/compare/pdfannex-paperless-v0.3.0...pdfannex-paperless-v0.4.0) (2026-12-27)
 
 
