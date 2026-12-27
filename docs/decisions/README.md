@@ -22,19 +22,13 @@ as current. Provenance is noted per file.
 | 0006 | [Test against a fake `pngx` process boundary](0006-fake-pngx-process-boundary.md) | accepted |
 | 0007 | [Current-PDF mode when `pngx` lacks version support](0007-current-pdf-compatibility.md) | accepted |
 
-## Harvested, and what was left behind
+## Also harvested
 
-The predecessor also carries `docs/pngx-contract.md`, 115 lines specifying the
-resolver-to-`pngx` process contract: exact invocations, the JSON shapes expected
-back, checksum handling and failure modes. It was **not** ported, because it was
-written against the predecessor's own resolver and lockfile and would have to be
-checked line by line against the resolver in this repository before it could be
-trusted. Copying it unverified would put a stale specification in the place
-people look first.
-
-It is the clearest remaining gap in this repository's documentation: nothing here
-states what the adapter requires of `pngx` beyond the minimum versions in the
-README. Verifying and porting it is worth doing deliberately.
+The predecessor's `docs/pngx-contract.md` — the resolver-to-`pngx` process
+contract — was verified against this repository's resolver and ported to
+[`../pngx-contract.md`](../pngx-contract.md). It was not a copy: four of its
+statements were wrong here and three things the code does were missing from it.
+That document lists the differences.
 
 Decisions 0004 and 0005 are the two the predecessor would not recognise. Read
 those first if you are coming from `paperlessngx-latex`.

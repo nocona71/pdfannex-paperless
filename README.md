@@ -239,8 +239,13 @@ devcontainer or install the missing tools reported by the check.
 The tests never contact a Paperless-ngx server. `testsupport/bin/pngx` stands in
 for pngx and is first on an isolated `PATH`. The tests refuse to run if a
 real pngx is reachable there. The core dependency is a pinned, checksummed
-`pdfannex` release (`core_dependency.py`), not a sibling checkout. Decisions
-and status: [docs/development-status.md](docs/development-status.md).
+`pdfannex` release (`core_dependency.py`), not a sibling checkout.
+
+What the resolver requires of pngx — invocations, metadata shapes, checksum
+handling and error mapping — is specified in
+[docs/pngx-contract.md](docs/pngx-contract.md). Design decisions are in
+[docs/decisions/](docs/decisions/README.md); status is in
+[docs/development-status.md](docs/development-status.md).
 
 This repository started from
 [pdfannex-adapter-template](https://github.com/nocona71/pdfannex-adapter-template)

@@ -27,8 +27,7 @@ Tests check this adapter's contract without testing `pngx` or duplicating its
 internals. When `pngx` changes its output, the fake must be updated
 deliberately, which is the point.
 
-It also means the contract has to be written down somewhere, and in this
-repository it is not: the predecessor's `docs/pngx-contract.md` was never carried
-over, so the only statements of what the adapter expects from `pngx` are the
-minimum versions in the README, the fake under `testsupport/`, and the resolver
-source. Porting that document is open work — see the decision log's README.
+It also means the contract has to be written down, rather than inferred from
+whatever `pngx` happens to be installed: it is in
+[`docs/pngx-contract.md`](../pngx-contract.md), which the fake under
+`testsupport/` is expected to satisfy.
