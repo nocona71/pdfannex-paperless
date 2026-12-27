@@ -192,7 +192,15 @@ local function client_mode()
     if wanted == "versions" and not capable then
       return nil, "unsupported-client", "PDFANNEX_PAPERLESS_MODE=versions needs pngx 0.12.0 or later, found " .. found
     end
-    if wanted == "current" or (wanted == "auto" and not capable) then return "current" end
+    if wanted == "auto" and not capable then
+      -- The weaker guarantee is chosen for the user, so it is said out loud:
+      -- an unversioned source is locked as a byte snapshot, and once the
+      -- document changes a lost object cannot be fetched again.
+      note("pngx " .. found .. " cannot address file versions; unversioned sources "
+        .. "will be locked as byte snapshots -- keep .pdfannex/ to rebuild offline")
+      return "current"
+    end
+    if wanted == "current" then return "current" end
     return "versions"
   end
   mode_result = { decide() }
