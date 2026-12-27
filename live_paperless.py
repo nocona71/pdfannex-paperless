@@ -60,6 +60,7 @@ class Server:
         self.compose = ["docker", "compose", "-p", "pdfannex-live-" + secrets.token_hex(4),
                         "-f", str(HERE / ".github/live/compose.yml")]
         self.token = None
+        self.release = None  # what "latest" turned out to be
 
     def start(self):
         subprocess.run([*self.compose, "up", "--detach", "--wait", "--quiet-pull"],
@@ -83,6 +84,7 @@ class Server:
         if data is not None:
             headers["Content-Type"] = content_type
         with urlopen(Request(self.url + path, data=data, headers=headers), timeout=30) as answer:
+            self.release = answer.headers.get("X-Version", self.release)
             return json.load(answer)
 
     def upload(self, path, name, pdf):
@@ -180,7 +182,7 @@ def main():
         raise
     finally:
         server.stop()
-    print(f"OK: the resolver works with Paperless-ngx {version}")
+    print(f"OK: the resolver works with Paperless-ngx {version} (server reports {server.release})")
 
 
 if __name__ == "__main__":

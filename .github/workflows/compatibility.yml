@@ -20,11 +20,13 @@ concurrency:
 
 jobs:
   platform:
-    name: ${{ matrix.os }}
+    name: ${{ matrix.os }}, ${{ matrix.tests }}
     strategy:
       fail-fast: false
       matrix:
         os: [windows-latest, macos-latest]
+        # Resolver alone, and with the pdfannex command-line tool.
+        tests: [test_paperless, test_integration]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     defaults:
@@ -66,12 +68,8 @@ jobs:
           curl --version | head -1
           texlua --version | head -1
 
-      - name: Test the resolver
-        run: python test_paperless.py
-
-      - name: Test with the pdfannex command-line tool
-        if: success() || failure()
-        run: python test_integration.py
+      - name: Run the tests
+        run: python -m unittest --verbose --durations 10 ${{ matrix.tests }}
 
   server:
     name: Paperless-ngx ${{ matrix.paperless }}

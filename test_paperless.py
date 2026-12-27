@@ -122,10 +122,10 @@ class Protocol(ResolverTestCase):
     @unittest.skipIf(os.name == "nt", "conformance.py runs the script directly, through its shebang")
     def test_conformance(self):
         self.fake.add_version(1339, 1654, pdf_bytes("invoice"))
-        saved = dict(os.environ)
+        saved, env = dict(os.environ), self.fake.env()  # env() needs the real PATH
         try:
             os.environ.clear()
-            os.environ.update(self.fake.env())
+            os.environ.update(env)
             os.chdir(self.tmp.name)
             conform(str(ADAPTER), "paperless", SCHEME + "1339", SCHEME + "999999")
         finally:
