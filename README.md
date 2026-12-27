@@ -118,8 +118,12 @@ browser-download alternative and instructions to upgrade or uninstall.
 
 ### Connect to your server
 
-Copy your API token from **My Profile** in the Paperless-ngx web interface
-(click your user name). Then create a private configuration file:
+You need the server address and your API token. Copy the token from
+**My Profile** in the Paperless-ngx web interface (click your user name).
+
+The install script asks for both at the end, checks that the server accepts
+them and saves them. It never changes an existing configuration file. To
+connect later, run the script again, or create the private file yourself:
 
 ```sh
 mkdir -p ~/.config/pdfannex-paperless
