@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/nocona71/pdfannex-paperless/compare/pdfannex-paperless-v0.4.1...pdfannex-paperless-v0.5.0) (2026-12-27)
+
+
+### Features
+
+* check prerequisites and offer to connect when installing ([#26](https://github.com/nocona71/pdfannex-paperless/issues/26)) ([32475d9](https://github.com/nocona71/pdfannex-paperless/commit/32475d996346e5761e92bc70e811c9af7e1b4735))
+
 ## [0.4.1](https://github.com/nocona71/pdfannex-paperless/compare/pdfannex-paperless-v0.4.0...pdfannex-paperless-v0.4.1) (2026-12-27)
 
 
