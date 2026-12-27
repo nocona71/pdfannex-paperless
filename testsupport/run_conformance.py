@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run conformance.py against the resolver with the fake pngx.
+"""Run conformance.py against the resolver against the simulated server.
 
 Seeds document 1339 and leaves 999999 absent, as the handoff's acceptance
 command describes, without reaching any real Paperless-ngx server.
@@ -23,4 +23,5 @@ with tempfile.TemporaryDirectory() as tmp:
         [sys.executable, str(ROOT / "conformance.py"), str(ROOT / "pdfannex-resolver-paperless"),
          "paperless", "pdfannex://paperless/1339", "pdfannex://paperless/999999"],
         cwd=tmp, env=fake.env())
+    fake.close()
     sys.exit(run.returncode)

@@ -157,6 +157,12 @@ linked page references require 0.8.0. Core 0.9.0 includes the CLI hardening
 and refuses unknown `layout` and `pagination` values rather than silently
 falling back to defaults.
 
+D20. **REST API instead of pngx (2026-12-27).** See
+[decision 0008](decisions/0008-rest-api-through-curl.md) and the
+[API contract](paperless-api-contract.md). Replaces D4, D7, D10 and the pngx
+parts of D6, D9, D12 and D19. The provenance and 2026-12-19 evidence below and
+above are kept as history. pngx 0.12.0 was never released.
+
 D19. **Resolver discovery and build gates.** Load the adapter library by its
 located path, ignore relative and empty PATH entries for executable lookup,
 and keep explicit pngx paths supported. Test targets check required tools up
@@ -189,16 +195,13 @@ front. Packaging fails when the manual has overfull boxes.
 
 ## Not verified / open risks
 
-1. **No live Paperless-ngx server.** Everything ran against the fake pngx. A
-   disposable integration environment with Paperless-ngx and Redis is not
-   available yet.
-2. **Version-aware mode is unverified against real pngx 0.12**, which is
-   unreleased. The JSON shape and checksum algorithm (MD5 vs SHA-256) still
-   need live verification (D6).
+1. **The resolver itself has not run against a live server.** A script making
+   the same three requests passed against Paperless-ngx 3.5.1 on 2026-12-27
+   (two versions, SHA-256), but without the `fields` parameter.
+2. **Paperless-ngx 2.x is known only from its source** (2.20.0).
 3. **Windows is untested.** The PowerShell runner was extended with
    environment, stderr and timeout but has never run. CI has no Windows job.
-4. **macOS is untested.** Without coreutils `timeout`, pngx calls have no
-   time bound on POSIX systems that lack it.
+4. **macOS is untested.** curl's `--max-time` bounds each request there.
 5. `texlive_e2e.py` has not run locally (it installs into TEXMFDIST); it
    runs in CI as part of `ctan-e2e`.
 6. **Core release archives are not byte-reproducible.** Re-running
@@ -212,8 +215,10 @@ front. Packaging fails when the manual has overfull boxes.
 0.1.0 is released (tag `pdfannex-paperless-v0.1.0`, with the CTAN zip,
 the TDS zip and the installer), and `main` is protected by the
 `main-branch-protection` ruleset (pull request and the `check` status
-check required). Next: port the optional live Paperless-ngx suite, verify
-version mode once pngx 0.12.0 is released, and test on Windows and macOS.
+check required). Next: run the resolver
+against a live server, then test on Windows and macOS. The Cadence demo still
+pins adapter 0.2.0 and pngx in its Docker image; move it to the first release
+without pngx.
 Publishing a release or submitting to CTAN needs the user's approval.
 
 ## Product-owned storyboards

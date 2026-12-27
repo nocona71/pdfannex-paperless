@@ -27,8 +27,8 @@ local files.
 TeX never contacts the Paperless-ngx server and needs no shell escape. The
 \texttt{pdfannex} CLI runs the adapter's resolver during
 \texttt{pdfannex prepare} and \texttt{pdfannex update}. The resolver
-downloads through the \href{https://github.com/lukasmalkmus/pngx}{pngx}
-client. The CLI stores each PDF by SHA-256 in \texttt{.pdfannex/} and
+downloads from the server's REST API with \texttt{curl} and checks each PDF
+against the checksum the server reports. The CLI stores each PDF by SHA-256 in \texttt{.pdfannex/} and
 records it in \texttt{pdfannex.lock}. A build then uses the stored copy,
 even offline, and never moves to a newer Paperless-ngx document version on its own.
 
@@ -40,19 +40,28 @@ Component & Version \\
 \midrule
 \texttt{pdfannex} & 0.9.0 or later (tested with 0.9.0) \\
 \texttt{texlua} & TeX Live \\
-\texttt{pngx} & 0.11.1 or later: current PDFs \\
-& 0.12.0 or later and Paperless-ngx 3.0.0 or later: file versions \\
+\texttt{curl} & included in macOS and Windows 10 (1803) or later \\
+Paperless-ngx & 3.0 or later: exact file versions \\
+& 2.20: current PDFs only \\
 \bottomrule
 \end{tabular}
 
 \medskip
-Documents that include only local PDFs need neither this package nor pngx.
+Documents that include only local PDFs do not need this package.
 
 \section{Quick start}
 
-Authenticate pngx once:
+Copy your API token from \emph{My Profile} in the Paperless-ngx web interface.
+Save it with the server address in
+\texttt{\string~/.config/pdfannex-paperless/config}
+(Windows: \verb|%APPDATA%\pdfannex-paperless\config|):
 \begin{verbatim}
-pngx auth login
+url = https://paperless.example.org
+token = 0123456789abcdef
+\end{verbatim}
+On Linux and macOS, make the file private; the resolver refuses it otherwise:
+\begin{verbatim}
+chmod 600 ~/.config/pdfannex-paperless/config
 \end{verbatim}
 Save this as \texttt{document.tex}:
 \begin{verbatim}
@@ -79,14 +88,10 @@ TeXstudio must run \texttt{latexmk}, not the engine directly, for automatic
 preparation. This example uses LuaLaTeX; choose the engine your document
 requires. No shell escape is needed.
 
-First, authenticate pngx as the same operating-system user that runs
-TeXstudio, and check that the document is accessible:
-\begin{verbatim}
-pngx auth login
-pngx documents get 1339
-\end{verbatim}
+First, create the configuration file from the quick start. TeXstudio may not
+see environment variables set in a shell, so the file is the reliable choice.
 The \texttt{pdfannex}, \texttt{pdfannex-resolver-paperless},
-\texttt{latexmk} and \texttt{pngx} commands must be on the \texttt{PATH}
+\texttt{latexmk} and \texttt{curl} commands must be on the \texttt{PATH}
 inherited by TeXstudio. A GUI-launched TeXstudio may not inherit the same
 \texttt{PATH} as a terminal; launching it from a terminal where these
 commands work is a useful diagnostic.
@@ -115,7 +120,7 @@ output directory when configured in \texttt{.latexmkrc}; see the
 {core latexmk guide}.
 
 On the first build, latexmk creates the lock, records the requested sources,
-prepares them through pngx and reruns LaTeX. Later locked builds use the
+prepares them and reruns LaTeX. Later locked builds use the
 stored PDFs without contacting Paperless-ngx; they do not accept newer document versions
 automatically.
 
@@ -177,8 +182,7 @@ exact Paperless-ngx version, use the latter with \texttt{?version=}:
   {pdfannex://paperless/1339?version=1654}{Earlier invoice}
 \end{verbatim}
 
-The example version requires pngx 0.12.0 or later and Paperless-ngx 3.0.0
-or later. See the options below for page selection and layout.
+The example version requires Paperless-ngx 3.0 or later. See the options below for page selection and layout.
 
 \subsection{Lists, references and defaults}
 
@@ -285,16 +289,15 @@ Source & Meaning \\
 Write an exact version with \verb|\includeannex|, as shown in the command
 reference. Document and version ids are positive decimal numbers with at
 most ten digits. Any other form, and any other option, is rejected before
-pngx runs.
+the server is contacted.
 
 \subsection{Versions and snapshots}
 
-With pngx 0.12.0 or later, a current document is locked as its exact file
-version. The download is checked against the checksum Paperless-ngx reports (MD5 or
-SHA-256). If the stored PDF is lost, \texttt{pdfannex prepare} downloads that
+With Paperless-ngx 3.0 or later, a current document is locked as its exact
+file version. If the stored PDF is lost, \texttt{pdfannex prepare} downloads that
 exact version again.
 
-pngx 0.11.x can download only the current PDF. The lock then records the
+Older servers offer only the current PDF. The lock then records the
 unversioned source and the PDF's SHA-256: a \emph{snapshot}. If the stored PDF
 is lost after the document changed in Paperless-ngx, the snapshot cannot be
 restored, and \texttt{pdfannex prepare} fails with a hash mismatch instead
@@ -311,26 +314,36 @@ document.tex}; if any download fails, the previous lock and map are kept.
 
 \section{Configuration}
 
-The Paperless-ngx URL and token are pngx configuration
-(\texttt{pngx auth login}, \texttt{PNGX\_URL}, \texttt{PNGX\_TOKEN}); they
-never appear in the document, the lock or the resolver's messages. The
-resolver reads these environment variables:
+The server address and token come from the configuration file shown in the
+quick start or from two environment variables. They never appear in the
+document, the lock, the resolver's messages or the process list. In the file,
+lines starting with \texttt{\#} are comments. Editors started from the desktop
+often do not see variables set in a shell, so prefer the file there.
+The resolver reads these environment variables:
 
 \begin{tabular}{@{}lp{0.55\linewidth}@{}}
 \toprule
 Variable & Meaning \\
 \midrule
-\texttt{PDFANNEX\_PAPERLESS\_PNGX} & pngx executable (default: \texttt{pngx} on \texttt{PATH}) \\
-\texttt{PDFANNEX\_PAPERLESS\_MODE} & \texttt{auto} (default), \texttt{current} or \texttt{versions}; \texttt{current} helps with pngx 0.12 and a Paperless-ngx server older than 3.0 \\
-\texttt{PDFANNEX\_PAPERLESS\_TIMEOUT} & seconds per pngx call (default 120) \\
+\texttt{PDFANNEX\_PAPERLESS\_URL} & server address; set together with the token \\
+\texttt{PDFANNEX\_PAPERLESS\_TOKEN} & API token \\
+\texttt{PDFANNEX\_PAPERLESS\_CONFIG} & another configuration file, read when URL and token are not set \\
+\texttt{PDFANNEX\_PAPERLESS\_TIMEOUT} & seconds per request (default 120) \\
 \texttt{PDFANNEX\_PAPERLESS\_MAX\_BYTES} & largest accepted PDF (default 512\,MiB) \\
 \texttt{PDFANNEX\_PAPERLESS\_STAGING} & private download directory (default \texttt{\$TMPDIR/pdfannex-paperless-\$USER}, mode 0700) \\
 \bottomrule
 \end{tabular}
 
+Use an \texttt{https://} address: with \texttt{http://} the token is sent
+unencrypted, and the resolver warns about it. For a server with a private
+certificate authority, add the authority to the system's trusted certificates
+or set \texttt{CURL\_CA\_BUNDLE}. A personal \texttt{.curlrc} is ignored.
+
+Versions up to 0.3.0 used the \texttt{pngx} client. It is no longer needed;
+existing locks and stored PDFs remain valid.
+
 The resolver ignores empty and relative \texttt{PATH} entries when locating
-pngx and POSIX helpers. An explicit \texttt{PDFANNEX\_PAPERLESS\_PNGX} path
-is used as given. On Windows, PowerShell uses the operating system's
+curl and POSIX helpers. On Windows, PowerShell uses the operating system's
 executable search order.
 
 \section{Storage and privacy}
@@ -354,12 +367,14 @@ release notes when upgrading.
 \toprule
 Message & What to do \\
 \midrule
-\texttt{unsupported-client} & install pngx 0.11.1 or later, or 0.12.0 for \texttt{?version=} \\
-\texttt{authentication-required} & run \texttt{pngx auth login}; pngx reports 401 and 403 alike \\
+\texttt{authentication-required} & check the server address and token in the configuration \\
+\texttt{permission-denied} & the token's user may not read the document \\
+\texttt{unsupported-client} & install \texttt{curl} \\
+\texttt{unsupported-server} & \texttt{?version=} needs Paperless-ngx 3.0 or later \\
 \texttt{resource-not-found} & check the document or version id in Paperless-ngx \\
 \texttt{temporarily-unavailable} & server unreachable or slow; retry, or raise the timeout \\
 \texttt{invalid-artifact} & Paperless-ngx did not return a complete PDF matching its checksum \\
-\texttt{invalid-response} & unexpected pngx output; check the pngx version \\
+\texttt{invalid-response} & unexpected answer; if it is a redirect, configure the final address \\
 \texttt{hash mismatch} & the document changed after a snapshot lock; see above \\
 \bottomrule
 \end{tabular}

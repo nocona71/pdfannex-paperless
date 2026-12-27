@@ -12,7 +12,7 @@ test-fast:
 	python3 test_core_dependency.py
 	python3 test_package.py
 
-# Generic Resolver Protocol 1 check against the fake pngx (no server).
+# Generic Resolver Protocol 1 check against a simulated server.
 # test_paperless.py runs the same check; this target is for CI and humans.
 conformance:
 	@bash scripts/require-tools conformance

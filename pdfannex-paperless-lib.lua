@@ -149,7 +149,7 @@ function M.sha256_hex(data)
   end))
 end
 
--- md5 is provided by texlua (LuaTeX). Paperless-ngx reports MD5 checksums.
+-- md5 is provided by texlua (LuaTeX). Paperless-ngx before 3.0 reports MD5.
 function M.md5_hex(data)
   return md5.sumhexa(data)
 end
@@ -314,6 +314,11 @@ end
 ---------------------------------------------------------------- staging
 local function posix_mode_ok(path)
   return windows or lfs.attributes(path, "permissions") == "rwx------"
+end
+
+-- True unless group or others can access the file (not checked on Windows).
+function M.private_file(path)
+  return windows or (lfs.attributes(path, "permissions") or ""):sub(4) == "------"
 end
 
 -- A private, per-user directory for downloads handed to the pdfannex CLI.

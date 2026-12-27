@@ -14,21 +14,20 @@ as current. Provenance is noted per file.
 
 | # | Decision | Status |
 |---|---|---|
-| 0001 | [A LaTeX integration layer, not a Paperless-ngx client](0001-integration-layer-not-client.md) | accepted |
-| 0002 | [`pngx` is the Paperless-ngx boundary](0002-pngx-is-the-boundary.md) | accepted |
+| 0001 | [A LaTeX integration layer, not a Paperless-ngx client](0001-integration-layer-not-client.md) | accepted, amended by 0008 |
+| 0002 | [`pngx` is the Paperless-ngx boundary](0002-pngx-is-the-boundary.md) | superseded by 0008 |
 | 0003 | [Keep network and process execution outside TeX](0003-no-network-from-tex.md) | accepted |
 | 0004 | [Identity and locking belong to pdfannex core](0004-core-owns-identity-and-locking.md) | accepted (supersedes predecessor 0004) |
 | 0005 | [The object store is not a disposable cache](0005-object-store-is-not-a-cache.md) | accepted (reverses predecessor 0005) |
-| 0006 | [Test against a fake `pngx` process boundary](0006-fake-pngx-process-boundary.md) | accepted |
-| 0007 | [Current-PDF mode when `pngx` lacks version support](0007-current-pdf-compatibility.md) | accepted |
+| 0006 | [Test against a fake `pngx` process boundary](0006-fake-pngx-process-boundary.md) | superseded by 0008 |
+| 0007 | [Current-PDF mode when `pngx` lacks version support](0007-current-pdf-compatibility.md) | superseded by 0008 |
+| 0008 | [Read the Paperless-ngx REST API directly with curl](0008-rest-api-through-curl.md) | accepted |
 
 ## Also harvested
 
-The predecessor's `docs/pngx-contract.md` — the resolver-to-`pngx` process
-contract — was verified against this repository's resolver and ported to
-[`../pngx-contract.md`](../pngx-contract.md). It was not a copy: four of its
-statements were wrong here and three things the code does were missing from it.
-That document lists the differences.
+The predecessor's `docs/pngx-contract.md` was ported on the same day and removed
+with decision 0008. [`../paperless-api-contract.md`](../paperless-api-contract.md)
+replaces it.
 
 Decisions 0004 and 0005 are the two the predecessor would not recognise. Read
 those first if you are coming from `paperlessngx-latex`.

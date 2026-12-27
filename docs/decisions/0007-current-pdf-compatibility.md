@@ -1,5 +1,10 @@
 # 0007 Current-PDF mode when `pngx` lacks version support
 
+> **Superseded by [0008](0008-rest-api-through-curl.md), 2026-12-27.** Snapshot
+> locking remains, but now depends on the server (before 3.0), not on a client.
+> **Correction:** `pngx` never gained version support in a release; the
+> `pngx` 0.12.0 mentioned below does not exist.
+
 Harvested from predecessor `paperlessngx-latex` decision 0007. The decision
 stands; the mechanism is now expressed through the core's lock and a mode
 setting, and `pngx` has since gained version support.

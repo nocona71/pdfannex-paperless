@@ -3,7 +3,7 @@ set -euo pipefail
 
 case "${1:-}" in
   core-dependency) tools=(python3 curl) ;;
-  conformance) tools=(python3 texlua) ;;
+  conformance) tools=(python3 texlua curl) ;;
   package) tools=(l3build pdflatex kpsewhich zip grep) ;;
   test-fast) tools=(python3 texlua pdflatex lualatex xelatex l3build latexmk
                     pdftotext kpsewhich mktexlsr curl unzip zip zipinfo grep) ;;

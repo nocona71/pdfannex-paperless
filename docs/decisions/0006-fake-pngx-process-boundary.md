@@ -1,5 +1,9 @@
 # 0006 Test against a fake `pngx` process boundary
 
+> **Superseded by [0008](0008-rest-api-through-curl.md), 2026-12-27.** Tests now
+> use a simulated HTTP server. Its token is still a sentinel that must not
+> appear in any output.
+
 Harvested from predecessor `paperlessngx-latex` decision 0006; unchanged in
 substance, and now also a safety check.
 
@@ -29,5 +33,5 @@ deliberately, which is the point.
 
 It also means the contract has to be written down, rather than inferred from
 whatever `pngx` happens to be installed: it is in
-[`docs/pngx-contract.md`](../pngx-contract.md), which the fake under
+`docs/pngx-contract.md` (removed with 0008), which the fake under
 `testsupport/` is expected to satisfy.

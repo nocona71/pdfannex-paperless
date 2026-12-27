@@ -15,7 +15,7 @@ from core_dependency import ensure_release
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "testsupport"))
-from fake_paperless import FAKE_BIN, FakePaperless, without_real_pngx  # noqa: E402
+from fake_paperless import FakePaperless  # noqa: E402
 BUILD_INPUTS = (
     "build.lua",
     "Makefile",
@@ -283,11 +283,10 @@ class AdapterPackage(unittest.TestCase):
                 str(texmf / "tex/latex/pdfannex-paperless/pdfannex-paperless.sty"),
             )
 
-            # Paperless-ngx is represented by fake pngx; no real client may be reachable.
+            # Paperless-ngx is represented by a simulated server on a loopback port.
             fake = FakePaperless(work / "paperless")
-            env.update({k: v for k, v in fake.env().items() if k != "PATH"})
-            env["PATH"] = os.pathsep.join(
-                [str(bindir), str(FAKE_BIN), without_real_pngx(os.environ["PATH"])])
+            env.update(fake.server_env())
+            env["PATH"] = os.pathsep.join([str(bindir), os.environ["PATH"]])
             make_pdf(work, "rev1", "FIRST", env)
             fake.add_version(1339, 1, (work / "rev1.pdf").read_bytes())
             make_pdf(work, "rev2", "LATEST", env)
@@ -423,10 +422,8 @@ class AdapterPackage(unittest.TestCase):
                 self.assertNotEqual(failed.returncode, 0)
                 self.assertIn("resource-not-found", failed.stdout + failed.stderr)
 
-            # Offline: neither the Paperless-ngx server nor pngx is available.
-            env["PATH"] = os.pathsep.join(
-                [str(bindir), without_real_pngx(os.environ["PATH"])])
-            env["PDFANNEX_PAPERLESS_PNGX"] = str(work / "no-pngx")
+            # Offline: the Paperless-ngx server is gone.
+            fake.close()
             fake.clear_calls()
             (work / "a.pdf").unlink()
             if CAN_LATEXMK_TEST:

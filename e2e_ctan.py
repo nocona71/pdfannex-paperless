@@ -1,6 +1,6 @@
 """End-to-end test of installed core and pdfannex-paperless CTAN archives.
 
-Paperless-ngx is represented by the fake pngx from testsupport/; no server is contacted.
+Paperless-ngx is represented by the simulated server in testsupport/.
 """
 
 import json
@@ -16,7 +16,7 @@ import zipfile
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE / "testsupport"))
-from fake_paperless import FAKE_BIN, FakePaperless, without_real_pngx  # noqa: E402
+from fake_paperless import FakePaperless  # noqa: E402
 
 PDF_SOURCE = r"\documentclass{article}\pagestyle{empty}\begin{document}%s\end{document}"
 HOST_SOURCE = r"""\documentclass{article}\usepackage{pdfannex-paperless}
@@ -104,9 +104,8 @@ def exercise(core_archive, adapter_archive):
                 raise RuntimeError(f"{name} resolved to {found!r}, expected {str(path)!r}")
 
         fake = FakePaperless(work / "paperless")
-        env.update({k: v for k, v in fake.env().items() if k != "PATH"})
-        env["PATH"] = os.pathsep.join([str(bindir), str(FAKE_BIN),
-                                       without_real_pngx(os.environ["PATH"])])
+        env.update(fake.server_env())
+        env["PATH"] = os.pathsep.join([str(bindir), os.environ["PATH"]])
         make_pdf(work, "rev1", "FIRST", env)
         fake.add_version(1339, 1, (work / "rev1.pdf").read_bytes())
         make_pdf(work, "rev2", "LATEST", env)
@@ -126,9 +125,8 @@ def exercise(core_archive, adapter_archive):
         if "pdfannex://file/plain.pdf" not in lock["sources"]:
             raise RuntimeError("CLI did not lock the local PDF source")
 
-        # Offline: no pngx at all for the locked rebuild.
-        env["PATH"] = os.pathsep.join([str(bindir), without_real_pngx(os.environ["PATH"])])
-        env["PDFANNEX_PAPERLESS_PNGX"] = str(work / "no-pngx")
+        # Offline: the server is gone for the locked rebuild.
+        fake.close()
         fake.clear_calls()
         (work / "plain.pdf").unlink()
         (work / "host.aux").unlink(missing_ok=True)
@@ -140,7 +138,7 @@ def exercise(core_archive, adapter_archive):
             if expected not in text:
                 raise RuntimeError(f"locked rebuild output is missing {expected!r}")
         if fake.calls():
-            raise RuntimeError("the locked rebuild called pngx")
+            raise RuntimeError("the locked rebuild contacted the server")
 
 
 def main():

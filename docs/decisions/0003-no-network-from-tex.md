@@ -12,7 +12,7 @@ Measured on LuaTeX 1.22 in December 2026, the two routes fail differently and
 neither is usable:
 
 - **From the document.** `require("socket.http")` is blocked in LuaTeX's
-  restricted mode and loads only with `--shell-escape`.
+  restricted mode and loads only with `--socket` or `--shell-escape`.
 - **From a `texlua` resolver,** where shell-escape does not apply and LuaSocket
   loads fine, there is no TLS: TeX Live ships no LuaSec, and an `https://` URL is
   silently fetched in cleartext on port 80 instead of being refused. A
@@ -23,7 +23,7 @@ The core repository records this as
 
 ## Decision
 
-TeX must not reach Paperless-ngx and must not invoke `pngx`. A build-layer
+TeX must not reach Paperless-ngx and must not start a program that does. A build-layer
 integration — the `pdfannex` CLI, this resolver, and optionally `latexmk` —
 prepares local files and a generated input file before or between TeX runs.
 `--shell-escape` must never be required.

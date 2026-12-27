@@ -7,7 +7,6 @@
 [![No shell-escape](https://img.shields.io/badge/shell--escape-not%20required-success)](#how-it-works)
 [![Offline rebuilds](https://img.shields.io/badge/annex%20inputs-locked%20%26%20offline-success)](#sources)
 [![pdfannex](https://img.shields.io/badge/pdfannex-%E2%89%A5%200.9.0-blueviolet)](https://github.com/nocona71/pdfannex)
-[![pngx](https://img.shields.io/badge/pngx-%E2%89%A5%200.11.1-orange)](https://github.com/lukasmalkmus/pngx)
 [![Paperless-ngx](https://img.shields.io/badge/Paperless--ngx-integration-17541f)](https://docs.paperless-ngx.com/)
 
 Your invoices, contracts and official letters already live in Paperless-ngx.
@@ -57,21 +56,19 @@ Silent, sped-up preview. [Watch the full video with audio](https://github.com/us
 - **Letters, reports, applications.** Works with any document class, including
   KOMA-Script letters, where the annexes become numbered enclosures with an
   enclosure list.
-- **Your credentials stay with pngx.** The server URL and token live in
-  [pngx](https://github.com/lukasmalkmus/pngx) alone, never in your `.tex`
-  files, your lock file or any error message — so a document can be shared or
+- **Your credentials stay out of the project.** The server URL and token live
+  in a private file or in environment variables, never in your `.tex` files,
+  your lock file or any error message — so a document can be shared or
   published without leaking where it came from.
 
 ## How it works
 
 TeX never contacts the Paperless-ngx server and needs no shell escape. During
 the build, LaTeX only *records* which documents it wants. The `pdfannex` command-line tool
-then runs this adapter's resolver, which downloads the PDFs through pngx,
-checks the checksum reported by Paperless-ngx when version metadata is
-available, stores the PDFs in `.pdfannex/` and writes `pdfannex.lock`. With
-pngx 0.11.x, the core
-instead pins the downloaded bytes as a snapshot. The next LaTeX run includes
-the stored files.
+then runs this adapter's resolver, which downloads the PDFs from the
+Paperless-ngx REST API with `curl` and checks them against the checksum the
+server reports. The tool stores the PDFs in `.pdfannex/` and writes
+`pdfannex.lock`. The next LaTeX run includes the stored files.
 
 Keep the lock and artifact store with your project to reuse the same annex
 inputs offline, on your machine, a colleague's, or in CI. The final PDF is not
@@ -112,20 +109,40 @@ curl -fsSL https://github.com/nocona71/pdfannex-paperless/releases/latest/downlo
 The adapter command will be available with the next release. Each script asks
 for confirmation; to inspect before executing, download the script with
 `curl -fsSLO` and read it. The adapter script installs only the adapter, not
-the core or pngx. It refuses to overwrite an existing installation; for
+the core. It refuses to overwrite an existing installation; for
 upgrades, see the install guide. Ensure `pdfannex` is on `PATH` when using the
 automatic latexmk build.
 
 The [install guide](docs/manual-native-texlive-sanity-check.md) has a
 browser-download alternative and uninstall instructions.
 
-Authenticate pngx as the same operating-system user that will build the
-document, then verify access to a document:
+### Connect to your server
+
+Copy your API token from **My Profile** in the Paperless-ngx web interface
+(click your user name). Then create a private configuration file:
 
 ```sh
-pngx auth login
-pngx documents get 1339
+mkdir -p ~/.config/pdfannex-paperless
+(umask 077; touch ~/.config/pdfannex-paperless/config)
+chmod 600 ~/.config/pdfannex-paperless/config
 ```
+
+and put the address and token in it with a text editor:
+
+```text
+url = https://paperless.example.org
+token = 0123456789abcdef
+```
+
+On Windows the file is `%APPDATA%\pdfannex-paperless\config`. In CI, set
+`PDFANNEX_PAPERLESS_URL` and `PDFANNEX_PAPERLESS_TOKEN` instead.
+
+### Upgrading from 0.3.0 or earlier
+
+The adapter no longer uses `pngx`. Create the configuration file above;
+`pngx` can be uninstalled if you do not use it otherwise. Documents, locks and
+stored PDFs keep working. `PDFANNEX_PAPERLESS_PNGX` and
+`PDFANNEX_PAPERLESS_MODE` no longer have any effect.
 
 ## Requirements
 
@@ -133,9 +150,10 @@ pngx documents get 1339
 |---|---|
 | `pdfannex` | 0.9.0 or later (tested with 0.9.0) |
 | `texlua` | TeX Live |
-| `pngx` | 0.11.1 or later for current PDFs. 0.12.0 or later, with Paperless-ngx 3.0.0 or later, for file versions |
+| `curl` | included in macOS and Windows 10 (1803) or later; on Linux, install it with your package manager if it is missing |
+| Paperless-ngx | 3.0 or later for exact file versions; 2.20 for current PDFs only |
 
-Documents with only local PDFs need neither this package nor pngx.
+Documents with only local PDFs do not need this package.
 
 ## Quick start
 
@@ -173,31 +191,36 @@ text to an annex.
 | `pdfannex://paperless/1339?selector=latest` | the same |
 | `pdfannex://paperless/1339?version=1654` | exactly file version 1654 |
 
-With pngx 0.12.0 or later, a current document is locked as its exact
-version, and a lost stored PDF is downloaded again by that version. With
-pngx 0.11.x the lock is a byte *snapshot* of the current PDF. Once
-Paperless-ngx changes the document, a lost snapshot cannot be restored, and
+With Paperless-ngx 3.0 or later, a current document is locked as its exact
+version, and a lost stored PDF is downloaded again by that version. Older
+servers have no file versions, so the lock is a byte *snapshot* of the current
+PDF. Once the document changes, a lost snapshot cannot be restored, and
 `pdfannex prepare` fails instead of using different content. Keep
 `.pdfannex/` for as long as you need offline rebuilds.
 
 ## Configuration, storage and privacy
 
-pngx owns the server URL and token. They never appear in documents, locks
-or resolver messages. The resolver reads only:
+The server URL and token never appear in documents, locks, resolver messages
+or the process list. The resolver reads:
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `PDFANNEX_PAPERLESS_PNGX` | `pngx` on `PATH` | pngx executable |
-| `PDFANNEX_PAPERLESS_MODE` | `auto` | `current` or `versions` to override the detected client |
-| `PDFANNEX_PAPERLESS_TIMEOUT` | `120` | seconds per pngx call |
+| `PDFANNEX_PAPERLESS_URL` | none | server address; set together with the token |
+| `PDFANNEX_PAPERLESS_TOKEN` | none | API token |
+| `PDFANNEX_PAPERLESS_CONFIG` | `pdfannex-paperless/config` in `$XDG_CONFIG_HOME`, `~/.config` or, on Windows, `%APPDATA%` | configuration file, read when URL and token are not set; must have mode 0600 |
+| `PDFANNEX_PAPERLESS_TIMEOUT` | `120` | seconds per request |
 | `PDFANNEX_PAPERLESS_MAX_BYTES` | `536870912` | largest accepted PDF |
 | `PDFANNEX_PAPERLESS_STAGING` | `$TMPDIR/pdfannex-paperless-$USER` | private (0700) download directory, pruned after one hour |
 
 `.pdfannex/objects/` holds copies of your Paperless-ngx PDFs. Protect it like the
 documents themselves, and decide deliberately whether to commit it.
-The resolver ignores empty and relative `PATH` entries when locating pngx
-and POSIX helpers. An explicitly configured `PDFANNEX_PAPERLESS_PNGX` path
-is used as given. On Windows, PowerShell uses the operating system's
+Use an `https://` address: with `http://` the token is sent unencrypted, and
+the resolver warns about it. For a server with a private certificate authority,
+add the authority to the system's trusted certificates or set `CURL_CA_BUNDLE`.
+Your `.curlrc` is ignored.
+
+The resolver ignores empty and relative `PATH` entries when locating curl
+and POSIX helpers. On Windows, PowerShell uses the operating system's
 executable search order.
 
 Only build projects you trust: LaTeX, latexmk configuration and generated
@@ -211,12 +234,14 @@ upgrading.
 
 | Error code | Meaning |
 |---|---|
-| `unsupported-client` | pngx missing or older than 0.11.1, or `?version=` without pngx 0.12.0 |
-| `authentication-required` | pngx is not logged in, or the token lacks access (pngx reports 401 and 403 alike) |
+| `authentication-required` | URL or token is missing or malformed, or the server rejects the token |
+| `permission-denied` | the token's user may not read the document |
+| `unsupported-client` | `curl` is not installed |
+| `unsupported-server` | `?version=` needs Paperless-ngx 3.0 or later, or the server's API is not supported |
 | `resource-not-found` | no such document or file version |
 | `temporarily-unavailable` | network, server or timeout problem; retry |
 | `invalid-artifact` | not a complete PDF, too large, or checksum mismatch |
-| `invalid-response` | unexpected pngx metadata |
+| `invalid-response` | unexpected answer, for example a redirect: configure the final address |
 | `hash mismatch` (from pdfannex) | the document changed after a snapshot lock |
 
 ## Development
@@ -231,14 +256,14 @@ upgrading.
 The test targets check their prerequisites before running; use the
 devcontainer or install the missing tools reported by the check.
 
-The tests never contact a Paperless-ngx server. `testsupport/bin/pngx` stands in
-for pngx and is first on an isolated `PATH`. The tests refuse to run if a
-real pngx is reachable there. The core dependency is a pinned, checksummed
-`pdfannex` release (`core_dependency.py`), not a sibling checkout.
+The tests never contact a real Paperless-ngx server. They run curl against a
+simulated one (`testsupport/fake_paperless.py`) and always set its URL and
+token, so your own configuration is not used. The core dependency is a pinned,
+checksummed `pdfannex` release (`core_dependency.py`), not a sibling checkout.
 
-What the resolver requires of pngx — invocations, metadata shapes, checksum
-handling and error mapping — is specified in
-[docs/pngx-contract.md](docs/pngx-contract.md). Design decisions are in
+What the resolver requires of Paperless-ngx — requests, versions, checksums and
+error mapping — is specified in
+[docs/paperless-api-contract.md](docs/paperless-api-contract.md). Design decisions are in
 [docs/decisions/](docs/decisions/README.md); status is in
 [docs/development-status.md](docs/development-status.md).
 
@@ -251,7 +276,6 @@ This repository started from
 | Project | Role |
 |---|---|
 | [pdfannex](https://github.com/nocona71/pdfannex) | the core package: annexes, list of annexes, references, bookmarks, the CLI and the resolver protocol |
-| [pngx](https://github.com/lukasmalkmus/pngx) | the Paperless-ngx command-line client this adapter calls |
 | [Paperless-ngx](https://docs.paperless-ngx.com/) | the document archive itself |
 | [pdfannex-adapter-template](https://github.com/nocona71/pdfannex-adapter-template) | starting point for an adapter to another document source |
 

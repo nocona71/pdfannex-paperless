@@ -1,5 +1,10 @@
 # 0001 A LaTeX integration layer, not a Paperless-ngx client
 
+> **Amended by [0008](0008-rest-api-through-curl.md), 2026-12-27.** The resolver
+> now makes three REST requests itself and has its own URL and token setting.
+> **Correction:** the last sentence below is wrong. File-version support was
+> requested from `pngx`, but never contributed or released.
+
 Harvested from predecessor `paperlessngx-latex` decision 0001; unchanged in
 substance.
 

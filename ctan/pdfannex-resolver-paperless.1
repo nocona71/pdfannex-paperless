@@ -1,6 +1,6 @@
 .TH PDFANNEX-RESOLVER-PAPERLESS 1
 .SH NAME
-pdfannex-resolver-paperless \- resolve pdfannex sources from Paperless-ngx through pngx
+pdfannex-resolver-paperless \- resolve pdfannex sources from Paperless-ngx
 .SH SYNOPSIS
 .B texlua pdfannex-resolver-paperless
 < request.json
@@ -23,22 +23,22 @@ Sources are
 .I pdfannex://paperless/ID?selector=latest
 and
 .IR pdfannex://paperless/ID?version=VERSION .
-With pngx 0.12.0 or later a current document resolves to its exact file
-version and the download is checked against Paperless's checksum. With
-pngx 0.11.x only the current PDF is available, and pdfannex pins its bytes.
+PDFs are downloaded from the server's REST API with
+.BR curl (1)
+and checked against the checksum the server reports. With Paperless-ngx 3.0 or
+later a current document resolves to its exact file version. Older servers
+offer only the current PDF, and pdfannex pins its bytes.
 .SH ENVIRONMENT
 .TP
-.B PDFANNEX_PAPERLESS_PNGX
-pngx executable; default
-.B pngx
-on
-.BR PATH .
+.BR PDFANNEX_PAPERLESS_URL ", " PDFANNEX_PAPERLESS_TOKEN
+Server address and API token. Set both or neither.
 .TP
-.B PDFANNEX_PAPERLESS_MODE
-.BR auto " (default), " current " or " versions .
+.B PDFANNEX_PAPERLESS_CONFIG
+Configuration file to read when neither of the above is set; see
+.BR FILES .
 .TP
 .B PDFANNEX_PAPERLESS_TIMEOUT
-Seconds allowed for each pngx call; default 120.
+Seconds allowed for each request; default 120.
 .TP
 .B PDFANNEX_PAPERLESS_MAX_BYTES
 Largest accepted PDF; default 536870912.
@@ -48,11 +48,22 @@ Private directory for downloads handed to pdfannex; default
 .IR $TMPDIR/pdfannex-paperless-$USER ,
 created with mode 0700. Files older than one hour are removed.
 .PP
-The Paperless server URL and token are pngx configuration
-.RB ( "pngx auth login" ,
-.BR PNGX_URL ,
-.BR PNGX_TOKEN );
-the resolver never reads, prints or stores them.
+The server address and token are never printed, put on a command line or
+stored in the project.
+.SH FILES
+.TP
+.I ~/.config/pdfannex-paperless/config
+Default configuration file, with the lines
+.B url = https://paperless.example.org
+and
+.BR "token = " \fITOKEN\fR.
+Lines starting with # are comments. The file must not be accessible to other
+users. If set,
+.B XDG_CONFIG_HOME
+replaces
+.IR ~/.config .
+On Windows the file is
+.IR %APPDATA%\epdfannex-paperless\econfig .
 .SH SEE ALSO
 .BR pdfannex (1),
-.BR pngx (1)
+.BR curl (1)
