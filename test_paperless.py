@@ -310,6 +310,19 @@ class CurrentMode(ResolverTestCase):
         self.assertIn("0.12.0", result["error"]["message"])
         self.assertEqual(self.commands(), [])
 
+    def test_auto_fallback_is_announced_once(self):
+        self.fake.add_version(1440, 1700, pdf_bytes("second invoice"))
+        _, proc = self.op("resolve", {"source": SCHEME + "1339"},
+                          {"source": SCHEME + "1440"})
+        self.assertIn("cannot address file versions", proc.stderr)
+        self.assertIn("0.11.1", proc.stderr)
+        self.assertEqual(proc.stderr.count("cannot address file versions"), 1)
+
+    def test_explicitly_chosen_current_mode_is_not_announced(self):
+        self.extra_env["PDFANNEX_PAPERLESS_MODE"] = "current"
+        _, proc = self.op("resolve", {"source": SCHEME + "1339"})
+        self.assertNotIn("cannot address file versions", proc.stderr)
+
     def test_forced_modes(self):
         self.fake.set(version="0.12.0")
         self.extra_env["PDFANNEX_PAPERLESS_MODE"] = "current"
