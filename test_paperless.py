@@ -103,13 +103,13 @@ class Protocol(ResolverTestCase):
         self.assertIn("cannot locate pdfannex-paperless-lib.lua", proc.stderr)
 
     @unittest.skipIf(os.name == "nt", "POSIX PATH behavior")
-    def test_project_path_entries_do_not_supply_curl_or_env(self):
+    def test_project_path_entries_do_not_supply_curl_or_timeout(self):
         project = Path(self.tmp.name)
         relative = project / "relative-bin"
         relative.mkdir()
         marker = project / "project-command-ran"
         for directory in (project, relative):
-            for name in ("curl", "env"):
+            for name in ("curl", "timeout"):
                 executable = directory / name
                 executable.write_text(f"#!/bin/sh\nprintf invoked > '{marker}'\nexit 1\n")
                 executable.chmod(0o755)
@@ -378,7 +378,7 @@ class Server(ResolverTestCase):
     def test_missing_curl(self):
         empty = Path(self.tmp.name) / "bin"
         empty.mkdir()
-        for tool in filter(shutil.which, ("env", "mkdir", "timeout")):
+        for tool in filter(shutil.which, ("mkdir", "timeout")):
             (empty / tool).symlink_to(shutil.which(tool))
         data = json.dumps({"protocolVersion": 1, "operation": "resolve",
                            "requests": [{"id": "x", "source": SCHEME + "1339"}]})

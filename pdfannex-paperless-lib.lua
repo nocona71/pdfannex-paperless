@@ -164,8 +164,7 @@ end
 ---------------------------------------------------------------- processes
 -- Derived from pdfannex's cli/pdfannex-lib.lua (run_process): arguments are
 -- always passed as a vector and quoted, never interpolated into a shell
--- command line. Added here: an environment entry, captured stderr and a
--- timeout.
+-- command line. Added here: captured stderr and a timeout.
 local windows = package.config:sub(1, 1) == "\\"
 M.windows = windows
 
@@ -240,7 +239,7 @@ local function run_windows(argv, opts)
   local spec = M.json_encode({
     command = argv[1], arguments = table.concat(args, " "),
     output = opts.stdout or "", errput = opts.stderr or "",
-    env = opts.env or {}, timeout = math.floor((opts.timeout or 0) * 1000),
+    timeout = math.floor((opts.timeout or 0) * 1000),
   })
   local hex = spec:gsub(".", function(c) return string.format("%02x", c:byte()) end)
   local bootstrap = "$h='" .. hex .. "'"
@@ -251,7 +250,6 @@ local function run_windows(argv, opts)
     .. ";$psi=New-Object System.Diagnostics.ProcessStartInfo"
     .. ";$psi.FileName=[string]$spec.command;$psi.UseShellExecute=$false"
     .. ";$psi.Arguments=[string]$spec.arguments"
-    .. ";foreach($p in $spec.env.PSObject.Properties){$psi.EnvironmentVariables[$p.Name]=[string]$p.Value}"
     .. ";$psi.RedirectStandardInput=$true"
     .. ";$psi.RedirectStandardOutput=$true;$psi.RedirectStandardError=$true"
     .. ";$p=New-Object System.Diagnostics.Process;$p.StartInfo=$psi;[void]$p.Start()"
@@ -270,19 +268,16 @@ local function run_windows(argv, opts)
 end
 
 -- Run argv with stdin closed, stdout/stderr redirected to files.
--- opts: stdout (path or nil), stderr (path or nil), env (name -> value),
--- timeout (seconds or nil). Returns ok, exit_status, timed_out.
+-- opts: stdout (path or nil), stderr (path or nil), timeout (seconds or nil). Returns ok, exit_status, timed_out.
 function M.run(argv, opts)
   opts = opts or {}
   local ok, status
   if windows then
     ok, status = run_windows(argv, opts)
   else
-    local env_exe = M.which("env")
     local command = M.which(argv[1])
-    if not env_exe or not command then return false, 127, false end
-    local parts = { quote_arg(env_exe) }
-    for name, value in pairs(opts.env or {}) do parts[#parts + 1] = quote_arg(name .. "=" .. value) end
+    if not command then return false, 127, false end
+    local parts = {}
     local timeout = opts.timeout and M.which("timeout")
     if timeout then
       parts[#parts + 1] = quote_arg(timeout)

@@ -50,10 +50,11 @@ def isolated_path():
 
 
 def system_env():
-    """What Windows programs need to start at all; empty elsewhere."""
-    names = ("SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT", "SYSTEMDRIVE", "TEMP", "TMP",
-             "USERNAME", "PROGRAMDATA", "PSMODULEPATH")
-    return {n: os.environ[n] for n in names if n in os.environ} if os.name == "nt" else {}
+    """The rest of the environment on Windows, where PowerShell depends on
+    much of it; empty elsewhere."""
+    if os.name != "nt":
+        return {}
+    return {k: v for k, v in os.environ.items() if not k.startswith(("PDFANNEX_", "XDG_"))}
 
 
 class Handler(BaseHTTPRequestHandler):
