@@ -195,13 +195,15 @@ front. Packaging fails when the manual has overfull boxes.
 
 ## Not verified / open risks
 
-1. **The resolver itself has not run against a live server.** A script making
-   the same three requests passed against Paperless-ngx 3.5.1 on 2026-12-27
-   (two versions, SHA-256), but without the `fields` parameter.
-2. **Paperless-ngx 2.x is known only from its source** (2.20.0).
-3. **Windows is untested.** The PowerShell runner was extended with
-   environment, stderr and timeout but has never run. CI has no Windows job.
-4. **macOS is untested.** curl's `--max-time` bounds each request there.
+1. **Real servers:** passes with Paperless-ngx 2.20.0, 3.0.0 and 3.6.3
+   (`live_paperless.py`, 2026-12-27). Other releases are untested.
+2. **Windows and macOS:** the resolver and integration tests pass on GitHub's
+   runners (`.github/workflows/compatibility.yml`). Packaging tests and
+   latexmk builds run on Linux only. On Windows nine resolver tests are
+   skipped, and file permissions of the configuration file are not checked.
+3. **MiKTeX is untested.**
+4. **`pdfannex` on Windows** can put a UTF-8 byte order mark in front of the
+   request. The resolver ignores it.
 5. `texlive_e2e.py` has not run locally (it installs into TEXMFDIST); it
    runs in CI as part of `ctan-e2e`.
 6. **Core release archives are not byte-reproducible.** Re-running
@@ -215,8 +217,8 @@ front. Packaging fails when the manual has overfull boxes.
 0.1.0 is released (tag `pdfannex-paperless-v0.1.0`, with the CTAN zip,
 the TDS zip and the installer), and `main` is protected by the
 `main-branch-protection` ruleset (pull request and the `check` status
-check required). Next: run the resolver
-against a live server, then test on Windows and macOS. The Cadence demo still
+check required). Next: release the
+change to curl. The Cadence demo still
 pins adapter 0.2.0 and pngx in its Docker image; move it to the first release
 without pngx.
 Publishing a release or submitting to CTAN needs the user's approval.

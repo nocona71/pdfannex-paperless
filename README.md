@@ -250,13 +250,17 @@ upgrading.
 |---|---|
 | `make test` | shellcheck, module tests (`test_paperless.py`), integration with the pinned core (`test_integration.py`), packaging and installed builds (`test_package.py`) |
 | `make test-fast` | core pin and packaging checks |
+| `python3 live_paperless.py 3.6.3` | the resolver against a real, disposable Paperless-ngx of that version (needs Docker) |
 | `make conformance` | generic Resolver Protocol 1 check |
 | `make package` | CTAN and TDS archives; fails if the manual overflows its page area |
 
 The test targets check their prerequisites before running; use the
 devcontainer or install the missing tools reported by the check.
 
-The tests never contact a real Paperless-ngx server. They run curl against a
+CI also runs the tests on Windows and macOS, and the live test with several
+Paperless-ngx releases, for each pull request and weekly.
+
+The `make` tests never contact a real Paperless-ngx server. They run curl against a
 simulated one (`testsupport/fake_paperless.py`) and always set its URL and
 token, so your own configuration is not used. The core dependency is a pinned,
 checksummed `pdfannex` release (`core_dependency.py`), not a sibling checkout.
