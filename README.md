@@ -106,7 +106,8 @@ curl -fsSL https://github.com/nocona71/pdfannex/releases/latest/download/install
 curl -fsSL https://github.com/nocona71/pdfannex-paperless/releases/latest/download/install-latest.sh | bash
 ```
 
-Run the same commands again to upgrade. Each script asks for confirmation; to
+Run the same commands again to upgrade. Each script first checks that everything
+it needs is installed, including `curl`, and then asks for confirmation; to
 inspect before executing, download the script with `curl -fsSLO` and read it.
 The adapter script installs only the adapter, not the core. A first
 installation prints "no recorded installation", which is expected. Neither
@@ -118,8 +119,12 @@ browser-download alternative and instructions to upgrade or uninstall.
 
 ### Connect to your server
 
-Copy your API token from **My Profile** in the Paperless-ngx web interface
-(click your user name). Then create a private configuration file:
+You need the server address and your API token. Copy the token from
+**My Profile** in the Paperless-ngx web interface (click your user name).
+
+The install script asks for both at the end, checks that the server accepts
+them and saves them. It never changes an existing configuration file. To
+connect later, run the script again, or create the private file yourself:
 
 ```sh
 mkdir -p ~/.config/pdfannex-paperless

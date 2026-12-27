@@ -15,7 +15,7 @@ from core_dependency import ensure_release
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "testsupport"))
-from fake_paperless import FakePaperless  # noqa: E402
+from fake_paperless import SECRET_TOKEN, FakePaperless  # noqa: E402
 BUILD_INPUTS = (
     "build.lua",
     "Makefile",
@@ -72,6 +72,13 @@ The current project memo is \annexref{memo} on page \annexpageref{memo}.
 
 def run(command, cwd, env, check=True):
     return subprocess.run(command, cwd=cwd, env=env, capture_output=True, text=True, check=check)
+
+
+def provide_core(texmf, version="0.9.0"):
+    """What the installer looks at to find the core."""
+    style = Path(texmf) / "tex/latex/pdfannex/pdfannex.sty"
+    style.parent.mkdir(parents=True, exist_ok=True)
+    style.write_text("\\ProvidesPackage{pdfannex}[2026/05/01 v%s PDF annexes] %% x\n" % version)
 
 
 def make_pdf(cwd, name, text, env):
@@ -205,6 +212,7 @@ class AdapterPackage(unittest.TestCase):
                 TEST_INSTALLER=str(HERE / "scripts/install-texmfhome-tds.sh"),
             )
             script = (HERE / "scripts/install-latest.sh").read_text()
+            provide_core(work / "texmf")
 
             def install(changes=None):
                 return subprocess.run(
@@ -215,7 +223,7 @@ class AdapterPackage(unittest.TestCase):
             env["FAIL_DOWNLOAD"] = "1"
             result = install()
             self.assertNotEqual(result.returncode, 0)
-            self.assertFalse((work / "texmf").exists())
+            self.assertFalse((work / "texmf/tex/latex/pdfannex-paperless").exists())
             del env["FAIL_DOWNLOAD"]
 
             result = install()
@@ -243,6 +251,159 @@ class AdapterPackage(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(installed.read_bytes(), current)
             self.assertFalse(dropped.exists())
+
+    def install_in_terminal(self, work, answers, **extra):
+        """Pipes the script into bash on a new terminal and answers its prompts.
+
+        `answers` is a list of (prompt, keys). Returns what the terminal showed
+        and the exit status. Archive downloads are replaced; other curl calls run.
+        """
+        import pty
+        import select
+        import time
+        bindir = work / "bin"
+        bindir.mkdir(exist_ok=True)
+        (bindir / "curl").write_text(
+            "#!/bin/sh\n"
+            "echo \"$@\" >> \"$CURL_LOG\"\n"
+            "case \"$4\" in\n"
+            "  */pdfannex-paperless.tds.zip) cp \"$TEST_ARCHIVE\" \"$3\" ;;\n"
+            "  */install-texmfhome-tds.sh) cp \"$TEST_INSTALLER\" \"$3\" ;;\n"
+            f"  *) exec {shutil.which('curl')} \"$@\" ;;\n"
+            "esac\n")
+        (bindir / "less").write_text("#!/bin/sh\ncat > /dev/null\n")
+        for tool in ("curl", "less"):
+            (bindir / tool).chmod(0o755)
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("PDFANNEX_", "XDG_CONFIG"))}
+        env.update(
+            PATH=f"{bindir}{os.pathsep}{env['PATH']}", HOME=str(work),
+            TEXMFHOME=str(work / "texmf"), TEST_ARCHIVE=str(self.tds_archive),
+            TEST_INSTALLER=str(HERE / "scripts/install-texmfhome-tds.sh"),
+            CURL_LOG=str(work / "curl.log"), NO_PROXY="127.0.0.1", no_proxy="127.0.0.1", **extra)
+        provide_core(work / "texmf")
+        terminal, child = pty.openpty()
+        # The leader of a new session gets the first terminal it opens as /dev/tty.
+        process = subprocess.Popen(
+            ["sh", "-c", 'exec < "$0" > "$0" 2>&1; cat "$1" | bash', os.ttyname(child),
+             str(HERE / "scripts/install-latest.sh")],
+            cwd=work, env=env, start_new_session=True)
+        os.close(child)
+        self.addCleanup(os.close, terminal)
+        shown, position, waiting = "", 0, list(answers)
+        deadline = time.monotonic() + 60
+        while time.monotonic() < deadline:
+            finished = process.poll() is not None
+            if select.select([terminal], [], [], 0.2)[0]:
+                try:
+                    shown += os.read(terminal, 4096).decode(errors="replace")
+                except OSError:  # nobody has the terminal open
+                    if finished:
+                        break
+                    time.sleep(0.01)
+            elif finished:
+                break
+            if waiting and waiting[0][0] in shown[position:]:
+                position = len(shown)
+                os.write(terminal, waiting.pop(0)[1].encode())
+        else:
+            process.kill()
+            self.fail("the installer did not finish:\n" + shown)
+        status = process.wait()
+        self.assertEqual(waiting, [], shown)
+        return shown, status
+
+    def test_installer_names_missing_prerequisites(self):
+        script = (HERE / "scripts/install-latest.sh").read_text()
+        tools = ("curl", "unzip", "zipinfo", "kpsewhich", "mktexlsr", "texlua")
+        core = "nocona71/pdfannex/releases/latest/download/install-latest.sh"
+        for absent, version, expected in (
+            (("curl", "texlua"), "0.10.0", ["Missing: curl\n", "Missing: texlua (part of TeX Live)"]),
+            ((), None, ["Missing: pdfannex 0.9.0 or later", core]),
+            ((), "0.8.1", ["Too old: pdfannex 0.8.1", core]),
+            ((), "0.9.0", []),
+            ((), "0.10.0", []),
+            ((), "1.0.0", []),
+        ):
+            with self.subTest(absent=absent, version=version), tempfile.TemporaryDirectory() as tmp:
+                work = Path(tmp)
+                bindir = work / "bin"
+                bindir.mkdir()
+                if version:
+                    provide_core(work / "texmf", version)
+                style = work / "texmf/tex/latex/pdfannex/pdfannex.sty"
+                for tool in set(tools) - set(absent):
+                    # The download fails, so nothing is installed in any case.
+                    (bindir / tool).write_text(
+                        f"#!/bin/sh\n[ -f '{style}' ] && echo '{style}'\n" if tool == "kpsewhich"
+                        else "#!/bin/sh\nexit 1\n")
+                    (bindir / tool).chmod(0o755)
+                for tool in ("mktemp", "rm", "sed", "sh"):
+                    (bindir / tool).symlink_to(shutil.which(tool))
+                result = subprocess.run(
+                    [shutil.which("bash"), "-s", "--", "--yes"], input=script, cwd=work,
+                    env={"PATH": str(bindir), "HOME": str(work)}, capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+                for text in expected:
+                    self.assertIn(text, result.stderr)
+                self.assertEqual("Nothing was changed." in result.stderr, bool(expected), result.stderr)
+
+    INSTALLER_TOOLS = all(shutil.which(t) for t in ("mktexlsr", "unzip", "zipinfo", "curl"))
+
+    @unittest.skipUnless(INSTALLER_TOOLS, "TDS installer tools missing")
+    def test_installer_connects_to_the_server(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            server = FakePaperless(work / "server")
+            self.addCleanup(server.close)
+            config = work / ".config/pdfannex-paperless/config"
+            shown, status = self.install_in_terminal(work, [
+                ("as shown? [y/N] ", "y\n"),
+                ("server now? [y/N] ", "y\n"),
+                ("Server address", server.url + "/\n"),
+                ("API token", "wrong\n"),
+                ("Try again? [y/N] ", "y\n"),
+                ("Server address", server.url + "\n"),
+                # A typing mistake, corrected with backspace.
+                ("API token", SECRET_TOKEN + "xy\x7f\x7f\n"),
+            ])
+            self.assertEqual(status, 0, shown)
+            self.assertIn("The server rejected the token. Nothing was saved.", shown)
+            self.assertIn("Connected.", shown)
+            self.assertIn("*" * len(SECRET_TOKEN + "xy") + "\b \b" * 2, shown)
+            self.assertNotIn(SECRET_TOKEN, shown)
+            self.assertNotIn(SECRET_TOKEN, (work / "curl.log").read_text())
+            self.assertEqual(config.read_text(), f"url = {server.url}\ntoken = {SECRET_TOKEN}\n")
+            self.assertEqual(config.stat().st_mode & 0o777, 0o600)
+
+            # An upgrade neither asks again nor touches the file.
+            before = config.stat().st_mtime_ns
+            shown, status = self.install_in_terminal(work, [("as shown? [y/N] ", "y\n")])
+            self.assertEqual(status, 0, shown)
+            self.assertNotIn("server now?", shown)
+            self.assertEqual(config.stat().st_mtime_ns, before)
+
+    @unittest.skipUnless(INSTALLER_TOOLS, "TDS installer tools missing")
+    def test_installer_explains_the_connection_when_declined(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            shown, status = self.install_in_terminal(
+                work, [("as shown? [y/N] ", "y\n"), ("server now? [y/N] ", "\n")])
+            self.assertEqual(status, 0, shown)
+            self.assertIn("#connect-to-your-server", shown)
+            self.assertFalse((work / ".config").exists())
+            for address, token, reason in (
+                ("ftp://x", "t", "must look like"),
+                ("http://127.0.0.1:1", "t", "refused the connection"),
+                ("http://127.0.0.1:1", "", "token is empty"),
+            ):
+                with self.subTest(reason=reason):
+                    shown, status = self.install_in_terminal(work, [
+                        ("as shown? [y/N] ", "y\n"), ("server now? [y/N] ", "y\n"),
+                        ("Server address", address + "\n"), ("API token", token + "\n"),
+                        ("Try again? [y/N] ", "n\n")])
+                    self.assertEqual(status, 0, shown)
+                    self.assertIn(reason, shown)
+                    self.assertFalse((work / ".config").exists())
 
     @unittest.skipUnless(CAN_INSTALL_TEST, "TeX/curl tools missing")
     def test_installed_adapter_works_with_cli_and_locked_rebuild(self):

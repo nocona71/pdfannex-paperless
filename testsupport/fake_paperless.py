@@ -92,6 +92,8 @@ class Handler(BaseHTTPRequestHandler):
         time.sleep(state.get("sleep", 0))
         if self.headers.get("Authorization") != f"Token {SECRET_TOKEN}":
             return self.answer(401)
+        if url.path == fake.prefix + "/api/documents/" and query == {"page_size": "1", "fields": "id"}:
+            return self.answer(200, b'{"count":1,"results":[{"id":1339}]}')
         if not match or not api or set(query) - {"version", "fields"}:
             return self.answer(400)
         if api not in (state.get("api") or server["api"]):
