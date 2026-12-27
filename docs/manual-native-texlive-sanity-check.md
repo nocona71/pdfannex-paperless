@@ -47,7 +47,7 @@ shutil.copy2("scripts/install-texmfhome-tds.sh", "/tmp/pdfannex-artifacts/core/"
 PY
 ```
 
-## Install and uninstall
+## Install, upgrade and uninstall
 
 ```bash
 bash "$CORE/install-texmfhome-tds.sh" install "$CORE/pdfannex.tds.zip"
@@ -59,6 +59,11 @@ kpsewhich -format=texmfscripts pdfannex pdfannex-resolver-paperless
 If `pdfannex` is not on `PATH` afterwards, run it as
 `texlua "$(kpsewhich -format=texmfscripts pdfannex)"`. The CLI finds
 `pdfannex-resolver-paperless` on `PATH` or in the TeX scripts tree.
+
+`install` refuses to replace an installed version. To upgrade, download the new
+archives, uninstall as shown below, then install again. The `install-latest.sh`
+script of each package does all of this in one command; see the
+[README](../README.md#install-with-curl).
 
 To remove both, uninstall the adapter first:
 

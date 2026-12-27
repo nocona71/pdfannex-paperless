@@ -106,15 +106,15 @@ curl -fsSL https://github.com/nocona71/pdfannex/releases/latest/download/install
 curl -fsSL https://github.com/nocona71/pdfannex-paperless/releases/latest/download/install-latest.sh | bash
 ```
 
-The adapter command will be available with the next release. Each script asks
-for confirmation; to inspect before executing, download the script with
-`curl -fsSLO` and read it. The adapter script installs only the adapter, not
-the core. It refuses to overwrite an existing installation; for
-upgrades, see the install guide. Ensure `pdfannex` is on `PATH` when using the
-automatic latexmk build.
+Run the same commands again to upgrade. Each script asks for confirmation; to
+inspect before executing, download the script with `curl -fsSLO` and read it.
+The adapter script installs only the adapter, not the core. A first
+installation prints "no recorded installation", which is expected. Neither
+script replaces files that you unpacked by hand; remove those first. Ensure
+`pdfannex` is on `PATH` when using the automatic latexmk build.
 
 The [install guide](docs/manual-native-texlive-sanity-check.md) has a
-browser-download alternative and uninstall instructions.
+browser-download alternative and instructions to upgrade or uninstall.
 
 ### Connect to your server
 
@@ -139,9 +139,9 @@ On Windows the file is `%APPDATA%\pdfannex-paperless\config`. In CI, set
 
 ### Upgrading from 0.3.0 or earlier
 
-The adapter no longer uses `pngx`. Create the configuration file above;
-`pngx` can be uninstalled if you do not use it otherwise. Documents, locks and
-stored PDFs keep working. `PDFANNEX_PAPERLESS_PNGX` and
+Upgrade as described above. The adapter no longer uses `pngx`: create the
+configuration file above; `pngx` can be uninstalled if you do not use it
+otherwise. Documents, locks and stored PDFs keep working. `PDFANNEX_PAPERLESS_PNGX` and
 `PDFANNEX_PAPERLESS_MODE` no longer have any effect.
 
 ## Requirements
