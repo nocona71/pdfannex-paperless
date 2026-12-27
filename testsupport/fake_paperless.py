@@ -72,7 +72,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
-        except (BrokenPipeError, ConnectionResetError):
+        except ConnectionError:
             pass  # the resolver gave up, as the timeout and size tests intend
 
     def do_GET(self):

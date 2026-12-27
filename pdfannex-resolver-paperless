@@ -484,7 +484,9 @@ end
 -- Protocol plumbing (from pdfannex-adapter-template).
 -- ---------------------------------------------------------------------------
 
-local ok, request = pcall(lib.json_decode, io.stdin:read("a"))
+-- On Windows, .NET can put a UTF-8 byte order mark in front of the input.
+local input = io.stdin:read("a"):gsub("^\xEF\xBB\xBF", "")
+local ok, request = pcall(lib.json_decode, input)
 if not ok or type(request) ~= "table" then
   note("malformed request")
   reply({ error = { code = "malformed-request", message = "stdin is not a JSON object" } })

@@ -242,7 +242,8 @@ local function run_windows(argv, opts)
     timeout = math.floor((opts.timeout or 0) * 1000),
   })
   local hex = spec:gsub(".", function(c) return string.format("%02x", c:byte()) end)
-  local bootstrap = "$h='" .. hex .. "'"
+  -- Without the preference, progress records end up on stderr as XML.
+  local bootstrap = "$ProgressPreference='SilentlyContinue';$h='" .. hex .. "'"
     .. ";$b=New-Object byte[] ([int]($h.Length/2))"
     .. ";for($i=0;$i -lt $h.Length;$i+=2){$b[$i/2]=[Convert]::ToByte($h.Substring($i,2),16)}"
     .. ";$spec=ConvertFrom-Json ([Text.Encoding]::UTF8.GetString($b))"
@@ -264,7 +265,8 @@ local function run_windows(argv, opts)
   local ok, why, code = os.execute(
     "powershell.exe -NoLogo -NoProfile -NonInteractive -EncodedCommand " .. powershell_encode(bootstrap))
   if ok == true or ok == 0 then return true, 0 end
-  return false, tonumber(code) or 1
+  -- LuaTeX returns the exit code itself on Windows, not Lua's three values.
+  return false, tonumber(code) or math.type(ok) == "integer" and ok or 1
 end
 
 -- Run argv with stdin closed, stdout/stderr redirected to files.

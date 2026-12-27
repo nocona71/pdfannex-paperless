@@ -47,7 +47,7 @@ class ResolverTestCase(unittest.TestCase):
     def run_resolver(self, payload=None, raw=None, timeout=60):
         data = raw if raw is not None else json.dumps(payload)
         proc = subprocess.run(["texlua", str(ADAPTER)], input=data, capture_output=True,
-                              text=True, env=self.fake.env(**self.extra_env),
+                              text=True, encoding="utf-8", env=self.fake.env(**self.extra_env),
                               cwd=self.tmp.name, timeout=timeout)
         out = json.loads(proc.stdout) if proc.stdout.strip() else None
         return proc, out
@@ -150,6 +150,11 @@ class Protocol(ResolverTestCase):
         self.fake.add_version(1339, 1654, pdf_bytes("invoice"))
         _, proc = self.op("resolve", {"source": SCHEME + "1339"})
         self.assertEqual(proc.stdout.count("\n"), 1)
+
+    def test_byte_order_mark_is_ignored(self):
+        proc, out = self.run_resolver(raw='\ufeff{"operation": "describe"}')
+        self.assertEqual(proc.returncode, 0)
+        self.assertEqual(out["schemes"], ["paperless"])
 
     def test_invalid_request_shapes(self):
         for payload, code in (({"operation": "resolve", "protocolVersion": 1}, "invalid-request"),
