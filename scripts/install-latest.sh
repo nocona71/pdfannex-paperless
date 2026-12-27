@@ -8,10 +8,38 @@ confirm() {
     echo "install-latest.sh: no terminal to confirm on; pass --yes to skip" >&2
     exit 1
   fi
-  declare -f main confirm connect ask_token check_server cleanup | if command -v less >/dev/null; then less; else cat; fi
+  declare -f main confirm check_prerequisites connect ask_token check_server cleanup | if command -v less >/dev/null; then less; else cat; fi
   printf 'Install the latest pdfannex-paperless release as shown? [y/N] ' > /dev/tty
   read -r answer < /dev/tty
   [[ "$answer" == [yY] ]] || { echo "Nothing was changed."; exit 1; }
+}
+
+# Names everything that is missing at once, before anything is changed.
+check_prerequisites() {
+  local tool style="" version="" missing=0
+  local core='curl -fsSL https://github.com/nocona71/pdfannex/releases/latest/download/install-latest.sh | bash'
+  for tool in curl unzip zipinfo; do
+    command -v "$tool" >/dev/null || { missing=1; printf 'Missing: %s\n' "$tool"; }
+  done
+  for tool in kpsewhich mktexlsr texlua; do
+    command -v "$tool" >/dev/null || { missing=1; printf 'Missing: %s (part of TeX Live)\n' "$tool"; }
+  done
+  if command -v kpsewhich >/dev/null; then
+    style="$(kpsewhich pdfannex.sty || true)"
+    [[ -z "$style" ]] ||
+      version="$(sed -n 's/^\\ProvidesPackage{pdfannex}\[[^]]* v\([0-9][0-9.]*\).*/\1/p' "$style")"
+    if [[ -z "$style" ]]; then
+      missing=1
+      printf 'Missing: pdfannex 0.9.0 or later. To install it, run:\n  %s\n' "$core"
+    elif [[ "$version" =~ ^0\.[0-8]\. ]]; then
+      missing=1
+      printf 'Too old: pdfannex %s; 0.9.0 or later is needed. To upgrade it, run:\n  %s\n' "$version" "$core"
+    fi
+  fi
+  if ((missing)); then
+    echo "pdfannex-paperless needs these. Install them, then run this command again. Nothing was changed."
+    return 1
+  fi
 }
 
 tmp=""
@@ -113,6 +141,7 @@ connect() {
 main() {
   local base=https://github.com/nocona71/pdfannex-paperless/releases/latest/download
   local file mode=skip
+  check_prerequisites >&2 || exit 1
   case "${1:-}" in
     "") confirm; mode=ask ;;
     --yes) ;;

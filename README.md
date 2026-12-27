@@ -106,7 +106,8 @@ curl -fsSL https://github.com/nocona71/pdfannex/releases/latest/download/install
 curl -fsSL https://github.com/nocona71/pdfannex-paperless/releases/latest/download/install-latest.sh | bash
 ```
 
-Run the same commands again to upgrade. Each script asks for confirmation; to
+Run the same commands again to upgrade. Each script first checks that everything
+it needs is installed, including `curl`, and then asks for confirmation; to
 inspect before executing, download the script with `curl -fsSLO` and read it.
 The adapter script installs only the adapter, not the core. A first
 installation prints "no recorded installation", which is expected. Neither

@@ -74,6 +74,13 @@ def run(command, cwd, env, check=True):
     return subprocess.run(command, cwd=cwd, env=env, capture_output=True, text=True, check=check)
 
 
+def provide_core(texmf, version="0.9.0"):
+    """What the installer looks at to find the core."""
+    style = Path(texmf) / "tex/latex/pdfannex/pdfannex.sty"
+    style.parent.mkdir(parents=True, exist_ok=True)
+    style.write_text("\\ProvidesPackage{pdfannex}[2026/05/01 v%s PDF annexes] %% x\n" % version)
+
+
 def make_pdf(cwd, name, text, env):
     (Path(cwd) / f"{name}.tex").write_text(SOURCE_PDF % text)
     run([shutil.which("pdflatex"), "-interaction=batchmode", f"{name}.tex"], cwd, env)
@@ -205,6 +212,7 @@ class AdapterPackage(unittest.TestCase):
                 TEST_INSTALLER=str(HERE / "scripts/install-texmfhome-tds.sh"),
             )
             script = (HERE / "scripts/install-latest.sh").read_text()
+            provide_core(work / "texmf")
 
             def install(changes=None):
                 return subprocess.run(
@@ -215,7 +223,7 @@ class AdapterPackage(unittest.TestCase):
             env["FAIL_DOWNLOAD"] = "1"
             result = install()
             self.assertNotEqual(result.returncode, 0)
-            self.assertFalse((work / "texmf").exists())
+            self.assertFalse((work / "texmf/tex/latex/pdfannex-paperless").exists())
             del env["FAIL_DOWNLOAD"]
 
             result = install()
@@ -272,6 +280,7 @@ class AdapterPackage(unittest.TestCase):
             TEXMFHOME=str(work / "texmf"), TEST_ARCHIVE=str(self.tds_archive),
             TEST_INSTALLER=str(HERE / "scripts/install-texmfhome-tds.sh"),
             CURL_LOG=str(work / "curl.log"), NO_PROXY="127.0.0.1", no_proxy="127.0.0.1", **extra)
+        provide_core(work / "texmf")
         terminal, child = pty.openpty()
         # The leader of a new session gets the first terminal it opens as /dev/tty.
         process = subprocess.Popen(
@@ -302,6 +311,41 @@ class AdapterPackage(unittest.TestCase):
         status = process.wait()
         self.assertEqual(waiting, [], shown)
         return shown, status
+
+    def test_installer_names_missing_prerequisites(self):
+        script = (HERE / "scripts/install-latest.sh").read_text()
+        tools = ("curl", "unzip", "zipinfo", "kpsewhich", "mktexlsr", "texlua")
+        core = "nocona71/pdfannex/releases/latest/download/install-latest.sh"
+        for absent, version, expected in (
+            (("curl", "texlua"), "0.10.0", ["Missing: curl\n", "Missing: texlua (part of TeX Live)"]),
+            ((), None, ["Missing: pdfannex 0.9.0 or later", core]),
+            ((), "0.8.1", ["Too old: pdfannex 0.8.1", core]),
+            ((), "0.9.0", []),
+            ((), "0.10.0", []),
+            ((), "1.0.0", []),
+        ):
+            with self.subTest(absent=absent, version=version), tempfile.TemporaryDirectory() as tmp:
+                work = Path(tmp)
+                bindir = work / "bin"
+                bindir.mkdir()
+                if version:
+                    provide_core(work / "texmf", version)
+                style = work / "texmf/tex/latex/pdfannex/pdfannex.sty"
+                for tool in set(tools) - set(absent):
+                    # The download fails, so nothing is installed in any case.
+                    (bindir / tool).write_text(
+                        f"#!/bin/sh\n[ -f '{style}' ] && echo '{style}'\n" if tool == "kpsewhich"
+                        else "#!/bin/sh\nexit 1\n")
+                    (bindir / tool).chmod(0o755)
+                for tool in ("mktemp", "rm", "sed", "sh"):
+                    (bindir / tool).symlink_to(shutil.which(tool))
+                result = subprocess.run(
+                    [shutil.which("bash"), "-s", "--", "--yes"], input=script, cwd=work,
+                    env={"PATH": str(bindir), "HOME": str(work)}, capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+                for text in expected:
+                    self.assertIn(text, result.stderr)
+                self.assertEqual("Nothing was changed." in result.stderr, bool(expected), result.stderr)
 
     INSTALLER_TOOLS = all(shutil.which(t) for t in ("mktexlsr", "unzip", "zipinfo", "curl"))
 
