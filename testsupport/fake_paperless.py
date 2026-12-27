@@ -45,7 +45,15 @@ def isolated_path():
         found = shutil.which(tool)
         if found and str(Path(found).parent) not in dirs:
             dirs.append(str(Path(found).parent))
-    return os.pathsep.join([*dirs, "/usr/bin", "/bin"])
+    system = os.environ["PATH"].split(os.pathsep) if os.name == "nt" else ["/usr/bin", "/bin"]
+    return os.pathsep.join([*dirs, *system])
+
+
+def system_env():
+    """What Windows programs need to start at all; empty elsewhere."""
+    names = ("SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT", "SYSTEMDRIVE", "TEMP", "TMP",
+             "USERNAME", "PROGRAMDATA", "PSMODULEPATH")
+    return {n: os.environ[n] for n in names if n in os.environ} if os.name == "nt" else {}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -170,6 +178,7 @@ class FakePaperless:
         """Only what points the resolver at this server."""
         return {
             "HOME": str(self.root),
+            "APPDATA": str(self.root / ".config"),  # Windows; the same file as HOME gives
             "PDFANNEX_PAPERLESS_URL": self.url,
             "PDFANNEX_PAPERLESS_TOKEN": SECRET_TOKEN,
             "PDFANNEX_PAPERLESS_STAGING": str(self.staging),
@@ -178,7 +187,7 @@ class FakePaperless:
         }
 
     def env(self, **extra):
-        env = {"PATH": isolated_path(), **self.server_env()}
+        env = {**system_env(), "PATH": isolated_path(), **self.server_env()}
         env.update({k: str(v) for k, v in extra.items()})
         return env
 

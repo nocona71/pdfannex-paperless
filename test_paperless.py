@@ -119,6 +119,7 @@ class Protocol(ResolverTestCase):
         self.assertEqual(self.artifact(result), pdf_bytes("invoice"))
         self.assertFalse(marker.exists())
 
+    @unittest.skipIf(os.name == "nt", "conformance.py runs the script directly, through its shebang")
     def test_conformance(self):
         self.fake.add_version(1339, 1654, pdf_bytes("invoice"))
         saved = dict(os.environ)
@@ -373,10 +374,11 @@ class Server(ResolverTestCase):
         self.assertIn("cannot connect", result["error"]["message"])
         self.assertEqual(self.staged(), [])
 
+    @unittest.skipIf(os.name == "nt", "builds a PATH of POSIX symlinks")
     def test_missing_curl(self):
         empty = Path(self.tmp.name) / "bin"
         empty.mkdir()
-        for tool in ("env", "mkdir", "timeout"):
+        for tool in filter(shutil.which, ("env", "mkdir", "timeout")):
             (empty / tool).symlink_to(shutil.which(tool))
         data = json.dumps({"protocolVersion": 1, "operation": "resolve",
                            "requests": [{"id": "x", "source": SCHEME + "1339"}]})
@@ -424,6 +426,7 @@ class Server(ResolverTestCase):
         self.assertIn(b"invoice", self.artifact(result))
         self.assertFalse(marker.exists())
 
+    @unittest.skipIf(os.name == "nt", "POSIX permissions")
     def test_staging_is_private_and_pruned(self):
         self.fake.staging.mkdir(mode=0o700)
         stale = self.fake.staging / "stale.pdf"
@@ -438,10 +441,12 @@ class Server(ResolverTestCase):
         self.assertEqual(Path(result["artifact"]["path"]).parent, self.fake.staging)
         self.assertEqual(stat.S_IMODE(self.fake.staging.stat().st_mode), 0o700)
 
+    @unittest.skipIf(os.name == "nt", "POSIX permissions")
     def test_new_staging_directory_is_private(self):
         self.resolve_one(SCHEME + "1339")
         self.assertEqual(stat.S_IMODE(self.fake.staging.stat().st_mode), 0o700)
 
+    @unittest.skipIf(os.name == "nt", "POSIX permissions")
     def test_unsafe_staging_directory_is_refused(self):
         self.fake.staging.mkdir()
         os.chmod(self.fake.staging, 0o755)
@@ -479,6 +484,8 @@ class Configuration(ResolverTestCase):
         self.use_file(self.good())
         self.artifact(self.resolve_one(SCHEME + "1339"))
         self.file.unlink()
+        if os.name == "nt":  # XDG_CONFIG_HOME is a POSIX convention
+            return
         xdg = Path(self.tmp.name) / "xdg"
         self.use_file(self.good(), xdg / "pdfannex-paperless/config")
         self.extra_env["XDG_CONFIG_HOME"] = xdg
@@ -490,7 +497,8 @@ class Configuration(ResolverTestCase):
 
     def test_missing_configuration_names_both_ways(self):
         self.extra_env = {"PDFANNEX_PAPERLESS_URL": "", "PDFANNEX_PAPERLESS_TOKEN": ""}
-        self.refused("PDFANNEX_PAPERLESS_URL", "PDFANNEX_PAPERLESS_TOKEN", str(self.file))
+        self.refused("PDFANNEX_PAPERLESS_URL", "PDFANNEX_PAPERLESS_TOKEN",
+                     "pdfannex-paperless/config")
 
     @unittest.skipIf(os.name == "nt", "POSIX permissions")
     def test_config_file_must_be_private(self):

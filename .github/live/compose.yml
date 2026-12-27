@@ -1,0 +1,27 @@
+# A disposable Paperless-ngx for live_paperless.py. Holds only generated PDFs.
+services:
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  paperless:
+    image: ghcr.io/paperless-ngx/paperless-ngx:${PAPERLESS_VERSION:?}
+    depends_on:
+      redis:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1::8000"
+    environment:
+      PAPERLESS_REDIS: redis://redis:6379
+      PAPERLESS_ADMIN_USER: live-test
+      PAPERLESS_ADMIN_PASSWORD: ${LIVE_PASSWORD:?}
+      PAPERLESS_SECRET_KEY: ${LIVE_SECRET:?}
+      PAPERLESS_OCR_LANGUAGE: eng
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/', timeout=3)"]
+      interval: 3s
+      timeout: 5s
+      retries: 60

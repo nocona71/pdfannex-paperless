@@ -1,0 +1,95 @@
+name: Compatibility
+
+# Complements ci.yml, which runs the full suite on Linux with a simulated
+# server. The weekly run notices when a new Paperless-ngx release, TeX Live or
+# runner image breaks the resolver.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compatibility-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  platform:
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install TeX Live
+        uses: zauguin/install-texlive@v4.4.0
+        with:
+          packages: >-
+            scheme-basic
+            bookmark
+            eso-pic
+            etoolbox
+            koma-script
+            pdflscape
+            pdfpages
+            xcolor
+
+      - name: Install pdftotext
+        if: runner.os == 'macOS'
+        run: brew install poppler
+
+      # The integration tests skip themselves without these tools, which
+      # would look like success.
+      - name: Check the tools
+        run: |
+          for tool in curl texlua pdflatex pdftotext; do
+            command -v "$tool"
+          done
+          curl --version | head -1
+          texlua --version | head -1
+
+      - name: Test the resolver
+        run: python test_paperless.py
+
+      - name: Test with the pdfannex command-line tool
+        if: success() || failure()
+        run: python test_integration.py
+
+  server:
+    name: Paperless-ngx ${{ matrix.paperless }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # The last 2.x we support, the first with file versions, the newest.
+        paperless: ["2.20.0", "3.0.0", "latest"]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install texlua
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends curl texlive-luatex
+
+      - name: Test the resolver against a real server
+        run: python3 live_paperless.py "${{ matrix.paperless }}"

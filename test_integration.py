@@ -21,7 +21,7 @@ from core_dependency import CLI, CORE, ensure_release
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "testsupport"))
-from fake_paperless import FakePaperless, SECRET_TOKEN  # noqa: E402
+from fake_paperless import FakePaperless, SECRET_TOKEN, system_env  # noqa: E402
 
 NEEDS = all(shutil.which(t) for t in ("texlua", "pdflatex", "pdftotext"))
 PAGES = r"\documentclass{article}\pagestyle{empty}\begin{document}%s\end{document}"
@@ -60,8 +60,8 @@ class AdapterStyle(unittest.TestCase):
             (d / "check.tex").write_text(
                 r"\documentclass{article}\usepackage{pdfannex-paperless}"
                 r"\begin{document}x\end{document}")
-            env = {"PATH": os.environ["PATH"], "HOME": str(d),
-                   "TEXINPUTS": f"{d}:{HERE}:{CORE}:"}
+            env = {**system_env(), "PATH": os.environ["PATH"], "HOME": str(d),
+                   "TEXINPUTS": os.pathsep.join([str(d), str(HERE), str(CORE), ""])}
             run = subprocess.run(
                 ["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "check.tex"],
                 cwd=d, env=env, capture_output=True, text=True)
