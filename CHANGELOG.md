@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.4.0](https://github.com/nocona71/pdfannex-paperless/compare/pdfannex-paperless-v0.3.0...pdfannex-paperless-v0.4.0) (2026-12-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* pngx is no longer used. Put the server address and API token in ~/.config/pdfannex-paperless/config, or set PDFANNEX_PAPERLESS_URL and PDFANNEX_PAPERLESS_TOKEN. PDFANNEX_PAPERLESS_PNGX and PDFANNEX_PAPERLESS_MODE have no effect. Existing sources, locks and stored PDFs stay valid.
+
+### Features
+
+* read the Paperless-ngx REST API with curl instead of pngx ([#23](https://github.com/nocona71/pdfannex-paperless/issues/23)) ([23d7720](https://github.com/nocona71/pdfannex-paperless/commit/23d7720ecf2b14636e72ec9efb91257336bd2007))
+
+
+### Bug Fixes
+
+* say so when auto mode falls back to current-PDF locking ([#21](https://github.com/nocona71/pdfannex-paperless/issues/21)) ([e7980bc](https://github.com/nocona71/pdfannex-paperless/commit/e7980bcf377179d5d0c28872e73efe4bbf61d4ec))
+
 ## [0.3.0](https://github.com/nocona71/pdfannex-paperless/compare/pdfannex-paperless-v0.2.0...pdfannex-paperless-v0.3.0) (2026-12-20)
 
 

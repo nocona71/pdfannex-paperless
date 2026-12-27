@@ -42,7 +42,7 @@ if lfs.attributes(library, "mode") ~= "file" then
 end
 local lib = dofile(library)
 
-local VERSION = "0.3.0" -- x-release-please-version
+local VERSION = "0.4.0" -- x-release-please-version
 local SCHEME = "paperless"
 local PREFIX = "pdfannex://" .. SCHEME .. "/"
 -- Newest first. Paperless-ngx answers 406 to a version it does not support;
