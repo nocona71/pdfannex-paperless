@@ -69,8 +69,8 @@ bash "$CORE/install-texmfhome-tds.sh" uninstall "$CORE/pdfannex.tds.zip"
 
 ## Build a document
 
-Configure pngx once (`pngx auth login`) and check it with
-`pngx documents get <id>`. Then, in a project directory, enable the optional
+Create the configuration file described under
+[Connect to your server](../README.md#connect-to-your-server). Then, in a project directory, enable the optional
 latexmk integration as described in
 [pdfannex's latexmk integration guide](https://github.com/nocona71/pdfannex/blob/main/docs/latexmk-integration.md)
 and run:
@@ -83,4 +83,4 @@ The first run creates `pdfannex.lock`, downloads the Paperless-ngx PDFs after th
 discovery pass and reruns LaTeX until references converge. Later builds use
 `.pdfannex/` without contacting Paperless-ngx; `pdfannex status project.tex`
 reports newer versions and `pdfannex update project.tex` accepts them.
-`test_package.py` automates the same check against the fake pngx.
+`test_package.py` automates the same check against a simulated server.

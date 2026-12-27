@@ -3,7 +3,7 @@
 Installs the core pdfannex TDS archive and this adapter's TDS archive into a
 clean TeX Live user tree via a local tlmgr repository, mirroring how a user
 would install both once they are available on CTAN, then builds and locks a combined document.
-Paperless-ngx is represented by the fake pngx from testsupport/; no server is contacted.
+Paperless-ngx is represented by the simulated server in testsupport/.
 """
 
 import argparse
@@ -21,7 +21,7 @@ import zipfile
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "testsupport"))
-from fake_paperless import FAKE_BIN, FakePaperless, without_real_pngx  # noqa: E402
+from fake_paperless import FakePaperless  # noqa: E402
 sys.path.insert(0, str(HERE))
 
 PDF_SOURCE = r"\documentclass{article}\pagestyle{empty}\begin{document}%s\end{document}"
@@ -252,9 +252,7 @@ def test_adapter(core_archive, adapter_archive):
         env["PATH"] = f"{bindir}:{env['PATH']}"
 
         fake = FakePaperless(work / "paperless")
-        env.update({k: v for k, v in fake.env().items() if k != "PATH"})
-        offline_path = without_real_pngx(env["PATH"])
-        env["PATH"] = os.pathsep.join([str(FAKE_BIN), offline_path])
+        env.update(fake.server_env())
         make_pdf(work, "rev1", "FIRSTREVISION", env)
         fake.add_version(1339, 1, (work / "rev1.pdf").read_bytes())
         make_pdf(work, "rev2", "PAPERLESSANNEX", env)
@@ -322,9 +320,8 @@ def test_adapter(core_archive, adapter_archive):
         if "Run number" in second_build.stdout:
             raise RuntimeError("the converged adapter latexmk build unexpectedly reran")
 
-        # Offline: no pngx at all for the locked rebuild.
-        env["PATH"] = offline_path
-        env["PDFANNEX_PAPERLESS_PNGX"] = str(work / "no-pngx")
+        # Offline: the server is gone for the locked rebuild.
+        fake.close()
         fake.clear_calls()
         for filename in ("a1.pdf", "a3.pdf", "local.pdf"):
             (work / filename).unlink()
@@ -367,7 +364,7 @@ def test_adapter(core_archive, adapter_archive):
             env,
         )
         if fake.calls():
-            raise RuntimeError("the locked rebuild called pngx")
+            raise RuntimeError("the locked rebuild contacted the server")
 
 
 def main():

@@ -1,10 +1,10 @@
 """Integration: the pinned pdfannex CLI with pdfannex-resolver-paperless.
 
-Uses the pinned pdfannex release (core_dependency.py) and the fake pngx in
-testsupport/bin; no real Paperless-ngx server is contacted. Covers the
+Uses the pinned pdfannex release (core_dependency.py) and the simulated server in
+testsupport/; no real Paperless-ngx server is contacted. Covers the
 handoff's acceptance list: mixed local and Paperless-ngx sources with repeated
-page ranges, an offline locked rebuild with zero pngx calls, a controlled
-update, exact recovery, snapshot (pngx 0.11) semantics, tamper detection and
+page ranges, an offline locked rebuild with zero requests, a controlled
+update, exact recovery, snapshot (Paperless-ngx 2.x) semantics, tamper detection and
 failed-batch preservation. The project directory contains a space.
 """
 
@@ -21,7 +21,7 @@ from core_dependency import CLI, CORE, ensure_release
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "testsupport"))
-from fake_paperless import FAKE_BIN, FakePaperless  # noqa: E402
+from fake_paperless import FakePaperless, SECRET_TOKEN, system_env  # noqa: E402
 
 NEEDS = all(shutil.which(t) for t in ("texlua", "pdflatex", "pdftotext"))
 PAGES = r"\documentclass{article}\pagestyle{empty}\begin{document}%s\end{document}"
@@ -60,8 +60,8 @@ class AdapterStyle(unittest.TestCase):
             (d / "check.tex").write_text(
                 r"\documentclass{article}\usepackage{pdfannex-paperless}"
                 r"\begin{document}x\end{document}")
-            env = {"PATH": os.environ["PATH"], "HOME": str(d),
-                   "TEXINPUTS": f"{d}:{HERE}:{CORE}:"}
+            env = {**system_env(), "PATH": os.environ["PATH"], "HOME": str(d),
+                   "TEXINPUTS": os.pathsep.join([str(d), str(HERE), str(CORE), ""])}
             run = subprocess.run(
                 ["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "check.tex"],
                 cwd=d, env=env, capture_output=True, text=True)
@@ -94,12 +94,12 @@ class Integration(unittest.TestCase):
         self.online["PATH"] = f"{HERE}{os.pathsep}{self.online['PATH']}"
         self.online["TEXINPUTS"] = f"{CORE}{os.pathsep}{HERE}{os.pathsep}"
         self.offline = dict(self.online)
-        self.offline["PATH"] = os.pathsep.join(
-            p for p in self.online["PATH"].split(os.pathsep) if p != str(FAKE_BIN))
-        self.assertIsNone(shutil.which("pngx", path=self.offline["PATH"]))
+        for name in ("PDFANNEX_PAPERLESS_URL", "PDFANNEX_PAPERLESS_TOKEN"):
+            del self.offline[name]
         self.assertEqual(self.cli("init").returncode, 0)
 
     def tearDown(self):
+        self.fake.close()
         self.tmp.cleanup()
 
     def cli(self, *args, env=None):
@@ -130,7 +130,7 @@ class Integration(unittest.TestCase):
                 (self.d / ".pdfannex/resolved.tex").read_text())
 
     def downloads(self):
-        return [c["argv"] for c in self.fake.calls() if c["argv"][:2] == ["documents", "download"]]
+        return [c["version"] for c in self.fake.calls("download")]
 
     def test_mixed_sources_and_repeated_ranges(self):
         text = self.build()
@@ -149,7 +149,7 @@ class Integration(unittest.TestCase):
         self.assertEqual(lock["pdfannex://paperless/1339?version=1653"]["resolved"],
                          "pdfannex://paperless/1339?version=1653")
         # The same locator used twice is resolved and downloaded once.
-        self.assertEqual(len([d for d in self.downloads() if d[4] == "1654"]), 1)
+        self.assertEqual(self.downloads().count("1654"), 1)
         self.assertEqual(self.cli("verify", "host.tex").returncode, 0)
 
     def test_locked_rebuild_is_offline(self):
@@ -196,12 +196,11 @@ class Integration(unittest.TestCase):
         prepared = self.cli("prepare", "host.tex")
         self.assertEqual(prepared.returncode, 0, prepared.stderr)
         self.assertEqual(self.state(), before)
-        versions = sorted(d[4] for d in self.downloads())
-        self.assertEqual(versions, ["1653", "1654"])
+        self.assertEqual(sorted(self.downloads()), ["1653", "1654"])
         self.assertEqual(self.cli("verify", "host.tex").returncode, 0)
 
-    def test_snapshot_mode_with_pngx_0_11(self):
-        self.fake.set(version="0.11.1")
+    def test_snapshot_locking_on_an_old_server(self):
+        self.fake.set(server="2")
         (self.d / "host.tex").write_text(HOST.replace(
             r"\includeannex{pdfannex://paperless/1339?version=1653}{Earlier invoice}", ""))
         text = self.build()
@@ -223,11 +222,11 @@ class Integration(unittest.TestCase):
         self.assertEqual(self.state(), before)
 
     def test_explicit_version_needs_versions_support(self):
-        self.fake.set(version="0.11.1")
+        self.fake.set(server="2")
         self.tex()
         failed = self.cli("prepare", "host.tex")
         self.assertNotEqual(failed.returncode, 0)
-        self.assertIn("unsupported-client", failed.stderr)
+        self.assertIn("unsupported-server", failed.stderr)
         self.assertFalse(self.lock())  # the core writes an empty table as []
 
     def test_verify_detects_tampering(self):
@@ -241,31 +240,30 @@ class Integration(unittest.TestCase):
     def test_failed_batch_keeps_lock_and_map(self):
         self.build()
         before = self.state()
-        for fail in ({"code": "network_error", "exit": 4},
-                     {"code": "unauthorized", "exit": 2, "commands": ["download"]}):
+        for fail in ({"status": 503}, {"status": 401, "on": ["download"]}):
             self.fake.add_version(1339, 1655, self.inv_new)
             self.fake.set(fail=fail)
             failed = self.cli("update", "host.tex")
             self.assertNotEqual(failed.returncode, 0)
             self.assertEqual(self.state(), before)
-            self.assertNotIn(self.online["PNGX_TOKEN"], failed.stdout + failed.stderr)
+            self.assertNotIn(SECRET_TOKEN, failed.stdout + failed.stderr)
 
     def test_shipped_examples_build(self):
         make_pdf(self.d, "receipt", "RECEIPTTEXT")
-        for name, version, expected in (("invoice-versions", "0.12.0", "OLDONE"),
-                                        ("invoice-current", "0.11.1", "RECEIPTTEXT")):
+        for name, server, expected in (("invoice-versions", "3", "OLDONE"),
+                                       ("invoice-current", "2", "RECEIPTTEXT")):
             # Fresh project state per example, so each mode really resolves.
             for stale in ("host.aux", "host.pdfannex-requests", "pdfannex.lock"):
                 (self.d / stale).unlink(missing_ok=True)
             shutil.rmtree(self.d / ".pdfannex", ignore_errors=True)
             self.assertEqual(self.cli("init").returncode, 0)
-            self.fake.set(version=version)
+            self.fake.set(server=server)
             shutil.copy(HERE / "examples" / f"{name}.tex", self.d / "host.tex")
             # The versions example pins 1654; make it an older, distinct version.
             self.fake.add_version(1339, 1654, self.inv_old, current=False)
             self.fake.add_version(1339, 1655, self.inv)
             text = self.build()
-            expected_resolved = ("pdfannex://paperless/1339?version=1655" if version == "0.12.0"
+            expected_resolved = ("pdfannex://paperless/1339?version=1655" if server == "3"
                                  else "pdfannex://paperless/1339")
             self.assertEqual(self.lock()["pdfannex://paperless/1339"]["resolved"],
                              expected_resolved)
@@ -275,7 +273,7 @@ class Integration(unittest.TestCase):
     def test_letter_example_builds_with_enclosure_list(self):
         """The list heading must work in a class without \\section (scrlttr2)."""
         self.assertEqual(self.cli("init").returncode, 0)
-        self.fake.set(version="0.11.1")
+        self.fake.set(server="2")
         self.fake.add_version(1339, 1655, self.inv)
         shutil.copy(HERE / "examples" / "letter-enclosures.tex", self.d / "host.tex")
         text = self.build()

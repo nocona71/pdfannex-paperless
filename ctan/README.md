@@ -17,8 +17,8 @@ options. After installing the TDS archive, open it with
 `texdoc pdfannex-paperless`.
 
 TeX never contacts the Paperless-ngx server and needs no shell escape. The `pdfannex` CLI
-downloads the PDF through the [pngx](https://github.com/lukasmalkmus/pngx)
-client during `pdfannex prepare`, stores it by SHA-256 in `.pdfannex/` and
+downloads the PDF from the server's REST API with `curl` during
+`pdfannex prepare`, checks it against the server's checksum, stores it by SHA-256 in `.pdfannex/` and
 records it in `pdfannex.lock`. Later builds use the stored copy, even
 offline. A newer Paperless-ngx document version enters the document only after
 `pdfannex update`.
@@ -26,9 +26,9 @@ offline. A newer Paperless-ngx document version enters the document only after
 ## Requirements
 
 - `pdfannex` 0.9.0 or later (tested with 0.9.0) and `texlua` from TeX Live.
-- `pngx` 0.11.1 or later, configured for your server (`pngx auth login`).
-  pngx 0.12.0 or later, with Paperless-ngx 3.0.0 or later, adds exact file
-  versions.
+- `curl`. macOS and Windows 10 (1803) or later include it.
+- Paperless-ngx 3.0 or later for exact file versions; with 2.20, only the
+  current PDF is available.
 
 ## Sources
 
@@ -36,14 +36,21 @@ offline. A newer Paperless-ngx document version enters the document only after
 |---|---|
 | `pdfannex://paperless/1339` | the document's current PDF |
 | `pdfannex://paperless/1339?selector=latest` | the same |
-| `pdfannex://paperless/1339?version=1654` | exactly file version 1654 (pngx 0.12.0+) |
+| `pdfannex://paperless/1339?version=1654` | exactly file version 1654 (Paperless-ngx 3.0+) |
 
 ## Configuration
 
-Server URL and token belong to pngx. The resolver reads only
-`PDFANNEX_PAPERLESS_PNGX`, `PDFANNEX_PAPERLESS_MODE`,
-`PDFANNEX_PAPERLESS_TIMEOUT`, `PDFANNEX_PAPERLESS_MAX_BYTES` and
-`PDFANNEX_PAPERLESS_STAGING`; see the manual.
+Put the server address and API token in `~/.config/pdfannex-paperless/config`
+(Windows: `%APPDATA%\pdfannex-paperless\config`), readable only by you:
+
+```text
+url = https://paperless.example.org
+token = 0123456789abcdef
+```
+
+or set `PDFANNEX_PAPERLESS_URL` and `PDFANNEX_PAPERLESS_TOKEN`. The manual
+lists the other settings. Versions up to 0.3.0 used the `pngx` client instead;
+it is no longer needed.
 
 ## License
 

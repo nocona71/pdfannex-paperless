@@ -1,5 +1,9 @@
 # 0002 `pngx` is the Paperless-ngx boundary
 
+> **Superseded by [0008](0008-rest-api-through-curl.md), 2026-12-27.**
+> **Correction:** `pngx` 0.12.0 was never released. The statement below that
+> version support arrived in it is wrong.
+
 Harvested from predecessor `paperlessngx-latex` decision 0002. The decision
 stands; the version facts are current as of 2026-12-27.
 

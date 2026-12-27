@@ -104,7 +104,8 @@ letter.write_text(
 )
 config = run / "pngx-config"
 config.mkdir(mode=0o700)
-build_env = dict(env, XDG_CONFIG_HOME=str(config), PNGX_URL=url, PNGX_TOKEN=token)
+build_env = dict(env, XDG_CONFIG_HOME=str(config), PNGX_URL=url, PNGX_TOKEN=token,
+                 PDFANNEX_PAPERLESS_URL=url, PDFANNEX_PAPERLESS_TOKEN=token)
 subprocess.run(["pdfannex", "init"], cwd=work, env=build_env, check=True)
 shutil.copyfile(brief / "templates" / ".latexmkrc", work / ".latexmkrc")
 initial_lock = run / "pdfannex-initial.lock"
