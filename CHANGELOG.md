@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/nocona71/pdfannex-paperless/compare/pdfannex-paperless-v0.5.2...pdfannex-paperless-v0.6.0) (2026-12-28)
+
+
+### Features
+
+* find documents merged as versions and explain lost ones ([#34](https://github.com/nocona71/pdfannex-paperless/issues/34)) ([0a1472f](https://github.com/nocona71/pdfannex-paperless/commit/0a1472f23478749e2328ff48a17af530b0bc17ea))
+
 ## [0.5.2](https://github.com/nocona71/pdfannex-paperless/compare/pdfannex-paperless-v0.5.1...pdfannex-paperless-v0.5.2) (2026-12-28)
 
 
