@@ -1,7 +1,7 @@
 % Current PDFs only: also works with Paperless-ngx servers before 3.0.
 % Build: pdfannex init; pdflatex invoice-current; pdfannex prepare invoice-current.tex;
 %        pdflatex invoice-current; pdflatex invoice-current
-% (or latexmk with pdfannex's opt-in latexmk integration).
+% (or, with pdfannex 0.10.0 or later: pdfannex init; latexmk -pdf invoice-current.tex).
 \documentclass{article}
 \usepackage{pdfannex-paperless}
 \begin{document}

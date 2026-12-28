@@ -71,16 +71,18 @@ Save this as \texttt{document.tex}:
 \includepaperless{1339}{Invoice}
 \end{document}
 \end{verbatim}
-On Linux or macOS, build it with one command:
+Set up the project once, then build:
 \begin{verbatim}
-latexmk -r "$(kpsewhich -format=texmfscripts pdfannex_latexmkrc)" \
-  -lualatex "document.tex"
+pdfannex init
+latexmk -pdf document.tex
 \end{verbatim}
-The \texttt{-r} option loads pdfannex's optional latexmk integration for this
-build. It creates the lock, prepares the Paperless-ngx PDF and reruns LaTeX
-automatically. Later builds use the stored PDF offline. On Windows, use the
-project-local \texttt{.latexmkrc} configuration in the TeXstudio section
-below.
+With \texttt{pdfannex} 0.10.0 or later, \texttt{init} creates the lock and a
+\texttt{.latexmkrc} that lets \texttt{latexmk} prepare the Paperless-ngx PDF
+and rerun LaTeX automatically. If the project already has a \texttt{latexmk}
+configuration, \texttt{init} prints the lines to add to it. Later builds use
+the stored PDF offline. With an older \texttt{pdfannex}, or without the
+\texttt{pdfannex} command, as on Windows, create the \texttt{.latexmkrc}
+shown in the TeXstudio section below yourself.
 
 \subsection{TeXstudio}
 
@@ -90,14 +92,15 @@ requires. No shell escape is needed.
 
 First, create the configuration file from the quick start. TeXstudio may not
 see environment variables set in a shell, so the file is the reliable choice.
-The \texttt{pdfannex}, \texttt{pdfannex-resolver-paperless},
-\texttt{latexmk} and \texttt{curl} commands must be on the \texttt{PATH}
+The \texttt{latexmk}, \texttt{texlua} and \texttt{curl} commands, and before
+\texttt{pdfannex} 0.10.0 also \texttt{pdfannex}, must be on the \texttt{PATH}
 inherited by TeXstudio. A GUI-launched TeXstudio may not inherit the same
 \texttt{PATH} as a terminal; launching it from a terminal where these
 commands work is a useful diagnostic.
 
-In the directory containing the root \texttt{.tex} file, create a
-project-local \texttt{.latexmkrc}:
+In the directory containing the root \texttt{.tex} file, run
+\texttt{pdfannex init}, or create a project-local \texttt{.latexmkrc}
+yourself:
 \begin{verbatim}
 my $pdfannex_rc = `kpsewhich -format=texmfscripts pdfannex_latexmkrc`;
 $pdfannex_rc =~ s/\r?\n\z//;

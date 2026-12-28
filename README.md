@@ -162,12 +162,29 @@ Documents with only local PDFs do not need this package.
 
 ## Quick start
 
-Save the example above as `document.tex`. On Linux or macOS, one command
-builds it and prepares the annex automatically:
+In a new directory, save this as `document.tex`, with the ID of one of your own
+documents instead of `1339`:
+
+```latex
+\documentclass{article}
+\usepackage{pdfannex-paperless}
+\begin{document}
+\includepaperless{1339}{Invoice}
+\end{document}
+```
+
+Then run:
 
 ```sh
-latexmk -r "$(kpsewhich -format=texmfscripts pdfannex_latexmkrc)" -lualatex document.tex
+pdfannex init                # once per project
+latexmk -pdf document.tex    # downloads and locks the PDF, then builds
 ```
+
+With `pdfannex` 0.10.0 or later, `init` also creates the `.latexmkrc` that lets
+`latexmk` prepare the annexes. If the project already has a `latexmk`
+configuration, `init` prints the lines to add to it. Without `latexmk`, run
+`pdflatex -interaction=nonstopmode document.tex`, `pdfannex prepare document.tex`
+and `pdflatex document.tex`; the first run reports the source as unresolved.
 
 TeXstudio setup, Windows instructions and recovery are in the TeXstudio
 section of the [package manual](ctan/pdfannex-paperless-doc.tex). Later,
