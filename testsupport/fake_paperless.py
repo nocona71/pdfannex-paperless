@@ -1,6 +1,6 @@
 """Test helpers: a simulated Paperless-ngx REST API on a loopback port.
 
-`FakePaperless` serves the three GET endpoints the resolver uses, shaped after
+`FakePaperless` serves the GET endpoints the resolver uses, shaped after
 the Paperless-ngx 2.20, 3.0 and 3.6 sources (docs/paperless-api-contract.md),
 and builds an environment that points the resolver at it. The environment
 always sets URL and token, so a developer's own configuration is never used.
@@ -11,7 +11,7 @@ Settings, changed with `set()`:
             "2" (no file versions, MD5, API 9 only)
   api       API versions to accept instead of the server's own
   checksum  "md5" or "sha256" instead of the server's own
-  fail      {"status": 503, "on": ["detail", "metadata", "download"]}
+  fail      {"status": 503, "on": ["detail", "metadata", "download", "root", "search"]}
   sleep     seconds before answering
   download  "ok", "invalid-pdf", "truncated", "empty" or "html"
   detail, metadata   raw text to return instead of the JSON
@@ -80,10 +80,12 @@ class Handler(BaseHTTPRequestHandler):
         state = fake.state
         url = urlsplit(self.path)
         query = {k: v[-1] for k, v in parse_qs(url.query, keep_blank_values=True).items()}
-        match = re.fullmatch(re.escape(fake.prefix) + r"/api/documents/(\d+)/(|metadata/|download/)",
+        match = re.fullmatch(re.escape(fake.prefix) + r"/api/documents/(\d+)/(|metadata/|download/|root/)",
                              url.path)
-        action = {"": "detail", "metadata/": "metadata", "download/": "download"}[
-            match[2]] if match else "unknown"
+        action = {"": "detail", "metadata/": "metadata", "download/": "download",
+                  "root/": "root"}[match[2]] if match else "unknown"
+        if url.path == fake.prefix + "/api/documents/" and "original_filename__icontains" in query:
+            action = "search"
         accept = re.fullmatch(r"application/json; version=(\d+)", self.headers.get("Accept", ""))
         api = accept[1] if accept else None
         fake.log.append({"action": action, "id": match[1] if match else None,
@@ -94,6 +96,18 @@ class Handler(BaseHTTPRequestHandler):
             return self.answer(401)
         if url.path == fake.prefix + "/api/documents/" and query == {"page_size": "1", "fields": "id"}:
             return self.answer(200, b'{"count":1,"results":[{"id":1339}]}')
+        if action == "search":
+            if set(query) != {"original_filename__icontains", "original_filename__iendswith",
+                              "fields", "page_size"} or not api:
+                return self.answer(400)
+            fail = state.get("fail")
+            if fail and action in fail.get("on", [action]):
+                return self.answer(fail["status"])
+            found = [{"id": int(i), "original_file_name": name}
+                     for i, name in state["names"].items() if i in state["documents"]
+                     and query["original_filename__icontains"] in name
+                     and name.endswith(query["original_filename__iendswith"])]
+            return self.answer(200, json.dumps({"count": len(found), "results": found}).encode())
         if not match or not api or set(query) - {"version", "fields"}:
             return self.answer(400)
         if api not in (state.get("api") or server["api"]):
@@ -101,6 +115,13 @@ class Handler(BaseHTTPRequestHandler):
         fail = state.get("fail")
         if fail and action in fail.get("on", [action]):
             return self.answer(fail["status"], Location="https://elsewhere.invalid/")
+        if action == "root":
+            # Before 3.0 there is no such address. It also answers for
+            # documents in the trash, which the other addresses do not find.
+            known = {**{i: i for i in [*state["documents"], *state["trash"]]}, **state["moved"]}
+            if state["server"] == "2" or match[1] not in known:
+                return self.answer(404)
+            return self.answer(200, json.dumps({"root_id": int(known[match[1]])}).encode())
         doc = state["documents"].get(match[1])
         if not doc:
             return self.answer(404)
@@ -146,7 +167,7 @@ class FakePaperless:
         self.pdfs = self.root / "paperless-files"
         self.pdfs.mkdir(parents=True, exist_ok=True)
         self.staging = self.root / "staging"
-        self.state = {"server": "3", "documents": {}}
+        self.state = {"server": "3", "documents": {}, "trash": {}, "moved": {}, "names": {}}
         self.log = []
         self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.httpd.daemon_threads = True
@@ -173,6 +194,18 @@ class FakePaperless:
         if current:
             doc["current"] = str(version_id)
         return path
+
+    def merge_as_version(self, doc_id, root_id, current=True):
+        """What "Merge as versions" does: the document's id becomes a version id."""
+        doc = self.state["documents"].pop(str(doc_id))
+        root = self.state["documents"][str(root_id)]
+        root["versions"][str(doc_id)] = doc["versions"][str(doc_id)]
+        if current:
+            root["current"] = str(doc_id)
+        self.state["moved"][str(doc_id)] = str(root_id)
+
+    def move_to_trash(self, doc_id):
+        self.state["trash"][str(doc_id)] = self.state["documents"].pop(str(doc_id))
 
     def set(self, **values):
         self.state.update(values)

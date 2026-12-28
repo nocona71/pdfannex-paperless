@@ -307,6 +307,45 @@ restored, and \texttt{pdfannex prepare} fails with a hash mismatch instead
 of using different content. Keep \texttt{.pdfannex/} (or a backup of it)
 for as long as you need to rebuild such documents.
 
+\subsection{Rebuilding a document later}
+
+A Paperless-ngx id says where to fetch a PDF, not what is in it. The document
+can get a new version, and it can disappear: \emph{Merge} with the option to
+delete the originals creates a new document with a new id and moves the old
+ones to the trash, which is emptied after 30 days by default.
+
+\paragraph{Keep the lock and the PDFs.}
+\texttt{pdfannex.lock} records the SHA-256 checksum of each PDF, and
+\texttt{.pdfannex/} holds the PDFs. With both, every annex can be rebuilt from
+exactly the same file, whatever happens in Paperless-ngx. Commit both, or back up
+\texttt{.pdfannex/} with the project. The PDFs can be confidential, so commit
+them only to a repository whose readers may see them.
+
+\paragraph{Keeping only the lock}
+avoids the second copy of each PDF, but then Paperless-ngx has to deliver the
+same file again. The checksum detects a different file; it cannot bring back a
+deleted one. If you work this way, combine documents only with \emph{Merge as
+versions} (Paperless-ngx 3.1 or later). The merged document becomes a version
+of the surviving one and keeps its id, so \texttt{pdfannex prepare} still finds
+the exact file and checks it.
+
+This is a convention, not a guarantee. Paperless-ngx has no setting that allows
+only \emph{Merge as versions}; it needs the same delete permission as a merge
+that deletes the originals. A version or a whole document can still be deleted,
+and once the trash is emptied, the file is gone. Two uploads of the same file
+are not interchangeable either: Paperless-ngx creates an archive PDF for each,
+and these can differ. Merge duplicates as versions too, instead of deleting one.
+
+\paragraph{If a PDF is neither stored nor available,}
+the document still builds, with a placeholder page for that annex
+(\texttt{pdfannex} 0.11.0 or later). \texttt{pdfannex prepare document.tex}
+prints what Paperless-ngx still knows: whether the document is now a version of
+another one, is in the trash and can be restored, or was not found. After a
+merge, the message can name a document that may contain the pages. This is
+taken from the file name Paperless-ngx gives a merged file, such as
+\texttt{3\_5\_merged.pdf}. It is a hint, so that document is never used
+automatically.
+
 \subsection{Updates}
 
 \texttt{pdfannex status document.tex} reports
@@ -374,7 +413,7 @@ Message & What to do \\
 \texttt{permission-denied} & the token's user may not read the document \\
 \texttt{unsupported-client} & install \texttt{curl} \\
 \texttt{unsupported-server} & \texttt{?version=} needs Paperless-ngx 3.0 or later \\
-\texttt{resource-not-found} & check the document or version id in Paperless-ngx \\
+\texttt{resource-not-found} & check the id; the message says whether the document is in the trash \\
 \texttt{temporarily-unavailable} & server unreachable or slow; retry, or raise the timeout \\
 \texttt{invalid-artifact} & Paperless-ngx did not return a complete PDF matching its checksum \\
 \texttt{invalid-response} & unexpected answer; if it is a redirect, configure the final address \\

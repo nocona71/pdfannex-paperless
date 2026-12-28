@@ -199,6 +199,26 @@ class Integration(unittest.TestCase):
         self.assertEqual(sorted(self.downloads()), ["1653", "1654"])
         self.assertEqual(self.cli("verify", "host.tex").returncode, 0)
 
+    def test_document_merged_as_version_is_restored_without_stored_pdf(self):
+        # Only the lock is left, as in a Git repository without .pdfannex/.
+        (self.d / "host.tex").write_text(
+            r"\documentclass{article}\usepackage{pdfannex-paperless}\begin{document}"
+            r"\includepaperless{1500}{Order}\end{document}")
+        self.fake.add_version(1500, 1500, self.inv_old)
+        self.tex()
+        self.assertEqual(self.cli("prepare", "host.tex").returncode, 0)
+        lock = (self.d / "pdfannex.lock").read_bytes()
+        self.fake.merge_as_version(1500, 1339)
+        shutil.rmtree(self.d / ".pdfannex")
+        run = self.cli("prepare", "host.tex")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertIn("document 1500 is now version 1500 of document 1339", run.stderr)
+        self.assertEqual((self.d / "pdfannex.lock").read_bytes(), lock)
+        self.assertEqual(self.cli("verify", "host.tex").returncode, 0)
+        # `update` keeps the locked file, although document 1339 has others.
+        self.assertEqual(self.cli("update", "host.tex").returncode, 0)
+        self.assertEqual((self.d / "pdfannex.lock").read_bytes(), lock)
+
     def test_snapshot_locking_on_an_old_server(self):
         self.fake.set(server="2")
         (self.d / "host.tex").write_text(HOST.replace(

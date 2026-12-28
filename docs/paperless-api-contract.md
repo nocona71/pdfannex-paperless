@@ -5,7 +5,8 @@ does with the answers. The simulated server in `testsupport/fake_paperless.py`
 implements this document; change both together.
 
 **Evidence.** Read from the Paperless-ngx source at 2.20.0, 3.0.0, 3.5.1 and
-3.6.3 on 2026-12-27. The same three requests, without the `fields` parameter,
+3.6.3 on 2026-12-27. The answers for lost documents were checked on 2026-12-28
+against 3.0.0 and 3.6.3 with `live_paperless.py`. The same three requests, without the `fields` parameter,
 were also run against one live 3.5.1 server. Servers before 2.20 were not checked.
 
 ## Requests
@@ -22,6 +23,8 @@ Accept: application/json; version=10
 | `/api/documents/<id>/?fields=id,versions` | the document's file versions |
 | `/api/documents/<id>/metadata/?version=<vid>` | the checksum |
 | `/api/documents/<id>/download/?version=<vid>` | the PDF |
+| `/api/documents/<id>/root/` | only after a 404: what became of the document |
+| `/api/documents/?original_filename__icontains=<id>&original_filename__iendswith=_merged.pdf&fields=id,original_file_name&page_size=100` | only when the PDF is lost: a possible successor |
 
 `?version=` is omitted for a server without file versions. `fields` keeps the
 document's text and title out of the response.
@@ -59,7 +62,28 @@ Paperless-ngx 3.0 and later return a `versions` array:
 - A missing `versions` key means a server before 3.0. An empty list, an id that
   is not a positive integer, or a different document id is `invalid-response`.
 - The id of a version that is not the document itself is not a document id: the
-  server answers 404.
+  server answers 404 to the first request above.
+
+## Lost documents
+
+"Merge as versions" (3.1 and later) makes a document a version of another one
+without changing its id. After a 404 the resolver asks for `root/`:
+
+| answer | meaning | result |
+|---|---|---|
+| another id, whose `versions` contain the old id | merged as a version | that version of the surviving document, with a note |
+| another id, whose `versions` do not contain it | the version was deleted | `resource-not-found` |
+| another id, itself 404 | the surviving document is in the trash | `resource-not-found` |
+| the same id | in the trash | `resource-not-found` |
+| 403 | the token's user may not read it | `permission-denied` |
+| 404 | deleted, never existed, or a server before 3.0 | `resource-not-found` |
+
+The message gives the meaning. The old id stands for its own file only and never
+for the newest version of the surviving document, so the resolved locator stays
+`<id>?version=<id>` and the lock does not change.
+
+"Merge" names the new file after the source ids, such as `3_5_merged.pdf`, cut
+to 100 characters. The resolver mentions such a document but never uses it.
 
 ## Checksums
 

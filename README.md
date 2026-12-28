@@ -220,6 +220,55 @@ PDF. Once the document changes, a lost snapshot cannot be restored, and
 `pdfannex prepare` fails instead of using different content. Keep
 `.pdfannex/` for as long as you need offline rebuilds.
 
+## Rebuilding a document later
+
+A Paperless-ngx id says where to fetch a PDF, not what is in it. The document
+can get a new version, and it can disappear: "Merge" with the option to delete
+the originals creates a new document with a new id and moves the old ones to the
+trash, which is emptied after 30 days by default. The annex would then change or
+be missing when you build your document again.
+
+**Keep the lock and the PDFs.** `pdfannex.lock` records the SHA-256 checksum of
+each PDF, and `.pdfannex/` holds the PDFs. With both, every annex can be rebuilt
+from exactly the same file, whatever happens in Paperless-ngx. Commit both, or back
+up `.pdfannex/` with the project. The PDFs can be confidential, so commit them
+only to a repository whose readers may see them.
+
+**Keeping only the lock** avoids the second copy of each PDF, for example in a
+Git repository, but then Paperless-ngx has to deliver the same file again. The
+checksum detects a different file; it cannot bring back a deleted one. If you
+work this way, combine documents only with "Merge as versions" (Paperless-ngx
+3.1 or later). The merged document becomes a version of the surviving one and
+keeps its id, so `pdfannex prepare` still finds the exact file and checks it.
+
+This is a convention, not a guarantee:
+
+- Paperless-ngx has no setting that allows only "Merge as versions". It needs
+  the same delete permission as a merge that deletes the originals.
+- A version or a whole document can still be deleted. Once the trash is emptied,
+  the file is gone.
+- Two uploads of the same file are not interchangeable. Paperless-ngx creates an
+  archive PDF for each, and these can differ. Merge duplicates as versions too,
+  instead of deleting one.
+- Servers before 3.0 have no file versions.
+
+If a PDF is neither stored nor available, the document still builds, with a
+placeholder page for that annex (`pdfannex` 0.11.0 or later).
+`pdfannex prepare document.tex` prints what Paperless-ngx still knows:
+
+| Message | What you can do |
+|---|---|
+| `document 3 is now version 3 of document 4` | nothing; the file was found. Use id 4 if you want the surviving document |
+| `document 3 is in the trash` | restore it in Paperless-ngx, then run `prepare` again |
+| `document 3 is a version of document 4, which is in the trash` | restore document 4 |
+| `document 3 was a version of document 4 and has been deleted there` | look for a backup of the PDF |
+| `document 3 was not found; the id is wrong or the document has been deleted` | check the id, or look for a backup |
+
+After a merge, the message can add `document 6 may contain its pages`. This is
+taken from the file name Paperless-ngx gives a merged file, such as
+`3_5_merged.pdf`. It is a hint, so the other document is never used
+automatically.
+
 ## Configuration, storage and privacy
 
 The server URL and token never appear in documents, locks, resolver messages
@@ -260,7 +309,7 @@ upgrading.
 | `permission-denied` | the token's user may not read the document |
 | `unsupported-client` | `curl` is not installed |
 | `unsupported-server` | `?version=` needs Paperless-ngx 3.0 or later, or the server's API is not supported |
-| `resource-not-found` | no such document or file version |
+| `resource-not-found` | no such document or file version; the message says what is known, see [Rebuilding a document later](#rebuilding-a-document-later) |
 | `temporarily-unavailable` | network, server or timeout problem; retry |
 | `invalid-artifact` | not a complete PDF, too large, or checksum mismatch |
 | `invalid-response` | unexpected answer, for example a redirect: configure the final address |

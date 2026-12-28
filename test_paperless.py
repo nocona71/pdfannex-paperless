@@ -552,6 +552,110 @@ class Configuration(ResolverTestCase):
             self.assertNotIn(".invalid", proc.stdout + proc.stderr)
 
 
+class LostDocuments(ResolverTestCase):
+    """What happened to a document that its id no longer finds."""
+
+    def setUp(self):
+        super().setUp()
+        self.old, self.other = pdf_bytes("old document"), pdf_bytes("surviving document")
+        self.fake.add_version(3, 3, self.old)
+        self.fake.add_version(4, 4, self.other)
+
+    def message(self, source, code="resource-not-found"):
+        result = self.resolve_one(source)
+        self.assertEqual(self.error(result), code)
+        return result["error"]["message"]
+
+    def test_document_merged_as_version_keeps_its_file(self):
+        self.fake.merge_as_version(3, 4)
+        self.fake.add_version(4, 9, pdf_bytes("newer"))
+        for source in (SCHEME + "3", SCHEME + "3?selector=latest", SCHEME + "3?version=3"):
+            results, proc = self.op("resolve", {"id": "a", "source": source})
+            self.assertEqual(self.artifact(results["a"]), self.old)
+            self.assertEqual(results["a"]["resolved"], SCHEME + "3?version=3")
+            self.assertIn("document 3 is now version 3 of document 4", proc.stderr)
+        self.assertEqual({(c["id"], c["version"]) for c in self.fake.calls("metadata", "download")},
+                         {("4", "3")})
+
+    def test_merged_document_is_looked_up_and_announced_once(self):
+        self.fake.merge_as_version(3, 4)
+        _, proc = self.op("resolve", {"source": SCHEME + "3"}, {"source": SCHEME + "3?version=3"})
+        self.assertEqual(len(self.fake.calls("root")), 1)
+        self.assertEqual(proc.stderr.count("is now version"), 1)
+
+    def test_merged_document_has_no_other_versions(self):
+        self.fake.merge_as_version(3, 4)
+        self.assertIn("document 3 has no file version 4", self.message(SCHEME + "3?version=4"))
+
+    def test_merged_document_is_still_checked(self):
+        self.fake.merge_as_version(3, 4)
+        self.fake.state["documents"]["4"]["versions"]["3"]["checksum"] = "0" * 64
+        self.message(SCHEME + "3", "invalid-artifact")
+
+    def test_status_of_a_merged_document(self):
+        self.fake.merge_as_version(3, 4)
+        request = {"id": "s", "source": SCHEME + "3", "resolved": SCHEME + "3?version=3"}
+        for locked, state in ((sha(self.old), "up-to-date"), (sha(self.other), "update-available")):
+            results, proc = self.op("status", dict(request, lockedSha256=locked))
+            self.assertEqual(results["s"].get("state"), state, results)
+            self.assertIn("pdfannex://paperless/4", proc.stderr)
+
+    def test_version_removed_from_the_surviving_document(self):
+        self.fake.merge_as_version(3, 4)
+        self.fake.state["documents"]["4"] = {"current": "4", "versions": {
+            "4": self.fake.state["documents"]["4"]["versions"]["4"]}}
+        self.assertIn("was a version of document 4 and has been deleted there",
+                      self.message(SCHEME + "3"))
+
+    def test_surviving_document_in_trash(self):
+        self.fake.merge_as_version(3, 4)
+        self.fake.move_to_trash(4)
+        self.assertIn("document 3 is a version of document 4, which is in the trash",
+                      self.message(SCHEME + "3"))
+
+    def test_document_in_trash(self):
+        self.fake.move_to_trash(3)
+        message = self.message(SCHEME + "3?version=3")
+        self.assertIn("document 3 is in the trash", message)
+        self.assertNotIn("may contain", message)
+
+    def test_possible_successor_is_named_but_never_used(self):
+        self.fake.add_version(6, 6, pdf_bytes("merged"))
+        for name, hint in (("3_4_merged.pdf", True), ("1_3_merged.pdf", True),
+                           ("1_3_7_merged.pdf", True), ("13_4_merged.pdf", False),
+                           ("1_33_merged.pdf", False), ("scan_3_merged.pdf", False),
+                           ("3_4.pdf", False)):
+            self.fake.state["names"]["6"] = name
+            for lose in (lambda: None, lambda: self.fake.move_to_trash(3),
+                         lambda: self.fake.state["trash"].clear()):
+                lose()
+                if "3" in self.fake.state["documents"]:
+                    continue
+                message = self.message(SCHEME + "3")
+                self.assertEqual("document 6 may contain its pages" in message, hint,
+                                 (name, message))
+            self.fake.add_version(3, 3, self.old)
+        self.assertEqual({c["id"] for c in self.fake.calls("download")}, set())
+
+    def test_unknown_document(self):
+        self.assertIn("document 999 was not found; the id is wrong or the document has been deleted",
+                      self.message(SCHEME + "999"))
+
+    def test_no_explanation_available(self):
+        self.fake.set(fail={"status": 500, "on": ["root", "search"]})
+        self.assertEqual(self.message(SCHEME + "999"), "document 999 was not found")
+        for change in ({"fail": {"status": 500, "on": ["search"]}}, {"server": "2", "fail": None}):
+            self.fake.set(**change)
+            self.assertTrue(self.message(SCHEME + "999").endswith("has been deleted"))
+        self.fake.set(server="3")
+        self.fake.set(fail={"status": 403, "on": ["root"]})
+        self.message(SCHEME + "999", "permission-denied")
+
+    def test_existing_documents_need_no_extra_request(self):
+        self.resolve(SCHEME + "3", SCHEME + "4")
+        self.assertEqual(self.fake.calls("root", "search"), [])
+
+
 class Status(ResolverTestCase):
     def setUp(self):
         super().setUp()
