@@ -22,7 +22,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE / "testsupport"))
 from conformance import conform  # noqa: E402
-from fake_paperless import FakePaperless, SECRET_TOKEN, pdf_bytes  # noqa: E402
+from fake_paperless import FakePaperless, FAKE_TOKEN, pdf_bytes  # noqa: E402
 
 ADAPTER = HERE / "pdfannex-resolver-paperless"
 TEXLUA = shutil.which("texlua")
@@ -57,7 +57,7 @@ class ResolverTestCase(unittest.TestCase):
         proc, out = self.run_resolver({"protocolVersion": 1, "operation": operation,
                                        "requests": items})
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        self.assertNotIn(SECRET_TOKEN, proc.stdout + proc.stderr)
+        self.assertNotIn(FAKE_TOKEN, proc.stdout + proc.stderr)
         self.assertNotIn(self.fake.host, proc.stdout + proc.stderr)
         return {r["id"]: r for r in out["results"]}, proc
 
@@ -416,7 +416,7 @@ class Server(ResolverTestCase):
         arguments = log.read_text()
         self.assertEqual(arguments.splitlines()[0], "-q")
         self.assertIn("--max-filesize", arguments)
-        self.assertNotIn(SECRET_TOKEN, arguments)
+        self.assertNotIn(FAKE_TOKEN, arguments)
         self.assertNotIn(self.fake.host, arguments)
 
     def test_request_files_are_removed(self):
@@ -475,7 +475,7 @@ class Configuration(ResolverTestCase):
         self.extra_env.update(PDFANNEX_PAPERLESS_URL="", PDFANNEX_PAPERLESS_TOKEN="")
 
     def good(self):
-        return f"# my server\n\nurl = {self.fake.url}/\r\n  token={SECRET_TOKEN}  \n"
+        return f"# my server\n\nurl = {self.fake.url}/\r\n  token={FAKE_TOKEN}  \n"
 
     def refused(self, *words):
         self.fake.clear_calls()
@@ -515,7 +515,7 @@ class Configuration(ResolverTestCase):
         self.use_file(self.good())
         self.extra_env["PDFANNEX_PAPERLESS_URL"] = self.fake.url
         self.refused("both")
-        self.extra_env.update(PDFANNEX_PAPERLESS_URL="", PDFANNEX_PAPERLESS_TOKEN=SECRET_TOKEN)
+        self.extra_env.update(PDFANNEX_PAPERLESS_URL="", PDFANNEX_PAPERLESS_TOKEN=FAKE_TOKEN)
         self.refused("both")
 
     def test_malformed_config_files(self):

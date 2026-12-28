@@ -28,7 +28,7 @@ import threading
 import time
 from urllib.parse import parse_qs, urlsplit
 
-SECRET_TOKEN = "fake-token-SHOULD-NEVER-APPEAR"
+FAKE_TOKEN = "fake-token-SHOULD-NEVER-APPEAR"
 SERVERS = {"3": {"api": ["9", "10"], "checksum": "sha256"},
            "2": {"api": ["9"], "checksum": "md5"}}
 
@@ -64,7 +64,7 @@ class Handler(BaseHTTPRequestHandler):
     def answer(self, status, body=b"", **headers):
         # Error bodies carry the token: tests prove the resolver never echoes them.
         if status >= 400:
-            body = json.dumps({"detail": f"error for {SECRET_TOKEN}"}).encode()
+            body = json.dumps({"detail": f"error for {FAKE_TOKEN}"}).encode()
         try:
             self.send_response(status)
             for name, value in headers.items():
@@ -90,7 +90,7 @@ class Handler(BaseHTTPRequestHandler):
                          "version": query.get("version"), "api": api, "path": self.path})
         server = SERVERS[state["server"]]
         time.sleep(state.get("sleep", 0))
-        if self.headers.get("Authorization") != f"Token {SECRET_TOKEN}":
+        if self.headers.get("Authorization") != f"Token {FAKE_TOKEN}":
             return self.answer(401)
         if url.path == fake.prefix + "/api/documents/" and query == {"page_size": "1", "fields": "id"}:
             return self.answer(200, b'{"count":1,"results":[{"id":1339}]}')
@@ -183,7 +183,7 @@ class FakePaperless:
             "HOME": str(self.root),
             "APPDATA": str(self.root / ".config"),  # Windows; the same file as HOME gives
             "PDFANNEX_PAPERLESS_URL": self.url,
-            "PDFANNEX_PAPERLESS_TOKEN": SECRET_TOKEN,
+            "PDFANNEX_PAPERLESS_TOKEN": FAKE_TOKEN,
             "PDFANNEX_PAPERLESS_STAGING": str(self.staging),
             "NO_PROXY": "127.0.0.1",
             "no_proxy": "127.0.0.1",

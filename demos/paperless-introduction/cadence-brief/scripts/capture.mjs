@@ -20,7 +20,11 @@ if (!Number.isInteger(frameRate) || frameRate < 1) throw new Error('Storyboard p
 const output = path.join(workspace, scene.footage.file);
 fs.mkdirSync(path.dirname(output), { recursive: true });
 const compose = ['compose', '-p', state.project, '-f', path.join(process.env.CADENCE_BRIEF_DIR, 'compose.yml')];
-const env = { ...process.env, CADENCE_DEMO_PASSWORD: state.password, CADENCE_DEMO_SECRET: state.secret, COMPOSE_PROFILES: 'desktop' };
+// compose.yml requires both variables, but the containers are already running with their values.
+const env = { ...process.env, CADENCE_DEMO_PASSWORD: 'unused', CADENCE_DEMO_SECRET: 'unused', COMPOSE_PROFILES: 'desktop' };
+const adminPassword = () => execFileSync('docker', [
+  ...compose, 'exec', '-T', 'paperless', 'printenv', 'PAPERLESS_ADMIN_PASSWORD',
+], { env, encoding: 'utf8' }).trim();
 const desktop = (...args) => execFileSync('docker', [...compose, 'exec', '-T', 'desktop', ...args], { env });
 const writeEditorSource = (source) => execFileSync('docker', [
   ...compose, 'exec', '-T', 'desktop', 'sh', '-c', 'cat > /home/demo/letter.tex',
@@ -401,7 +405,7 @@ if (scene.swCapture.workflow === 'svg-card') {
   if (!container) throw new Error('Desktop container is not running');
   const response = await fetch(`${state.url}/api/token/`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username: 'cadence', password: state.password }),
+    body: JSON.stringify({ username: 'cadence', password: adminPassword() }),
   });
   if (!response.ok) throw new Error(`Paperless token request failed (${response.status})`);
   const { token } = await response.json();
@@ -538,7 +542,7 @@ if (scene.swCapture.workflow === 'svg-card') {
     const page = context.pages()[0] || await context.newPage();
     await page.goto(origin, { waitUntil: 'domcontentloaded' });
     await page.locator('#inputUsername').fill('cadence');
-    await page.locator('#inputPassword').fill(state.password);
+    await page.locator('#inputPassword').fill(adminPassword());
     await page.getByRole('button', { name: /sign in/i }).click();
     await page.waitForURL(/dashboard|documents/);
     await page.goto(`${origin}/documents/`, { waitUntil: 'domcontentloaded' });
