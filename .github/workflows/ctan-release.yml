@@ -77,6 +77,17 @@ jobs:
             scripts/install-latest.sh \
             --clobber
 
+      # Release Please creates a draft, so the latest release always has its
+      # files. A release that is already public is left as it is.
+      - name: Publish the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          if [[ "$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft)" == true ]]; then
+            gh release edit "$RELEASE_TAG" --draft=false
+          fi
+
       - name: Upload adapter TDS archive for installation tests
         uses: actions/upload-artifact@v7
         with:

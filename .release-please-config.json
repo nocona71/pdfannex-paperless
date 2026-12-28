@@ -1,7 +1,10 @@
 {
+  "draft": true,
+  "force-tag-creation": true,
   "packages": {
     ".": {
       "release-type": "simple",
+      "date-format": "%Y/%m/%d",
       "package-name": "pdfannex-paperless",
       "include-v-in-tag": true,
       "bump-minor-pre-major": true,
