@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/nocona71/pdfannex-paperless/compare/pdfannex-paperless-v0.5.0...pdfannex-paperless-v0.5.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* write the release date into the package, and publish complete releases ([#29](https://github.com/nocona71/pdfannex-paperless/issues/29)) ([e504cea](https://github.com/nocona71/pdfannex-paperless/commit/e504cea2b17b6bc1f97125c37709143ccd9edfd6))
+
 ## [0.5.0](https://github.com/nocona71/pdfannex-paperless/compare/pdfannex-paperless-v0.4.1...pdfannex-paperless-v0.5.0) (2026-12-27)
 
 
