@@ -2,7 +2,7 @@
 % Needs pdfannex 0.7.5 or later, whose list heading works without \section.
 % Build: pdfannex init; pdflatex letter-enclosures; pdfannex prepare letter-enclosures.tex;
 %        pdflatex letter-enclosures; pdflatex letter-enclosures
-% (or latexmk with pdfannex's opt-in latexmk integration).
+% (or, with pdfannex 0.10.0 or later: pdfannex init; latexmk -pdf letter-enclosures.tex).
 \documentclass[version=last,paper=a4,enlargefirstpage]{scrlttr2}
 \usepackage{pdfannex-paperless}
 % Call the annexes enclosures, and keep page numbers running into them.

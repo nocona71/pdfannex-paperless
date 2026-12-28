@@ -75,16 +75,18 @@ bash "$CORE/install-texmfhome-tds.sh" uninstall "$CORE/pdfannex.tds.zip"
 ## Build a document
 
 Create the configuration file described under
-[Connect to your server](../README.md#connect-to-your-server). Then, in a project directory, enable the optional
-latexmk integration as described in
-[pdfannex's latexmk integration guide](https://github.com/nocona71/pdfannex/blob/main/docs/latexmk-integration.md)
-and run:
+[Connect to your server](../README.md#connect-to-your-server). Then, in a project directory, run:
 
 ```bash
+pdfannex init
 latexmk -pdf project.tex
 ```
 
-The first run creates `pdfannex.lock`, downloads the Paperless-ngx PDFs after the
+With `pdfannex` 0.10.0 or later, `init` creates `pdfannex.lock` and a
+`.latexmkrc` for the project; for older versions and existing `latexmk`
+configurations, see
+[pdfannex's latexmk integration guide](https://github.com/nocona71/pdfannex/blob/main/docs/latexmk-integration.md).
+The first build downloads the Paperless-ngx PDFs after the
 discovery pass and reruns LaTeX until references converge. Later builds use
 `.pdfannex/` without contacting Paperless-ngx; `pdfannex status project.tex`
 reports newer versions and `pdfannex update project.tex` accepts them.
