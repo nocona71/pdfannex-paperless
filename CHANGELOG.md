@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.2](https://github.com/nocona71/pdfannex-paperless/compare/pdfannex-paperless-v0.5.1...pdfannex-paperless-v0.5.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* do not store the demo's passwords in a file ([#31](https://github.com/nocona71/pdfannex-paperless/issues/31)) ([af3afda](https://github.com/nocona71/pdfannex-paperless/commit/af3afda6078c3334cca8a5eb8595cad1691f8439))
+
 ## [0.5.1](https://github.com/nocona71/pdfannex-paperless/compare/pdfannex-paperless-v0.5.0...pdfannex-paperless-v0.5.1) (2026-12-28)
 
 
