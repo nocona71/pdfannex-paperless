@@ -670,5 +670,26 @@ class AdapterPackage(unittest.TestCase):
             self.assertEqual(fake.calls(), [])
 
 
+class ReleaseConfiguration(unittest.TestCase):
+    def test_release_please_writes_version_and_date(self):
+        config = json.loads((HERE / ".release-please-config.json").read_text())
+        package = config["packages"]["."]
+        self.assertEqual(package["date-format"], "%Y/%m/%d")
+        self.assertIn("pdfannex-paperless.sty", package["extra-files"])
+        version = (HERE / "VERSION").read_text().split()[0]
+        self.assertRegex(
+            (HERE / "pdfannex-paperless.sty").read_text(),
+            r"\\ProvidesPackage\{pdfannex-paperless\}\[\d{4}/\d{2}/\d{2} v" + re.escape(version)
+            + r" .*x-release-please-version-date\n")
+
+    def test_release_is_published_after_its_files_are_attached(self):
+        config = json.loads((HERE / ".release-please-config.json").read_text())
+        self.assertTrue(config["draft"])
+        # Without the tag, Release Please cannot find a draft release again.
+        self.assertTrue(config["force-tag-creation"])
+        text = (HERE / ".github/workflows/ctan-release.yml").read_text()
+        self.assertLess(text.index("gh release upload"), text.index("--draft=false"))
+
+
 if __name__ == "__main__":
     unittest.main()
