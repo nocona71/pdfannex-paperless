@@ -21,7 +21,7 @@ state = run / "paperless-state.json"
 project = "cadence-demo-" + uuid.uuid4().hex[:16]
 password = secrets.token_hex(16)
 secret = secrets.token_hex(24)
-settings = {"project": project, "password": password, "secret": secret}
+settings = {"project": project}
 fd = os.open(state, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
 with os.fdopen(fd, "w") as stream:
     json.dump(settings, stream)

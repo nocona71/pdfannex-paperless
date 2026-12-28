@@ -11,7 +11,8 @@ if state.exists():
     settings = json.loads(state.read_text(encoding="utf-8"))
     if not re.fullmatch(r"cadence-demo-[0-9a-f]{16}", settings["project"]):
         raise RuntimeError("Refusing to remove an unrecognized Compose project")
-    env = dict(os.environ, CADENCE_DEMO_PASSWORD=settings["password"], CADENCE_DEMO_SECRET=settings["secret"],
+    # compose.yml requires both variables, but "down" does not use their values.
+    env = dict(os.environ, CADENCE_DEMO_PASSWORD="unused", CADENCE_DEMO_SECRET="unused",
                COMPOSE_PROFILES="desktop")
     subprocess.run(["docker", "compose", "-p", settings["project"], "-f", str(brief / "compose.yml"),
                     "down", "--volumes", "--remove-orphans"], env=env, check=True)

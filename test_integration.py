@@ -21,7 +21,7 @@ from core_dependency import CLI, CORE, ensure_release
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "testsupport"))
-from fake_paperless import FakePaperless, SECRET_TOKEN, system_env  # noqa: E402
+from fake_paperless import FakePaperless, FAKE_TOKEN, system_env  # noqa: E402
 
 NEEDS = all(shutil.which(t) for t in ("texlua", "pdflatex", "pdftotext"))
 PAGES = r"\documentclass{article}\pagestyle{empty}\begin{document}%s\end{document}"
@@ -246,7 +246,7 @@ class Integration(unittest.TestCase):
             failed = self.cli("update", "host.tex")
             self.assertNotEqual(failed.returncode, 0)
             self.assertEqual(self.state(), before)
-            self.assertNotIn(SECRET_TOKEN, failed.stdout + failed.stderr)
+            self.assertNotIn(FAKE_TOKEN, failed.stdout + failed.stderr)
 
     def test_shipped_examples_build(self):
         make_pdf(self.d, "receipt", "RECEIPTTEXT")

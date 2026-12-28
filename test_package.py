@@ -15,7 +15,7 @@ from core_dependency import ensure_release
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "testsupport"))
-from fake_paperless import SECRET_TOKEN, FakePaperless  # noqa: E402
+from fake_paperless import FAKE_TOKEN, FakePaperless  # noqa: E402
 BUILD_INPUTS = (
     "build.lua",
     "Makefile",
@@ -364,15 +364,15 @@ class AdapterPackage(unittest.TestCase):
                 ("Try again? [y/N] ", "y\n"),
                 ("Server address", server.url + "\n"),
                 # A typing mistake, corrected with backspace.
-                ("API token", SECRET_TOKEN + "xy\x7f\x7f\n"),
+                ("API token", FAKE_TOKEN + "xy\x7f\x7f\n"),
             ])
             self.assertEqual(status, 0, shown)
             self.assertIn("The server rejected the token. Nothing was saved.", shown)
             self.assertIn("Connected.", shown)
-            self.assertIn("*" * len(SECRET_TOKEN + "xy") + "\b \b" * 2, shown)
-            self.assertNotIn(SECRET_TOKEN, shown)
-            self.assertNotIn(SECRET_TOKEN, (work / "curl.log").read_text())
-            self.assertEqual(config.read_text(), f"url = {server.url}\ntoken = {SECRET_TOKEN}\n")
+            self.assertIn("*" * len(FAKE_TOKEN + "xy") + "\b \b" * 2, shown)
+            self.assertNotIn(FAKE_TOKEN, shown)
+            self.assertNotIn(FAKE_TOKEN, (work / "curl.log").read_text())
+            self.assertEqual(config.read_text(), f"url = {server.url}\ntoken = {FAKE_TOKEN}\n")
             self.assertEqual(config.stat().st_mode & 0o777, 0o600)
 
             # An upgrade neither asks again nor touches the file.
