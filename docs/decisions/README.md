@@ -22,6 +22,7 @@ as current. Provenance is noted per file.
 | 0006 | [Test against a fake `pngx` process boundary](0006-fake-pngx-process-boundary.md) | superseded by 0008 |
 | 0007 | [Current-PDF mode when `pngx` lacks version support](0007-current-pdf-compatibility.md) | superseded by 0008 |
 | 0008 | [Read the Paperless-ngx REST API directly with curl](0008-rest-api-through-curl.md) | accepted |
+| 0009 | [Follow documents merged as versions, explain lost ones](0009-follow-merged-documents.md) | accepted |
 
 ## Also harvested
 

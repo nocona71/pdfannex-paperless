@@ -4,6 +4,8 @@
 > was never released. Since [0008](0008-rest-api-through-curl.md) the exact version
 > can be downloaded again from any Paperless-ngx 3.0 or later. The weaker
 > guarantee applies to older servers and to existing snapshot locks.
+> Corrected on 2026-12-28: reprocessing replaces the archived PDF of a version, so
+> the exact file can be lost with newer servers too.
 
 Reverses predecessor `paperlessngx-latex` decision 0005, "Treat downloaded
 Paperless files as a disposable cache". Recorded as a reversal rather than

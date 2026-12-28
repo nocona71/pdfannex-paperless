@@ -338,7 +338,7 @@ local function fetch_document(id)
     return { snapshot = true }
   end
   if type(data.versions) ~= "table" or data.versions[1] == nil then return invalid() end
-  local doc = { byid = {} }
+  local doc = { id = id, byid = {} }
   for _, v in ipairs(data.versions) do
     if type(v) ~= "table" or math.type(v.id) ~= "integer" or v.id <= 0 then return invalid() end
     doc.byid[tostring(v.id)] = true
@@ -347,10 +347,62 @@ local function fetch_document(id)
   return doc
 end
 
+-- "Merge" in Paperless-ngx names the new file after the ids it was made from,
+-- for example 3_4_merged.pdf. A file name proves nothing, so this is a hint for
+-- the user and never a source.
+local function possible_successor(id)
+  local data = get_json("/api/documents/?original_filename__icontains=" .. id
+    .. "&original_filename__iendswith=_merged.pdf&fields=id,original_file_name&page_size=100",
+    "the document list")
+  for _, d in ipairs(data and type(data.results) == "table" and data.results or {}) do
+    local name = type(d) == "table" and math.type(d.id) == "integer" and d.original_file_name
+    local ids = type(name) == "string" and name:match("^([%d_]+)_merged%.pdf$")
+    if ids and ("_" .. ids .. "_"):find("_" .. id .. "_", 1, true) then
+      return "; document " .. d.id .. " may contain its pages, because its original file name is " .. name
+    end
+  end
+  return ""
+end
+
+-- For an id that is not, or no longer, a document. "Merge as versions" turns a
+-- document into a version of another one and keeps its id: then this returns the
+-- surviving document, restricted to that version. Otherwise it returns nil,
+-- code and the best explanation the server allows.
+local function find_lost_document(id, code, message)
+  local data, root_code, root_message = get_json(api_path(id, "root/"), describe(id))
+  if root_code == "permission-denied" then return nil, root_code, root_message end
+  local root = data and math.type(data.root_id) == "integer" and data.root_id > 0 and tostring(data.root_id)
+  if root and root ~= id then
+    local doc, doc_code, doc_message = fetch_document(root)
+    if doc and doc.byid and doc.byid[id] then
+      note(describe(id) .. " is now version " .. id .. " of document " .. root
+        .. " and will not change; to follow the surviving document, use " .. locator(root))
+      return { id = root, byid = { [id] = true }, current = id }
+    elseif doc then
+      return nil, code, describe(id) .. " was a version of document " .. root .. " and has been deleted there"
+    elseif doc_code == "resource-not-found" then
+      return nil, code, describe(id) .. " is a version of document " .. root
+        .. ", which is in the trash; restore it in Paperless-ngx"
+    end
+    return nil, doc_code, doc_message
+  elseif root then
+    return nil, code, describe(id) .. " is in the trash; restore it in Paperless-ngx before the trash is emptied"
+      .. possible_successor(id)
+  elseif root_code == "resource-not-found" then
+    -- Servers before 3.0 answer the same, also for a document in the trash.
+    return nil, code, message .. "; the id is wrong or the document has been deleted" .. possible_successor(id)
+  end
+  return nil, code, message
+end
+
 -- One lookup per document and run. Returns doc or nil, code, message.
 local documents = {}
 local function document(id)
-  if not documents[id] then documents[id] = { fetch_document(id) } end
+  if not documents[id] then
+    local doc, code, message = fetch_document(id)
+    if code == "resource-not-found" then doc, code, message = find_lost_document(id, code, message) end
+    documents[id] = { doc, code, message }
+  end
   return table.unpack(documents[id])
 end
 
@@ -393,8 +445,9 @@ local function download(id, vid, expected)
 end
 
 ---------------------------------------------------------------- operations
--- Decides which file version a source means. Returns true, vid (nil for the
--- current PDF of a server without versions) or nil, code, message.
+-- Decides which file version a source means. Returns the id of the document
+-- that has it and vid (nil for the current PDF of a server without versions),
+-- or nil, code, message.
 local function choose(src)
   local doc, code, message = document(src.id)
   if not doc then return nil, code, message end
@@ -402,12 +455,12 @@ local function choose(src)
     if src.version then
       return nil, "unsupported-server", "explicit file versions need Paperless-ngx 3.0 or later"
     end
-    return true, nil
+    return src.id, nil
   end
   if src.version and not doc.byid[src.version] then
     return nil, "resource-not-found", "document " .. src.id .. " has no file version " .. src.version
   end
-  return true, src.version or doc.current
+  return doc.id, src.version or doc.current
 end
 
 local acquired = {}
@@ -425,11 +478,11 @@ end
 local function resolve_one(req)
   local src, code, message = parse_source(req.source)
   if not src then return fail(req.id, code, message) end
-  local ok, vid
-  ok, vid, message = choose(src)
-  if not ok then return fail(req.id, vid, message) end
+  local id, vid
+  id, vid, message = choose(src)
+  if not id then return fail(req.id, vid, message) end
   local path
-  path, code, message = acquire(src.id, vid)
+  path, code, message = acquire(id, vid)
   if not path then return fail(req.id, code, message) end
   return { id = req.id, resolved = locator(src.id, vid), artifact = { path = path } }
 end
@@ -477,7 +530,7 @@ local function status_one(req)
   if not src.version and doc.current ~= lock.version then
     return { id = req.id, state = "update-available" }
   end
-  return compare(req, src.id, lock.version)
+  return compare(req, doc.id, lock.version)
 end
 
 -- ---------------------------------------------------------------------------

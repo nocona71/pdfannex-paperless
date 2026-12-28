@@ -4,7 +4,8 @@
 usage: live_paperless.py PAPERLESS_VERSION      (for example 2.20.0, 3.6.3 or latest)
 
 Starts the server, uploads a generated PDF, on 3.0 and later adds a second
-file version, and checks resolve and status against docs/paperless-api-contract.md.
+file version, merges documents in both ways, and checks resolve and status
+against docs/paperless-api-contract.md.
 Everything is removed afterwards. Needs docker, texlua and curl.
 """
 
@@ -127,6 +128,49 @@ class Resolver:
         return result["resolved"], Path(result["artifact"]["path"]).read_bytes()
 
 
+def exercise_merges(server, resolver, doc):
+    def documents():
+        return {d["id"] for d in server.api("/api/documents/?page_size=100")["results"]}
+
+    def add(name):
+        before = documents()
+        server.upload("/api/documents/post_document/", name, make_pdf(name))
+        return server.wait_for(lambda: next(iter(documents() - before), None), name + " consumed")
+
+    def lost(number):
+        return resolver.call("resolve", f"{SOURCE}{number}").get("error", {}).get("message", "")
+
+    def post(path, **body):
+        return server.api(path, json.dumps(body).encode())
+
+    first, second = add("Merged one"), add("Merged two")
+    before = documents()
+    post("/api/documents/merge/", documents=[first, second], delete_originals=True)
+    server.wait_for(lambda: first not in documents(), "originals deleted")
+    merged = (documents() - before).pop()
+    hint = f"document {merged} may contain its pages"
+    check("is in the trash" in lost(first) and hint in lost(first), "a document in the trash is explained",
+          lost(first))
+    post("/api/trash/", action="empty", documents=[first, second])
+    server.wait_for(lambda: "in the trash" not in lost(first), "trash emptied")
+    check("has been deleted" in lost(first) and hint in lost(first), "a deleted document is explained",
+          lost(first))
+
+    source = f"{SOURCE}{merged}"
+    resolved, data = resolver.fetch(source)
+    try:
+        post("/api/documents/merge_as_versions/", documents=[merged, doc], root_document_id=doc)
+    except HTTPError as error:
+        if error.code not in (404, 405):
+            raise
+        print("  --  this release has no \"Merge as versions\"")
+        return
+    server.wait_for(lambda: merged not in documents(), "merged as a version")
+    check(resolver.fetch(source) == (resolved, data), "a document merged as a version keeps its file")
+    check(resolver.call("status", source, resolved=resolved, lockedSha256=hashlib.sha256(data).hexdigest())
+          .get("state") == "up-to-date", "and its status is up-to-date")
+
+
 def exercise(server, version, root):
     first = make_pdf("First revision")
     server.upload("/api/documents/post_document/", "invoice", first)
@@ -161,6 +205,8 @@ def exercise(server, version, root):
         check(new_data != data, "the new version has different bytes")
         pinned, old_data = resolver.fetch(f"{source}?version={doc}")
         check(old_data == data, "the first version is restored byte for byte", pinned)
+
+        exercise_merges(server, resolver, doc)
 
     resolver.env["PDFANNEX_PAPERLESS_TOKEN"] = "wrong"
     code = resolver.call("resolve", source).get("error", {}).get("code")
