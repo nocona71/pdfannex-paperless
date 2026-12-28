@@ -361,7 +361,9 @@ automatically.
 \texttt{update-available} when the Paperless-ngx document has a newer current version, or
 different bytes for a snapshot. An explicit \texttt{?version=} source stays
 \texttt{up-to-date}. Accept updates with \texttt{pdfannex update
-document.tex}; if any download fails, the previous lock and map are kept.
+document.tex}. If a document is not available, \texttt{pdfannex} 0.16.1 or later
+keeps its locked PDF, updates the others and exits with status 3; earlier
+versions update nothing.
 
 \section{Configuration}
 
