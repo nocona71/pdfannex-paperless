@@ -298,7 +298,7 @@ the server is contacted.
 
 With Paperless-ngx 3.0 or later, a current document is locked as its exact
 file version. If the stored PDF is lost, \texttt{pdfannex prepare} downloads that
-exact version again.
+exact version again, unless it was reprocessed or deleted meanwhile.
 
 Older servers offer only the current PDF. The lock then records the
 unversioned source and the PDF's SHA-256: a \emph{snapshot}. If the stored PDF
@@ -332,9 +332,18 @@ the exact file and checks it.
 This is a convention, not a guarantee. Paperless-ngx has no setting that allows
 only \emph{Merge as versions}; it needs the same delete permission as a merge
 that deletes the originals. A version or a whole document can still be deleted,
-and once the trash is emptied, the file is gone. Two uploads of the same file
-are not interchangeable either: Paperless-ngx creates an archive PDF for each,
-and these can differ. Merge duplicates as versions too, instead of deleting one.
+and once the trash is emptied, the file is gone.
+
+\emph{Reprocess} replaces the archive PDF, the searchable copy that Paperless-ngx
+creates and \texttt{pdfannex} downloads. The id and the version stay the same,
+but the checksum differs, and \texttt{pdfannex prepare} stops with a hash
+mismatch. The locked file no longer exists in Paperless-ngx;
+\texttt{pdfannex update} accepts the new one, together with any other pending
+updates.
+
+Two uploads of the same file are not interchangeable either: each gets its own
+archive PDF, and these can differ. Merge duplicates as versions too, instead of
+deleting one.
 
 \paragraph{If a PDF is neither stored nor available,}
 the document still builds, with a placeholder page for that annex
@@ -417,7 +426,7 @@ Message & What to do \\
 \texttt{temporarily-unavailable} & server unreachable or slow; retry, or raise the timeout \\
 \texttt{invalid-artifact} & Paperless-ngx did not return a complete PDF matching its checksum \\
 \texttt{invalid-response} & unexpected answer; if it is a redirect, configure the final address \\
-\texttt{hash mismatch} & the document changed after a snapshot lock; see above \\
+\texttt{hash mismatch} & reprocessed, or changed after a snapshot lock; see above \\
 \bottomrule
 \end{tabular}
 

@@ -99,6 +99,11 @@ original file. The checksum has to match that choice, per version:
 hexadecimal digits and picks the algorithm by length. Anything else is
 `invalid-response`; a download is never accepted unverified.
 
+Reprocessing a document replaces the archived PDF and its checksum, while the
+document id, the version id and `original_checksum` stay the same (checked with
+3.6.3 on 2026-12-28). A version id therefore does not identify the bytes; only
+the locked SHA-256 does.
+
 ## Download checks
 
 A failed check removes the file and gives `invalid-artifact`:

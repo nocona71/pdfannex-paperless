@@ -214,7 +214,8 @@ text to an annex.
 | `pdfannex://paperless/1339?version=1654` | exactly file version 1654 |
 
 With Paperless-ngx 3.0 or later, a current document is locked as its exact
-version, and a lost stored PDF is downloaded again by that version. Older
+version, and a lost stored PDF is downloaded again by that version, unless it
+was [reprocessed](#rebuilding-a-document-later) or deleted meanwhile. Older
 servers have no file versions, so the lock is a byte *snapshot* of the current
 PDF. Once the document changes, a lost snapshot cannot be restored, and
 `pdfannex prepare` fails instead of using different content. Keep
@@ -247,8 +248,13 @@ This is a convention, not a guarantee:
   the same delete permission as a merge that deletes the originals.
 - A version or a whole document can still be deleted. Once the trash is emptied,
   the file is gone.
-- Two uploads of the same file are not interchangeable. Paperless-ngx creates an
-  archive PDF for each, and these can differ. Merge duplicates as versions too,
+- "Reprocess" replaces the archive PDF, the searchable copy that Paperless-ngx
+  creates and `pdfannex` downloads. The id and the version stay the same, but
+  the checksum differs, and `prepare` stops with `hash mismatch`. The locked
+  file no longer exists in Paperless-ngx; `pdfannex update` accepts the
+  new one, together with any other pending updates.
+- Two uploads of the same file are not interchangeable. Each gets its
+  own archive PDF, and these can differ. Merge duplicates as versions too,
   instead of deleting one.
 - Servers before 3.0 have no file versions.
 
@@ -313,7 +319,7 @@ upgrading.
 | `temporarily-unavailable` | network, server or timeout problem; retry |
 | `invalid-artifact` | not a complete PDF, too large, or checksum mismatch |
 | `invalid-response` | unexpected answer, for example a redirect: configure the final address |
-| `hash mismatch` (from pdfannex) | the document changed after a snapshot lock |
+| `hash mismatch` (from pdfannex) | the stored PDF is missing and the server's file differs from the locked one: the document was reprocessed, or changed after a snapshot lock |
 
 ## Development
 

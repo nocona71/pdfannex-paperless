@@ -33,5 +33,7 @@ shows that it was merged from the lost id is mentioned as a possible successor.
 ## Consequences
 
 Existing locks work unchanged. An id that is found needs no extra request; a lost
-one needs up to three. `.pdfannex/` remains the only complete protection
+one needs up to three. Reprocessing a document replaces its archived PDF, so a
+locked file can be lost although its id and version still exist.
+`.pdfannex/` remains the only complete protection
 ([0005](0005-object-store-is-not-a-cache.md)).
