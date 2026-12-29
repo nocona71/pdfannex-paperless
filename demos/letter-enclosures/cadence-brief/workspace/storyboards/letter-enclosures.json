@@ -48,16 +48,11 @@
             "action": "show-document-list"
           },
           {
-            "action": "highlight-document-id",
+            "action": "open-document",
             "title": "Furniture invoice"
           },
           {
-            "action": "highlight-document-id",
-            "title": "Service contract"
-          },
-          {
-            "action": "highlight-document-id",
-            "title": "Delivery note"
+            "action": "highlight-document-id"
           }
         ],
         "narrationCues": [
@@ -157,12 +152,20 @@
         "steps": [
           {
             "action": "show-page",
-            "page": 1
+            "page": 1,
+            "scroll": 20
           },
           {
             "action": "click-link",
             "text": "Enclosure 1",
-            "targetPage": 2
+            "targetPage": 2,
+            "at": 6.5,
+            "area": {
+              "x": 996,
+              "y": 808,
+              "width": 208,
+              "height": 50
+            }
           }
         ],
         "narrationCues": [
@@ -190,19 +193,19 @@
         "steps": [
           {
             "action": "show-page",
-            "page": 1
+            "page": 1,
+            "scroll": 52
           },
           {
             "action": "highlight-text",
-            "text": "Enclosures"
-          },
-          {
-            "action": "highlight-text",
-            "text": "Enclosure 1: Invoice"
-          },
-          {
-            "action": "highlight-text",
-            "text": "Enclosure 2: Terms"
+            "text": "Enclosure 1: Invoice / Enclosure 2: Terms",
+            "from": 6.7,
+            "area": {
+              "x": 394,
+              "y": 684,
+              "width": 1300,
+              "height": 88
+            }
           }
         ],
         "narrationCues": [

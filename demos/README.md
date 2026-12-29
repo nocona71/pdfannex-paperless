@@ -9,7 +9,7 @@ Demo videos are built in `video-as-code`, which is currently a private repositor
 Current storyboards:
 
 - `paperless-introduction` — the core flow: a document ID becomes a linked annex, and the build survives offline.
-- `letter-enclosures` — a KOMA-Script letter whose numbered enclosures and enclosure list come from Paperless-ngx, including `pdfannex status` and `update`. The storyboard, title cards and LaTeX template are in `letter-enclosures/cadence-brief/`. Its setup and capture scripts are not written yet, so the video cannot be built.
+- `letter-enclosures` — a KOMA-Script letter whose numbered enclosures and enclosure list come from Paperless-ngx, including `pdfannex status` and `update`. The storyboard, scripts, title cards and LaTeX templates are in `letter-enclosures/cadence-brief/`. The preview workflow below does not build it yet; run `brief-prepare` in `video-as-code` instead.
 
 ## Private preview
 
