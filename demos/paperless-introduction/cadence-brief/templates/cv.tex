@@ -1,54 +1,75 @@
-\documentclass[11pt]{article}
-\usepackage[margin=0.8in]{geometry}
-\usepackage{hyperref}
-\usepackage{enumitem}
-\setlist[itemize]{nosep,leftmargin=1.5em}
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[left=88mm,right=16mm,top=18mm,bottom=24mm]{geometry}
+\usepackage{xcolor,tikz,hyperref,enumitem}
+\hypersetup{hidelinks}
+\definecolor{ink}{HTML}{203C45}
+\definecolor{leaf}{HTML}{237B45}
+\definecolor{mist}{HTML}{E6F2E6}
+\setlist[itemize]{nosep,leftmargin=1.2em,label=\textcolor{leaf}{\textbullet}}
+\setlength{\parindent}{0pt}
 \pagestyle{empty}
+\newcommand{\cvsection}[1]{\par\vspace{7mm}{\Large\bfseries\color{leaf}#1}\par\vspace{1mm}{\color{leaf}\hrule height 1pt}\vspace{3mm}}
+\newcommand{\cventry}[3]{{\large\bfseries\color{ink}#1}\hfill{\color{leaf}#3}\par\textcolor{black!65}{#2}\par\vspace{1.5mm}}
+\newcommand{\sidehead}[1]{\par\vspace{9mm}{\large\bfseries #1}\par\vspace{1mm}{\hrule height .6pt}\vspace{3mm}}
+\newcommand{\level}[2]{#1\par\vspace{1.5mm}\tikz{\fill[white!25!ink](0,0)rectangle(5.2,.16);\fill[mist](0,0)rectangle(#2,.16);}\par\vspace{3mm}}
+% The colored column on the left; the page number stays free below the text.
+\newcommand{\sidebar}[1]{\begin{tikzpicture}[remember picture,overlay]
+  \fill[ink](current page.north west)rectangle([xshift=76mm]current page.south west);
+  \node[anchor=north west,text=white,text width=52mm,inner sep=0pt]at([xshift=12mm,yshift=-18mm]current page.north west){#1};
+\end{tikzpicture}}
 \begin{document}
 \pdfbookmark[0]{Curriculum Vitae}{cv}
-\noindent{\LARGE\textbf{Alex Example}}\\
-Project manager, Sample Consulting\\
-alex@example.com \quad Fictional document
-\section*{Profile}
+\sidebar{\centering
+  \tikz{\node[circle,fill=leaf,minimum size=34mm,text width=,align=center,font=\Huge\bfseries]{\makebox[0pt]{AE}};}\par\raggedright
+  \sidehead{Contact}
+  alex@example.com\par\vspace{1.5mm}12 Sample Street\par 12345 Exampletown
+  \sidehead{Languages}
+  \level{English, native}{5.2}\level{German, fluent}{4.4}
+  \sidehead{Skills}
+  \level{Project planning}{4.9}\level{Budgets}{4.5}\level{Negotiation}{4}\level{\LaTeX}{4.2}
+  \vspace{9mm}\footnotesize Fictional document}%
+{\fontsize{30}{34}\selectfont\bfseries\color{ink}Alex Example}\par\vspace{2mm}
+{\Large\color{leaf}Project Manager}\par
+\cvsection{Profile}
 Project manager with six years of experience in office and software projects. Used to small teams, fixed budgets and clear reports.
-\section*{Experience}
-\textbf{Project Manager, Sample Consulting} \hfill 2023--present
+\cvsection{Experience}
+\cventry{Project Manager}{Sample Consulting}{2023 -- present}
 \begin{itemize}
 \item Leads a team of five.
 \item Plans budgets and schedules for up to four projects at a time.
 \item Reports progress to clients every month.
-\end{itemize}
-\textbf{Project Assistant, Example Services} \hfill 2020--2023
+\end{itemize}\vspace{5mm}
+\cventry{Project Assistant}{Example Services}{2020 -- 2023}
 \begin{itemize}
 \item Prepared meetings, minutes and project reports.
 \item Introduced a shared archive for contracts and invoices.
 \end{itemize}
-\section*{Education}
-\textbf{Bachelor of Business Administration}, Example University \hfill 2020
-\begin{itemize}
-\item Main subjects: project management and accounting.
-\end{itemize}
+\cvsection{Education}
+\cventry{Bachelor of Business Administration}{Example University}{2020}
+Main subjects: project management and accounting.
 \newpage
-\pdfbookmark[0]{Selected Projects and Skills}{cv-skills}
-\section*{Selected Projects}
-\textbf{Office Move} \hfill 2025
+\pdfbookmark[0]{Selected Projects and Training}{cv-projects}
+\sidebar{{\Large\bfseries Alex Example}\par\vspace{1mm}Project Manager
+  \sidehead{Methods}
+  Risk management\par\vspace{1.5mm}Meetings and reports\par\vspace{1.5mm}Document management
+  \sidehead{References}
+  Available on request}%
+{\LARGE\bfseries\color{ink}Projects and training}\par
+\cvsection{Selected Projects}
+\cventry{Office Move}{Sample Consulting}{2025}
 \begin{itemize}
 \item Planned the move of 40 workplaces over one weekend.
 \item Coordinated the movers, the electricians and the landlord.
-\end{itemize}
-\textbf{Paperless Office} \hfill 2024
+\end{itemize}\vspace{5mm}
+\cventry{Paperless Office}{Sample Consulting}{2024}
 \begin{itemize}
 \item Moved the paper files of three departments to a digital archive.
 \item Trained 25 colleagues.
 \end{itemize}
-\section*{Skills}
-\begin{itemize}
-\item Project planning, budgets and risk management
-\item Meetings, negotiations and written reports
-\item \LaTeX, spreadsheets and document management
-\end{itemize}
-\section*{Languages}
-English (native), German (fluent).
-\section*{References}
-Available on request.
+\cvsection{Training}
+\cventry{Project Management Certificate}{Example Academy}{2022}
+Planning, risk management and reporting.
 \end{document}

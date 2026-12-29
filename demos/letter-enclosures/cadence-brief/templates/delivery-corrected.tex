@@ -1,14 +1,38 @@
-\documentclass[12pt]{article}
-\usepackage[a4paper,margin=28mm]{geometry}
-\setlength{\parindent}{0pt}\setlength{\parskip}{8pt}\pagestyle{empty}
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[left=24mm,right=24mm,top=48mm,bottom=30mm]{geometry}
+\usepackage{booktabs,tabularx,xcolor,colortbl,tikz}
+\definecolor{brand}{HTML}{8A4B1F}
+\setlength{\parindent}{0pt}\setlength{\parskip}{7pt}\pagestyle{empty}
+\renewcommand{\arraystretch}{1.45}
+\newcommand{\head}[1]{\rowcolor{brand}#1}
+\newcommand{\h}[1]{\textcolor{white}{\bfseries #1}}
+\newcommand{\letterhead}{\begin{tikzpicture}[remember picture,overlay]
+  \fill[brand](current page.north west)rectangle([yshift=-34mm]current page.north east);
+  \node[fill=white,text=brand,circle,minimum size=17mm,font=\Large\bfseries]at([xshift=33mm,yshift=-17mm]current page.north west){EF};
+  \node[text=white,anchor=west,font=\LARGE\bfseries]at([xshift=47mm,yshift=-17mm]current page.north west){Example Furniture Ltd};
+  \node[text=white,anchor=east,align=right,font=\small]at([xshift=-24mm,yshift=-17mm]current page.north east){7 Workshop Road\\12345 Exampletown\\Fictional document};
+\end{tikzpicture}}
+\newcommand{\doctitle}[1]{{\huge\bfseries\color{brand}#1}\par\vspace{5mm}}
 \begin{document}
-{\large\bfseries Example Furniture Ltd}\hfill Fictional document\par\hrule\vspace{12mm}
-{\LARGE\bfseries Delivery note}\par
-Invoice No.\ 1042\par\vspace{8mm}
-\begin{tabular}{@{}p{90mm}r@{}}
-\textbf{Item} & \textbf{Delivered}\\[4pt]
-Office chair & 4\\
-Desk & 2
-\end{tabular}
-\par\vspace{8mm}\textbf{Corrected version: all four chairs were delivered.}
+\letterhead
+\doctitle{Delivery note}
+\begin{minipage}[t]{80mm}\vspace{0pt}Sample Consulting\\12 Sample Street\\12345 Exampletown\end{minipage}\hfill
+\begin{minipage}[t]{70mm}\vspace{0pt}\begin{tabular}[t]{@{}l@{\hspace{8mm}}l@{}}
+\textcolor{brand}{Invoice} & Invoice No.\ 1042\\
+\textcolor{brand}{Delivered} & 2 December 2026
+\end{tabular}\end{minipage}
+\vspace{12mm}
+
+\begin{tabularx}{\linewidth}{Xrr}
+\head{\h{Item}} & \h{Ordered} & \h{Delivered}\\
+Office chair & 4 & 4\\
+Desk & 2 & 2\\
+\bottomrule
+\end{tabularx}
+\vspace{10mm}
+
+\colorbox{brand!12}{\parbox{\dimexpr\linewidth-2\fboxsep}{\vspace{2mm}\large\bfseries\color{brand}Corrected version: all four chairs were delivered.\vspace{2mm}}}
 \end{document}

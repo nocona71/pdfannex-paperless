@@ -51,15 +51,16 @@ export async function renderCard({ chromium, card, brandFile, output, seconds, f
         element.replaceWith(clip, group);
         group.append(element);
         element.style.setProperty('--height', `${height}px`);
-        if (element.classList.contains('item')) {
-          const time = cueTimes[Number(element.dataset.cue)];
-          if (time === undefined) throw new Error(`No narration cue ${element.dataset.cue} for a card item`);
-          element.style.setProperty('--at', `${time}s`);
-        } else {
+        if (!element.classList.contains('item')) {
           element.style.setProperty('--line', line);
           line += 1;
         }
       });
+      for (const element of document.querySelectorAll('[data-cue]')) {
+        const time = cueTimes[Number(element.dataset.cue)];
+        if (time === undefined) throw new Error(`No narration cue ${element.dataset.cue} for a card element`);
+        element.style.setProperty('--at', `${time + Number(element.dataset.delay ?? 0)}s`);
+      }
       document.getAnimations().forEach((animation) => animation.pause());
     }, cues);
     encoder = spawn('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'png', '-framerate', String(frameRate), '-i', '-',

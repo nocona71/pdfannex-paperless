@@ -2,16 +2,7 @@
   "version": 1,
   "workspace": "workspace",
   "storyboard": "letter-enclosures",
-  "requirements": [
-    "bash",
-    "docker",
-    "python3",
-    "latexmk",
-    "pdfinfo",
-    "pdftotext",
-    "ffmpeg",
-    "node"
-  ],
+  "requirements": ["bash", "docker", "python3", "pdfinfo", "pdftotext", "ffmpeg", "node"],
   "scripts": {
     "setup": "scripts/setup.sh",
     "capture": "scripts/capture.sh",

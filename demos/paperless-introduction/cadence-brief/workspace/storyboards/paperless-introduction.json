@@ -36,7 +36,7 @@
     {
       "id": "latex-source",
       "template": "sw-capture",
-      "durationFrames": 870,
+      "durationFrames": 930,
       "footage": {
         "file": "assets/source.webm",
         "inSeconds": 0
@@ -51,13 +51,21 @@
           },
           {
             "action": "insert-before",
+            "before": "\\end{letter}",
+            "after": "\\listofannexes\n\\end{letter}"
+          },
+          {
+            "action": "insert-before",
             "before": "\\end{document}",
-            "after": "\\listofannexes\n\\includepaperless[label=cv]{}{Curriculum Vitae}\n\\end{document}"
+            "after": "\\includepaperless[label=cv]{}{Curriculum Vitae}\n\\end{document}"
           },
           {
             "action": "replace-line",
             "before": "My CV is enclosed.",
             "after": "See my CV in \\annexref{cv}."
+          },
+          {
+            "action": "save"
           }
         ],
         "narrationCues": [
@@ -76,6 +84,10 @@
           {
             "startFrame": 705,
             "text": "The finished letter shows the annex number here, as a link."
+          },
+          {
+            "startFrame": 816,
+            "text": "Now, save the letter."
           }
         ]
       }
@@ -97,7 +109,7 @@
           },
           {
             "action": "copy-document-id",
-            "zoomSteps": 4
+            "zoom": 1.75
           }
         ],
         "narrationCues": [
@@ -124,7 +136,20 @@
         "workflow": "latex-insert-id",
         "steps": [
           {
-            "action": "insert-document-id"
+            "action": "insert-document-id",
+            "zoom": 1.75,
+            "crop": {
+              "x": -120,
+              "y": -190,
+              "width": 1440,
+              "height": 750
+            },
+            "place": {
+              "x": 1165,
+              "y": 648,
+              "width": 690,
+              "height": 360
+            }
           },
           {
             "action": "save"

@@ -14,21 +14,16 @@
   <text x="280" y="796" style="font-size: 38px; fill: #182c35">2. Terms</text>
   <text x="280" y="850" style="font-size: 38px; fill: #182c35">3. Service contract</text>
   <text x="280" y="904" style="font-size: 38px; fill: #182c35">4. Delivery note</text>
-  <text x="960" y="372" style="font-size: 46px">By hand</text>
   <g class="item" data-cue="1">
-    <rect class="panel" x="960" y="410" width="820" height="100" rx="10"/>
-    <text x="1000" y="476" style="font-size: 46px">Download each PDF</text>
+    <rect class="panel" x="960" y="445" width="820" height="110" rx="10"/>
+    <text x="1000" y="516" style="font-size: 46px">Download each PDF</text>
   </g>
   <g class="item" data-cue="2">
-    <rect class="panel" x="960" y="535" width="820" height="100" rx="10"/>
-    <text x="1000" y="601" style="font-size: 46px">Copy it into the project</text>
+    <rect class="panel" x="960" y="585" width="820" height="110" rx="10"/>
+    <text x="1000" y="656" style="font-size: 46px">Copy it into the project</text>
   </g>
   <g class="item" data-cue="3">
-    <rect class="panel" x="960" y="660" width="820" height="100" rx="10"/>
-    <text x="1000" y="726" style="font-size: 46px">Number and list the enclosures</text>
-  </g>
-  <g class="item" data-cue="4">
-    <rect class="panel" x="960" y="785" width="820" height="100" rx="10"/>
-    <text x="1000" y="851" style="font-size: 46px">Start again after a change</text>
+    <rect class="panel" x="960" y="725" width="820" height="110" rx="10"/>
+    <text x="1000" y="796" style="font-size: 46px">Number and list the enclosures</text>
   </g>
 </svg>

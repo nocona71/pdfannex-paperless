@@ -1,0 +1,5 @@
+/* The editor shows only its text, with some space around it. */
+textview { padding: 18px 0; }
+notebook, scrolledwindow { background: #ffffff; border: none; }
+scrollbar { opacity: 0; }
+scrolledwindow undershoot, scrolledwindow overshoot { background: none; }

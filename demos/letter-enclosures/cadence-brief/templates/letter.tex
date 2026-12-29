@@ -1,21 +1,21 @@
-\documentclass[paper=a4,enlargefirstpage]{scrlttr2}
+\documentclass[paper=a4,fromalign=right,enlargefirstpage]{scrlttr2}
 \usepackage{pdfannex-paperless}
 \usepackage{hyperref}
 \hypersetup{hidelinks}
 \pdfannexsetup{annex-name=Enclosure, heading=Enclosures,
   layout=footer-safe, pagination=continue}
 \setkomavar{fromname}{Sample Consulting}
+\setkomavar{fromaddress}{12 Sample Street\\12345 Exampletown}
 \setkomavar{signature}{Alex Example}
 \setkomavar{subject}{Documents for the December bookkeeping}
 \begin{document}
+\pdfbookmark[0]{Letter}{letter}
 \begin{letter}{Placeholder Tax Advisors\\99 Ledger Lane\\54321 Accountsville}
 \opening{Dear Sir or Madam,}
-
 please find enclosed our furniture invoice
 (\annexref{invoice}) and its terms (\annexref{terms}).
 The service contract is \annexref{contract},
 the delivery note \annexref{delivery}.
-
 \closing{Kind regards}
 \listofannexes
 \end{letter}

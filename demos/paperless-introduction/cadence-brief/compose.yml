@@ -1,11 +1,11 @@
 services:
   desktop:
     profiles: ["desktop"]
-    image: cadence-paperless-brief-desktop:1
+    image: pdfannex-demo-desktop:1
     environment:
       XCURSOR_SIZE: "48"
     build:
-      context: .
+      context: ../..
       dockerfile: desktop/Dockerfile
       network: ${CADENCE_DESKTOP_BUILD_NETWORK:-default}
     init: true
@@ -13,7 +13,7 @@ services:
       paperless:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "xdpyinfo -display \"$${DISPLAY}\" >/dev/null && pgrep -x openbox >/dev/null"]
+      test: ["CMD-SHELL", "xdpyinfo -display \"$${DISPLAY}\" >/dev/null && pgrep -x openbox >/dev/null && pgrep -x picom >/dev/null"]
       interval: 3s
       timeout: 3s
       retries: 30

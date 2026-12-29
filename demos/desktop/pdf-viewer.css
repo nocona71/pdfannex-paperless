@@ -1,0 +1,22 @@
+/* Show PDF.js as plain content: the pages and, beside them, large bookmarks. */
+:root { --sidebar: 460px; }
+body, #outerContainer, #viewerContainer { background: #182c35 !important; }
+/* The bookmark panel is inside the toolbar, so only the toolbar's buttons are hidden. */
+#toolbarContainer { visibility: hidden !important; height: 0 !important; }
+#viewsManagerHeader, #viewsManagerResizer { display: none !important; }
+#viewsManager {
+  visibility: visible !important; position: fixed !important;
+  inset: 0 auto 0 0 !important; width: var(--sidebar) !important; height: 100% !important; max-height: none !important;
+  transform: none !important; margin: 0 !important; padding: 0 !important; box-sizing: border-box;
+  border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: #203c45 !important;
+}
+#viewsManagerContent { width: 100% !important; height: 100% !important; padding: 28px 12px !important; box-sizing: border-box; background: none !important; }
+#viewerContainer { inset: 0 0 0 var(--sidebar) !important; width: auto !important; height: 100% !important; scrollbar-width: none; transition: none !important; }
+#outlinesView, #outlinesView .treeItem > a { font-family: "DejaVu Sans", sans-serif !important; font-size: 25px !important; line-height: 1.35 !important; color: #e6f2e6 !important; }
+#outlinesView .treeItem > a { min-width: 0 !important; padding: 8px 10px !important; white-space: normal !important; border-radius: 8px; }
+#outlinesView .treeItem > a, #outlinesView .treeItem.selected > a { background: none !important; }
+#outlinesView .treeItem > a:hover { background: rgb(255 255 255 / .08) !important; }
+#outlinesView .treeItems { margin-inline-start: 34px !important; }
+#outlinesView .treeItemToggler { display: none !important; }
+#outlinesView .treeItemToggler.treeItemsHidden ~ .treeItems { display: block !important; }
+.pdfViewer .page { margin: 0 auto 28px !important; border: 0 !important; }

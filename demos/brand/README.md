@@ -18,5 +18,10 @@ A card is a 1920×1080 SVG that uses these classes and sets only positions and t
 | `disc`, `ring` | the pulsing circles behind the logo |
 | `logo` | fades in; use `href="brand/wordmark.svg"` |
 | `item` | a list entry that slides up when a narration cue starts; `data-cue="1"` is the second cue |
+| `show`, `dim` | fades in, or fades to 30 %, at `data-cue` plus an optional `data-delay` in seconds |
+| `fly`, `fly gone` | travels from the offset `--from` by way of `--via` to its place at `data-cue`; `gone` disappears there |
+| `chip` | a short label on a colored field |
+
+`annotate.mjs` draws the marks in screen recordings: click circles, boxes, arrows, the oval picture and messages that slide up.
 
 Change timing in `cards.css`, not in a card. For another product, use its colors in the brand file and replace `wordmark.svg`.

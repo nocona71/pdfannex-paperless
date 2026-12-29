@@ -1,20 +1,20 @@
-\documentclass{article}
+\documentclass[paper=a4,fromalign=right,parskip=half]{scrlttr2}
 \usepackage{pdfannex-paperless}
 \usepackage{hyperref}
 \hypersetup{hidelinks}
+\setkomavar{fromname}{Alex Example}
+\setkomavar{fromaddress}{12 Sample Street\\12345 Exampletown}
+\setkomavar{subject}{Application as Project Manager}
 \begin{document}
 \pdfbookmark[0]{Application Letter}{application-letter}
-\section*{Application as Project Manager}
-Dear Hiring Team,\\
-I would like to join Example Company.
-
-At Sample Consulting I plan projects, lead a team
-of five and keep budgets and deadlines on track.
+\begin{letter}{Example Company\\1 Main Road\\54321 Sampleville}
+\opening{Dear Hiring Team,}
+I would like to join Example Company. I plan projects,
+lead a team of five and keep budgets on track.
 
 See my CV in \annexref{cv}.
-
-Yours sincerely,\\
-Alex Example
+\closing{Yours sincerely,}
 \listofannexes
+\end{letter}
 \includepaperless[label=cv]{@@PAPERLESS_DOCUMENT_ID@@}{Curriculum Vitae}
 \end{document}

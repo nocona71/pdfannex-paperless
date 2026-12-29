@@ -2,7 +2,8 @@ FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0
 
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     ca-certificates curl unzip latexmk texlive-latex-extra texlive-fonts-recommended \
-    xvfb openbox mousepad xterm xpdf chromium ffmpeg xdotool x11-utils procps \
+    xvfb openbox picom hsetroot mousepad xterm chromium ffmpeg xdotool x11-utils procps \
+    fonts-jetbrains-mono python3 \
     && rm -rf /var/lib/apt/lists/*
 
 RUN curl -fsSL -o /tmp/core.zip https://github.com/nocona71/pdfannex/releases/download/pdfannex-v0.16.1/pdfannex.tds.zip \
@@ -17,9 +18,23 @@ RUN curl -fsSL -o /tmp/core.zip https://github.com/nocona71/pdfannex/releases/do
     && chmod +x /usr/local/share/texmf/scripts/pdfannex/pdfannex /usr/local/share/texmf/scripts/pdfannex-paperless/pdfannex-resolver-paperless \
     && rm /tmp/core.zip /tmp/adapter.zip
 
+RUN curl -fsSL -o /tmp/pdfjs.zip https://github.com/mozilla/pdf.js/releases/download/v6.5.438/pdfjs-6.5.438-dist.zip \
+    && echo 'fcbe9ba21d9911843e3502adc178a7f549a524a4055f887bedc942e5490c6ba1  /tmp/pdfjs.zip' | sha256sum -c - \
+    && unzip -q /tmp/pdfjs.zip -d /usr/local/share/pdfjs \
+    && rm /tmp/pdfjs.zip
+COPY desktop/pdf-viewer.css /tmp/pdf-viewer.css
+# The viewer's security policy blocks injected styles, so they go into its own style sheet.
+RUN cat /tmp/pdf-viewer.css >> /usr/local/share/pdfjs/web/viewer.css \
+    && sed -i 's#<applications>#<applications><application class="*"><decor>no</decor></application>#' /etc/xdg/openbox/rc.xml \
+    && grep -q '<decor>no</decor>' /etc/xdg/openbox/rc.xml
+
 RUN useradd -m -s /bin/bash demo
-COPY paperless-introduction/cadence-brief/desktop/start.sh /usr/local/bin/cadence-desktop
+COPY desktop/start.sh /usr/local/bin/cadence-desktop
+COPY desktop/paperless-relay.py desktop/serve-pdf.py /usr/local/share/demo/
+COPY --chown=demo:demo desktop/mousepad.keyfile /home/demo/.config/glib-2.0/settings/keyfile
+COPY --chown=demo:demo desktop/gtk.css /home/demo/.config/gtk-3.0/gtk.css
+RUN chown -R demo:demo /home/demo
 USER demo
-ENV HOME=/home/demo DISPLAY=:99
+ENV HOME=/home/demo DISPLAY=:99 GSETTINGS_BACKEND=keyfile
 WORKDIR /home/demo
 CMD ["bash", "/usr/local/bin/cadence-desktop"]

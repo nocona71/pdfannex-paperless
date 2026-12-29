@@ -1,10 +1,34 @@
-\documentclass[12pt]{article}
-\usepackage[a4paper,margin=28mm]{geometry}
-\setlength{\parindent}{0pt}\setlength{\parskip}{8pt}\pagestyle{empty}
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[left=24mm,right=24mm,top=48mm,bottom=30mm]{geometry}
+\usepackage{booktabs,tabularx,xcolor,colortbl,tikz}
+\definecolor{brand}{HTML}{1F5F8A}
+\setlength{\parindent}{0pt}\setlength{\parskip}{7pt}\pagestyle{empty}
+\renewcommand{\arraystretch}{1.45}
+\newcommand{\head}[1]{\rowcolor{brand}#1}
+\newcommand{\h}[1]{\textcolor{white}{\bfseries #1}}
+\newcommand{\letterhead}{\begin{tikzpicture}[remember picture,overlay]
+  \fill[brand](current page.north west)rectangle([yshift=-34mm]current page.north east);
+  \node[fill=white,text=brand,circle,minimum size=17mm,font=\Large\bfseries]at([xshift=33mm,yshift=-17mm]current page.north west){EC};
+  \node[text=white,anchor=west,font=\LARGE\bfseries]at([xshift=47mm,yshift=-17mm]current page.north west){Example Cleaning Services};
+  \node[text=white,anchor=east,align=right,font=\small]at([xshift=-24mm,yshift=-17mm]current page.north east){3 Bright Lane\\12345 Exampletown\\Fictional document};
+\end{tikzpicture}}
+\newcommand{\doctitle}[1]{{\huge\bfseries\color{brand}#1}\par\vspace{5mm}}
 \begin{document}
-{\large\bfseries Example Cleaning Services}\hfill Fictional document\par\hrule\vspace{12mm}
-{\LARGE\bfseries Service contract}\par
-Client: Sample Consulting\par
-The office is cleaned every Tuesday and Friday.\par
-The contract runs from January to December 2027.
+\letterhead
+\doctitle{Service contract}
+between \textbf{Example Cleaning Services} and \textbf{Sample Consulting}
+\newcommand{\clause}[2]{\par\vspace{4mm}{\large\bfseries\color{brand}#1}\par #2}
+\clause{1\quad Service}{The office is cleaned every Tuesday and Friday.}
+\clause{2\quad Term}{The contract runs from January to December 2027.}
+\clause{3\quad Price}{The monthly price is 240.00. It is invoiced at the end of each month.}
+\vspace{28mm}
+
+\begin{tabularx}{\linewidth}{@{}X@{\hspace{16mm}}X@{}}
+{\Large\itshape Kim Sample} & {\Large\itshape Alex Example}\\
+\midrule
+Example Cleaning Services & Sample Consulting
+\end{tabularx}
 \end{document}

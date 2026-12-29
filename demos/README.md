@@ -6,7 +6,7 @@ Demo videos are built in `video-as-code`, which is currently a private repositor
 
 `paperless-introduction/storyboard.json` was written for `pdfannex-demos`, an earlier private renderer that is now archived. The storyboards in the `cadence-brief/` folders use the `video-as-code` format.
 
-Title cards share the font, wordmark and animations in [`brand/`](brand/README.md).
+Title cards share the font, wordmark and animations in [`brand/`](brand/README.md), and both videos are recorded on the desktop in [`desktop/`](desktop/README.md).
 
 Current storyboards:
 

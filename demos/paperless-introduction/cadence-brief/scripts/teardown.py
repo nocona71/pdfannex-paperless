@@ -28,4 +28,3 @@ if state.exists():
         if remaining:
             raise RuntimeError(f"Compose teardown left {resource} for project {settings['project']}")
     state.unlink()
-(Path(os.environ["CADENCE_RUN_DIR"]) / "pdfannex-initial.lock").unlink(missing_ok=True)

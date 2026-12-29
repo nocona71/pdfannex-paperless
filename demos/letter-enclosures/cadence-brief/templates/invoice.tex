@@ -1,19 +1,48 @@
-\documentclass[12pt]{article}
-\usepackage[a4paper,margin=28mm]{geometry}
-\setlength{\parindent}{0pt}\setlength{\parskip}{8pt}\pagestyle{empty}
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[left=24mm,right=24mm,top=48mm,bottom=30mm]{geometry}
+\usepackage{booktabs,tabularx,xcolor,colortbl,tikz}
+\definecolor{brand}{HTML}{8A4B1F}
+\setlength{\parindent}{0pt}\setlength{\parskip}{7pt}\pagestyle{empty}
+\renewcommand{\arraystretch}{1.45}
+\newcommand{\head}[1]{\rowcolor{brand}#1}
+\newcommand{\h}[1]{\textcolor{white}{\bfseries #1}}
+\newcommand{\letterhead}{\begin{tikzpicture}[remember picture,overlay]
+  \fill[brand](current page.north west)rectangle([yshift=-34mm]current page.north east);
+  \node[fill=white,text=brand,circle,minimum size=17mm,font=\Large\bfseries]at([xshift=33mm,yshift=-17mm]current page.north west){EF};
+  \node[text=white,anchor=west,font=\LARGE\bfseries]at([xshift=47mm,yshift=-17mm]current page.north west){Example Furniture Ltd};
+  \node[text=white,anchor=east,align=right,font=\small]at([xshift=-24mm,yshift=-17mm]current page.north east){7 Workshop Road\\12345 Exampletown\\Fictional document};
+\end{tikzpicture}}
+\newcommand{\doctitle}[1]{{\huge\bfseries\color{brand}#1}\par\vspace{5mm}}
 \begin{document}
-{\large\bfseries Example Furniture Ltd}\hfill Fictional document\par\hrule\vspace{12mm}
-{\LARGE\bfseries Invoice No.\ 1042}\par
-Sample Consulting\\ 3 December 2026\par\vspace{8mm}
-\begin{tabular}{@{}p{90mm}rr@{}}
-\textbf{Item} & \textbf{Quantity} & \textbf{Amount}\\[4pt]
-Office chair & 4 & 796.00\\
-Desk & 2 & 640.00\\[4pt]
-\textbf{Total} & & \textbf{1436.00}
-\end{tabular}
+\letterhead
+\doctitle{Invoice No.\ 1042}
+\begin{minipage}[t]{80mm}\vspace{0pt}Sample Consulting\\12 Sample Street\\12345 Exampletown\end{minipage}\hfill
+\begin{minipage}[t]{70mm}\vspace{0pt}\begin{tabular}[t]{@{}l@{\hspace{8mm}}l@{}}
+\textcolor{brand}{Date} & 3 December 2026\\
+\textcolor{brand}{Customer} & 2117\\
+\textcolor{brand}{Due} & 2 January 2027
+\end{tabular}\end{minipage}
+\vspace{12mm}
+
+\begin{tabularx}{\linewidth}{Xrrr}
+\head{\h{Item}} & \h{Quantity} & \h{Price} & \h{Amount}\\
+Office chair & 4 & 199.00 & 796.00\\
+Desk & 2 & 320.00 & 640.00\\
+\midrule
+\textbf{Total} & & & \textbf{1436.00}\\
+\bottomrule
+\end{tabularx}
+\vspace{10mm}
+
+Thank you for your order. Our terms and conditions are on the next page.
 \newpage
-{\LARGE\bfseries Terms and conditions}\par
-Payment is due within 30 days.\par
-Returns are accepted within 14 days of delivery.\par
-The warranty period is two years.
+\letterhead
+\doctitle{Terms and conditions}
+\newcommand{\term}[2]{\par\vspace{3mm}{\large\bfseries\color{brand}#1}\par #2}
+\term{Payment}{Payment is due within 30 days of the invoice date.}
+\term{Returns}{Returns are accepted within 14 days of delivery.}
+\term{Warranty}{The warranty period is two years.}
 \end{document}

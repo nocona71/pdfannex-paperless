@@ -1,0 +1,10 @@
+[org/xfce/mousepad/preferences/window]
+menubar-visible=false
+toolbar-visible=false
+statusbar-visible=false
+
+[org/xfce/mousepad/preferences/view]
+use-default-monospace-font=false
+font-name='JetBrains Mono 27'
+color-scheme='classic'
+show-line-numbers=true

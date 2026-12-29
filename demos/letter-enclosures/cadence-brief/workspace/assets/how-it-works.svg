@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="pdfannex requests documents by ID from Paperless-ngx and stores copies in the project folder">
+  <rect class="background" width="1920" height="1080"/>
+  <rect class="bar" x="140" y="90" width="12" height="96" rx="6"/>
+  <text class="heading reveal" x="206" y="170">How it works</text>
+
+  <!-- Paperless-ngx with the original documents -->
+  <g class="show" data-cue="0">
+   <g class="dim" data-cue="5">
+    <rect class="panel" x="1290" y="250" width="530" height="740" rx="20"/>
+    <g fill="none" stroke="#ffffff" stroke-width="5"><rect x="1330" y="286" width="62" height="28" rx="6"/><rect x="1330" y="322" width="62" height="28" rx="6"/></g>
+    <circle cx="1345" cy="300" r="4" fill="#ffffff"/><circle cx="1345" cy="336" r="4" fill="#ffffff"/>
+    <text x="1416" y="335" style="font-size: 48px; font-weight: 700; fill: var(--color-title)">Paperless-ngx</text>
+    <path d="M1330 408a8 8 0 0 1 8-8h60l28 28v88a8 8 0 0 1-8 8h-80a8 8 0 0 1-8-8z" fill="#ffffff"/><path d="M1398 400v20a8 8 0 0 0 8 8h20z" fill="#182c35" opacity=".25"/><rect x="1344" y="440" width="68" height="6" rx="3" fill="#182c35" opacity=".3"/><rect x="1344" y="454" width="68" height="6" rx="3" fill="#182c35" opacity=".3"/><rect x="1344" y="468" width="47.6" height="6" rx="3" fill="#182c35" opacity=".3"/><rect class="accent" x="1330" y="488" width="96" height="28"/><text x="1378.0" y="510" text-anchor="middle" style="font-size: 22px; font-weight: 700; fill: #ffffff">PDF</text>
+    <text x="1456" y="446" style="font-size: 40px">Invoice</text>
+    <rect class="chip" x="1456" y="468" width="92" height="48" rx="24"/><text x="1502" y="502" text-anchor="middle" style="font-size: 30px; font-weight: 700; fill: #182c35">ID 1</text>
+    <path d="M1330 598a8 8 0 0 1 8-8h60l28 28v88a8 8 0 0 1-8 8h-80a8 8 0 0 1-8-8z" fill="#ffffff"/><path d="M1398 590v20a8 8 0 0 0 8 8h20z" fill="#182c35" opacity=".25"/><rect x="1344" y="630" width="68" height="6" rx="3" fill="#182c35" opacity=".3"/><rect x="1344" y="644" width="68" height="6" rx="3" fill="#182c35" opacity=".3"/><rect x="1344" y="658" width="47.6" height="6" rx="3" fill="#182c35" opacity=".3"/><rect class="accent" x="1330" y="678" width="96" height="28"/><text x="1378.0" y="700" text-anchor="middle" style="font-size: 22px; font-weight: 700; fill: #ffffff">PDF</text>
+    <text x="1456" y="636" style="font-size: 40px">Service contract</text>
+    <rect class="chip" x="1456" y="658" width="92" height="48" rx="24"/><text x="1502" y="692" text-anchor="middle" style="font-size: 30px; font-weight: 700; fill: #182c35">ID 2</text>
+    <path d="M1330 788a8 8 0 0 1 8-8h60l28 28v88a8 8 0 0 1-8 8h-80a8 8 0 0 1-8-8z" fill="#ffffff"/><path d="M1398 780v20a8 8 0 0 0 8 8h20z" fill="#182c35" opacity=".25"/><rect x="1344" y="820" width="68" height="6" rx="3" fill="#182c35" opacity=".3"/><rect x="1344" y="834" width="68" height="6" rx="3" fill="#182c35" opacity=".3"/><rect x="1344" y="848" width="47.6" height="6" rx="3" fill="#182c35" opacity=".3"/><rect class="accent" x="1330" y="868" width="96" height="28"/><text x="1378.0" y="890" text-anchor="middle" style="font-size: 22px; font-weight: 700; fill: #ffffff">PDF</text>
+    <text x="1456" y="826" style="font-size: 40px">Delivery note</text>
+    <rect class="chip" x="1456" y="848" width="92" height="48" rx="24"/><text x="1502" y="882" text-anchor="middle" style="font-size: 30px; font-weight: 700; fill: #182c35">ID 3</text>
+   </g>
+  </g>
+  <!-- The project folder with the LaTeX file -->
+  <g class="show" data-cue="1">
+    <rect class="panel" x="100" y="250" width="740" height="740" rx="20"/>
+    <path d="M140 296a8 8 0 0 1 8-8h20l10 10h26a8 8 0 0 1 8 8v36a8 8 0 0 1-8 8h-56a8 8 0 0 1-8-8z" fill="none" stroke="#ffffff" stroke-width="5"/>
+    <text x="236" y="335" style="font-size: 48px; font-weight: 700; fill: var(--color-title)">Your project folder</text>
+    <rect x="140" y="390" width="660" height="260" rx="10" fill="#ffffff"/>
+    <text x="170" y="440" style="font-size: 36px; font-weight: 700; fill: #182c35">letter.tex</text>
+    <text x="170" y="500" style="font-size: 34px; fill: #182c35">\includepaperless{<tspan class="accent" style="font-weight: 700">1</tspan>}{Invoice}</text>
+    <text x="170" y="556" style="font-size: 34px; fill: #182c35">\includepaperless{<tspan class="accent" style="font-weight: 700">2</tspan>}{Service contract}</text>
+    <text x="170" y="612" style="font-size: 34px; fill: #182c35">\includepaperless{<tspan class="accent" style="font-weight: 700">3</tspan>}{Delivery note}</text>
+  </g>
+  <!-- pdfannex between the two -->
+  <g class="show" data-cue="2">
+    <circle class="disc" cx="1065" cy="560" r="180"/>
+    <circle class="ring" cx="1065" cy="560" r="150"/>
+    <image x="930" y="524" width="270" height="72" href="brand/wordmark.svg"/>
+  </g>
+  <g class="show" data-cue="3">
+    <text x="140" y="712" style="font-size: 36px; font-weight: 700; fill: var(--color-title)">Copies</text>
+  </g>
+  <!-- The document IDs travel to Paperless-ngx -->
+  <g class="fly gone" data-cue="2" data-delay="0.50" style="--from: -1041px, -4px; --via: -437px, 162px"><rect class="chip" x="1456" y="468" width="92" height="48" rx="24"/><text x="1502" y="502" text-anchor="middle" style="font-size: 30px; font-weight: 700; fill: #182c35">ID 1</text></g>
+  <g class="fly gone" data-cue="2" data-delay="1.40" style="--from: -1041px, -138px; --via: -437px, -28px"><rect class="chip" x="1456" y="658" width="92" height="48" rx="24"/><text x="1502" y="692" text-anchor="middle" style="font-size: 30px; font-weight: 700; fill: #182c35">ID 2</text></g>
+  <g class="fly gone" data-cue="2" data-delay="2.30" style="--from: -1041px, -272px; --via: -437px, -218px"><rect class="chip" x="1456" y="848" width="92" height="48" rx="24"/><text x="1502" y="882" text-anchor="middle" style="font-size: 30px; font-weight: 700; fill: #182c35">ID 3</text></g>
+  <!-- Copies travel back; the originals stay -->
+  <g class="fly" data-cue="3" data-delay="0.20" style="--from: 1190px, -340px; --via: 877px, -130px"><path d="M140 748a8 8 0 0 1 8-8h60l28 28v88a8 8 0 0 1-8 8h-80a8 8 0 0 1-8-8z" fill="#ffffff"/><path d="M208 740v20a8 8 0 0 0 8 8h20z" fill="#182c35" opacity=".25"/><rect x="154" y="780" width="68" height="6" rx="3" fill="#182c35" opacity=".3"/><rect x="154" y="794" width="68" height="6" rx="3" fill="#182c35" opacity=".3"/><rect x="154" y="808" width="47.6" height="6" rx="3" fill="#182c35" opacity=".3"/><rect class="accent" x="140" y="828" width="96" height="28"/><text x="188.0" y="850" text-anchor="middle" style="font-size: 22px; font-weight: 700; fill: #ffffff">PDF</text>
+    <rect class="chip" x="142" y="878" width="92" height="48" rx="24"/><text x="188" y="912" text-anchor="middle" style="font-size: 30px; font-weight: 700; fill: #182c35">ID 1</text></g>
+  <g class="fly" data-cue="3" data-delay="1.20" style="--from: 1060px, -150px; --via: 747px, -130px"><path d="M270 748a8 8 0 0 1 8-8h60l28 28v88a8 8 0 0 1-8 8h-80a8 8 0 0 1-8-8z" fill="#ffffff"/><path d="M338 740v20a8 8 0 0 0 8 8h20z" fill="#182c35" opacity=".25"/><rect x="284" y="780" width="68" height="6" rx="3" fill="#182c35" opacity=".3"/><rect x="284" y="794" width="68" height="6" rx="3" fill="#182c35" opacity=".3"/><rect x="284" y="808" width="47.6" height="6" rx="3" fill="#182c35" opacity=".3"/><rect class="accent" x="270" y="828" width="96" height="28"/><text x="318.0" y="850" text-anchor="middle" style="font-size: 22px; font-weight: 700; fill: #ffffff">PDF</text>
+    <rect class="chip" x="272" y="878" width="92" height="48" rx="24"/><text x="318" y="912" text-anchor="middle" style="font-size: 30px; font-weight: 700; fill: #182c35">ID 2</text></g>
+  <g class="fly" data-cue="3" data-delay="2.20" style="--from: 930px, 40px; --via: 617px, -130px"><path d="M400 748a8 8 0 0 1 8-8h60l28 28v88a8 8 0 0 1-8 8h-80a8 8 0 0 1-8-8z" fill="#ffffff"/><path d="M468 740v20a8 8 0 0 0 8 8h20z" fill="#182c35" opacity=".25"/><rect x="414" y="780" width="68" height="6" rx="3" fill="#182c35" opacity=".3"/><rect x="414" y="794" width="68" height="6" rx="3" fill="#182c35" opacity=".3"/><rect x="414" y="808" width="47.6" height="6" rx="3" fill="#182c35" opacity=".3"/><rect class="accent" x="400" y="828" width="96" height="28"/><text x="448.0" y="850" text-anchor="middle" style="font-size: 22px; font-weight: 700; fill: #ffffff">PDF</text>
+    <rect class="chip" x="402" y="878" width="92" height="48" rx="24"/><text x="448" y="912" text-anchor="middle" style="font-size: 30px; font-weight: 700; fill: #182c35">ID 3</text></g>
+  <!-- The finished letter -->
+  <g class="show" data-cue="4" data-delay="0.6">
+    <path d="M540 812h50m-20-20 20 20-20 20" fill="none" stroke="var(--color-accentLight)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M630 720a8 8 0 0 1 8-8h104l28 28v144a8 8 0 0 1-8 8h-124a8 8 0 0 1-8-8z" fill="#ffffff"/><path d="M742 712v20a8 8 0 0 0 8 8h20z" fill="#182c35" opacity=".25"/><rect x="644" y="752" width="112" height="6" rx="3" fill="#182c35" opacity=".3"/><rect x="644" y="766" width="112" height="6" rx="3" fill="#182c35" opacity=".3"/><rect x="644" y="780" width="78.4" height="6" rx="3" fill="#182c35" opacity=".3"/><rect class="accent" x="630" y="856" width="140" height="28"/><text x="700.0" y="878" text-anchor="middle" style="font-size: 22px; font-weight: 700; fill: #ffffff">PDF</text>
+    <text x="700" y="942" style="font-size: 36px; font-weight: 700; fill: var(--color-title); text-anchor: middle">letter.pdf</text>
+  </g>
+  <g class="show" data-cue="5" data-delay="0.4">
+    <rect x="1400" y="581" width="310" height="92" rx="46" fill="#ffffff"/>
+    <text x="1555" y="642" text-anchor="middle" style="font-size: 44px; font-weight: 700; fill: #182c35">not needed</text>
+  </g>
+</svg>

@@ -18,6 +18,7 @@ text { font-family: "Brand"; fill: var(--color-body); font-size: 54px; }
 .background { fill: var(--color-background); }
 .panel { fill: var(--color-panel); }
 .accent, .bar { fill: var(--color-accent); }
+.chip { fill: var(--color-accentLight); }
 
 /* Text slides up from behind the lower edge of its own line. */
 .reveal { animation: reveal var(--move) var(--ease) calc(var(--first) + var(--line) * var(--stagger)) both; }
@@ -38,3 +39,19 @@ text { font-family: "Brand"; fill: var(--color-body); font-size: 54px; }
 
 /* A list entry slides up like a line of text, when narration cue data-cue starts (counted from 0). */
 .item { animation: reveal var(--move) var(--ease) var(--at) both; }
+
+/* The classes below also start at data-cue, plus an optional data-delay in seconds. */
+.show { animation: fade .6s ease-out var(--at) both; }
+.dim { animation: dim .6s ease-out var(--at) forwards; }
+@keyframes dim { to { opacity: .3; } }
+
+/* Travels from --from by way of --via (offsets) to its own position; "gone" disappears there. */
+.fly { animation: fly 2.6s ease-in-out var(--at) both; }
+.fly.gone { animation: fly 2.6s ease-in-out var(--at) both, dissolve .3s ease-out calc(var(--at) + 2.6s) forwards; }
+@keyframes fly {
+  0% { opacity: 0; transform: translate(var(--from)); }
+  10% { opacity: 1; transform: translate(var(--from)); }
+  50%, 58% { opacity: 1; transform: translate(var(--via)); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes dissolve { to { opacity: 0; } }
