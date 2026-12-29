@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="How to enclose Paperless documents, with pdfannex-paperless">
+  <rect class="background" width="1920" height="1080"/>
+  <circle class="disc" cx="1520" cy="380" r="320"/>
+  <circle class="ring" cx="1520" cy="380" r="262"/>
+  <image class="logo" x="1280" y="316" width="480" height="128" href="brand/wordmark.svg"/>
+  <rect class="bar" x="140" y="500" width="12" height="484" rx="6"/>
+  <text class="kicker reveal" x="210" y="540">A FICTIONAL BUSINESS LETTER</text>
+  <text class="title reveal" x="204" y="702">How to enclose</text>
+  <text class="title reveal" x="204" y="854">Paperless documents</text>
+  <text class="reveal" x="210" y="968">Four enclosures, numbered and listed by LaTeX</text>
+</svg>

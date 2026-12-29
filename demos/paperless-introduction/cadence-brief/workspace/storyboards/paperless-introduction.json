@@ -1,5 +1,5 @@
 {
-  "title": "A cover letter with a Paperless CV",
+  "title": "An application letter with a CV from Paperless",
   "brand": "paperless-demo@1.0.0",
   "language": "en",
   "profile": "tutorial-1080p30",
@@ -8,31 +8,75 @@
     {
       "id": "intro",
       "template": "sw-capture",
-      "durationFrames": 240,
-      "footage": { "file": "assets/intro.webm", "inSeconds": 0 },
+      "durationFrames": 330,
+      "footage": {
+        "file": "assets/intro.webm",
+        "inSeconds": 0
+      },
       "swCapture": {
         "workflow": "svg-card",
-        "steps": [{ "action": "render-svg", "file": "assets/intro.svg" }]
-      },
-      "narration": "I will explain how to use P D F annex paperless by writing Elara's fictional application letter with a CV attached."
+        "steps": [
+          {
+            "action": "render-svg",
+            "file": "assets/intro.svg"
+          }
+        ],
+        "narrationCues": [
+          {
+            "startFrame": 0,
+            "text": "Your CV is in Paperless NGX. Your application letter is written in lay tech."
+          },
+          {
+            "startFrame": 171,
+            "text": "PDF annex paperless attaches the CV for you."
+          }
+        ]
+      }
     },
     {
       "id": "latex-source",
       "template": "sw-capture",
       "durationFrames": 870,
-      "footage": { "file": "assets/source.webm", "inSeconds": 0 },
+      "footage": {
+        "file": "assets/source.webm",
+        "inSeconds": 0
+      },
       "swCapture": {
         "workflow": "latex-source",
         "steps": [
-          { "action": "insert-before", "before": "\\usepackage{hyperref}", "after": "\\usepackage{pdfannex-paperless}\n\\usepackage{hyperref}" },
-          { "action": "insert-before", "before": "\\end{document}", "after": "\\listofannexes\n\\includepaperless[label=cv]{}{Curriculum Vitae}\n\\end{document}" },
-          { "action": "replace-line", "before": "My CV is enclosed.", "after": "See my CV in annex \\annexref{cv}." }
+          {
+            "action": "insert-before",
+            "before": "\\usepackage{hyperref}",
+            "after": "\\usepackage{pdfannex-paperless}\n\\usepackage{hyperref}"
+          },
+          {
+            "action": "insert-before",
+            "before": "\\end{document}",
+            "after": "\\listofannexes\n\\includepaperless[label=cv]{}{Curriculum Vitae}\n\\end{document}"
+          },
+          {
+            "action": "replace-line",
+            "before": "My CV is enclosed.",
+            "after": "See my CV in \\annexref{cv}."
+          }
         ],
         "narrationCues": [
-          { "startFrame": 0, "text": "Elara adds the P D F annex paperless package." },
-          { "startFrame": 210, "text": "Next, she adds her CV as an annex, leaving its Paperless ID blank." },
-          { "startFrame": 540, "text": "She refers to the annex by its label in the letter." },
-          { "startFrame": 720, "text": "She saves the file as letter dot tex." }
+          {
+            "startFrame": 0,
+            "text": "First, you load the package. It connects your letter to Paperless NGX."
+          },
+          {
+            "startFrame": 210,
+            "text": "Next, you add the CV as an annex, and a list of all annexes. The document ID is still missing. You get it from Paperless NGX in the next step."
+          },
+          {
+            "startFrame": 546,
+            "text": "In the text, you refer to the CV by its label."
+          },
+          {
+            "startFrame": 705,
+            "text": "The finished letter shows the annex number here, as a link."
+          }
         ]
       }
     },
@@ -40,13 +84,31 @@
       "id": "paperless-document",
       "template": "sw-capture",
       "durationFrames": 315,
-      "footage": { "file": "assets/paperless.webm", "inSeconds": 0 },
+      "footage": {
+        "file": "assets/paperless.webm",
+        "inSeconds": 0
+      },
       "swCapture": {
         "workflow": "paperless-document",
-        "steps": [{ "action": "open-document", "title": "Elara Moonbrook CV" }, { "action": "copy-document-id", "zoomSteps": 4 }],
+        "steps": [
+          {
+            "action": "open-document",
+            "title": "Curriculum Vitae"
+          },
+          {
+            "action": "copy-document-id",
+            "zoomSteps": 4
+          }
+        ],
         "narrationCues": [
-          { "startFrame": 0, "text": "In Paperless N G X, Elara opens her two-page CV." },
-          { "startFrame": 165, "text": "She clicks its document ID to copy it." }
+          {
+            "startFrame": 0,
+            "text": "In Paperless NGX, you open the CV."
+          },
+          {
+            "startFrame": 138,
+            "text": "The document ID is next to the title. One click copies it."
+          }
         ]
       }
     },
@@ -54,13 +116,29 @@
       "id": "insert-document-id",
       "template": "sw-capture",
       "durationFrames": 360,
-      "footage": { "file": "assets/insert-id.webm", "inSeconds": 0 },
+      "footage": {
+        "file": "assets/insert-id.webm",
+        "inSeconds": 0
+      },
       "swCapture": {
         "workflow": "latex-insert-id",
-        "steps": [{ "action": "insert-document-id" }, { "action": "save" }],
+        "steps": [
+          {
+            "action": "insert-document-id"
+          },
+          {
+            "action": "save"
+          }
+        ],
         "narrationCues": [
-          { "startFrame": 0, "text": "The include paperless command uses this ID to retrieve her PDF from Paperless N G X." },
-          { "startFrame": 180, "text": "Elara enters the copied ID and saves the file." }
+          {
+            "startFrame": 0,
+            "text": "The include paperless command uses this ID to get the PDF from Paperless NGX."
+          },
+          {
+            "startFrame": 177,
+            "text": "You enter the ID between the empty braces."
+          }
         ]
       }
     },
@@ -68,28 +146,63 @@
       "id": "compile-letter",
       "template": "sw-capture",
       "durationFrames": 420,
-      "footage": { "file": "assets/compile.webm", "inSeconds": 0 },
+      "footage": {
+        "file": "assets/compile.webm",
+        "inSeconds": 0
+      },
       "swCapture": {
         "workflow": "latex-compile",
         "steps": [
-          { "action": "run", "command": "latexmk letter.tex", "createsRequests": true }
+          {
+            "action": "run",
+            "command": "latexmk letter.tex",
+            "createsRequests": true
+          }
+        ],
+        "narrationCues": [
+          {
+            "startFrame": 0,
+            "text": "After a one-time setup with your server address and access token, one build fetches the CV."
+          },
+          {
+            "startFrame": 210,
+            "text": "A copy stays in the project, so you can rebuild the letter anytime, even offline."
+          }
         ]
-      },
-      "narration": "With the project configured for P D F annex, Elara runs lay tech make. It compiles the letter and fetches her CV automatically."
+      }
     },
     {
       "id": "generated-report",
       "template": "sw-capture",
       "durationFrames": 720,
-      "footage": { "file": "assets/report.webm", "inSeconds": 0 },
+      "footage": {
+        "file": "assets/report.webm",
+        "inSeconds": 0
+      },
       "swCapture": {
         "workflow": "pdf-preview",
-        "steps": [{ "action": "show-report" }],
+        "steps": [
+          {
+            "action": "show-report"
+          }
+        ],
         "narrationCues": [
-          { "startFrame": 0, "text": "I scroll through Elara's finished letter and CV to the end of the document." },
-          { "startFrame": 225, "text": "The bookmarks show the parts of the document." },
-          { "startFrame": 345, "text": "I click the letter bookmark to return to the beginning." },
-          { "startFrame": 495, "text": "In the annex list, I click the CV link to jump to the attachment." }
+          {
+            "startFrame": 0,
+            "text": "This is the finished PDF: the letter, followed by both pages of the CV."
+          },
+          {
+            "startFrame": 225,
+            "text": "The CV has its own bookmark."
+          },
+          {
+            "startFrame": 345,
+            "text": "One click takes you back to the letter."
+          },
+          {
+            "startFrame": 480,
+            "text": "The annex list shows the page number. Its entry is a link to the CV."
+          }
         ]
       }
     },
@@ -97,12 +210,25 @@
       "id": "outro",
       "template": "sw-capture",
       "durationFrames": 180,
-      "footage": { "file": "assets/outro.webm", "inSeconds": 0 },
+      "footage": {
+        "file": "assets/outro.webm",
+        "inSeconds": 0
+      },
       "swCapture": {
         "workflow": "svg-card",
-        "steps": [{ "action": "render-svg", "file": "assets/outro.svg" }]
-      },
-      "narration": "P D F annex. No hassle with your lay tech attachments."
+        "steps": [
+          {
+            "action": "render-svg",
+            "file": "assets/outro.svg"
+          }
+        ],
+        "narrationCues": [
+          {
+            "startFrame": 0,
+            "text": "PDF annex paperless. Reference once, rebuild anytime."
+          }
+        ]
+      }
     }
   ]
 }

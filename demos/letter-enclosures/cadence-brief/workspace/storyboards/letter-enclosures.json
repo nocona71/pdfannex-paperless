@@ -6,9 +6,37 @@
   "presentation": "finished",
   "scenes": [
     {
+      "id": "intro",
+      "template": "sw-capture",
+      "durationFrames": 270,
+      "footage": {
+        "file": "assets/intro.webm",
+        "inSeconds": 0
+      },
+      "swCapture": {
+        "workflow": "svg-card",
+        "steps": [
+          {
+            "action": "render-svg",
+            "file": "assets/intro.svg"
+          }
+        ],
+        "narrationCues": [
+          {
+            "startFrame": 0,
+            "text": "Your documents are in Paperless NGX. Your letter is written in lay tech."
+          },
+          {
+            "startFrame": 141,
+            "text": "PDF annex paperless brings them together."
+          }
+        ]
+      }
+    },
+    {
       "id": "problem",
       "template": "sw-capture",
-      "durationFrames": 300,
+      "durationFrames": 480,
       "footage": {
         "file": "assets/problem.webm",
         "inSeconds": 0
@@ -24,11 +52,23 @@
         "narrationCues": [
           {
             "startFrame": 0,
-            "text": "This letter needs four enclosures. Usually that means downloading each file by hand."
+            "text": "This letter needs four enclosures."
           },
           {
-            "startFrame": 165,
-            "text": "But the documents are already in Paperless N G X."
+            "startFrame": 87,
+            "text": "By hand, you download each PDF."
+          },
+          {
+            "startFrame": 182,
+            "text": "You copy it into the project."
+          },
+          {
+            "startFrame": 256,
+            "text": "You number and list the enclosures."
+          },
+          {
+            "startFrame": 341,
+            "text": "And when a document changes, you start again."
           }
         ]
       }
@@ -36,7 +76,7 @@
     {
       "id": "archive",
       "template": "sw-capture",
-      "durationFrames": 360,
+      "durationFrames": 390,
       "footage": {
         "file": "assets/archive.webm",
         "inSeconds": 0
@@ -58,11 +98,11 @@
         "narrationCues": [
           {
             "startFrame": 0,
-            "text": "Here are the invoice, the service contract and the delivery note."
+            "text": "The documents are already in Paperless NGX: an invoice, a service contract and a delivery note."
           },
           {
-            "startFrame": 150,
-            "text": "Each document has an ID. That is all the letter needs."
+            "startFrame": 213,
+            "text": "Each document has an ID next to its title. This number is all you need."
           }
         ]
       }
@@ -70,7 +110,7 @@
     {
       "id": "source",
       "template": "sw-capture",
-      "durationFrames": 630,
+      "durationFrames": 705,
       "footage": {
         "file": "assets/source.webm",
         "inSeconds": 0
@@ -80,32 +120,50 @@
         "steps": [
           {
             "action": "highlight-lines",
+            "first": "\\usepackage{pdfannex-paperless}",
+            "last": "\\usepackage{pdfannex-paperless}"
+          },
+          {
+            "action": "highlight-lines",
             "first": "\\pdfannexsetup{annex-name=Enclosure, heading=Enclosures,",
             "last": "  layout=footer-safe, pagination=continue}"
           },
           {
             "action": "highlight-lines",
-            "first": "\\includepaperless[label=invoice,pages=1]",
-            "last": "\\includepaperless[label=terms,pages=2]"
+            "first": "\\includepaperless[label=invoice",
+            "last": "\\includepaperless[label=delivery]"
           },
           {
             "action": "highlight-lines",
-            "first": "\\includepaperless[label=contract]",
-            "last": "\\includepaperless[label=delivery]"
+            "first": "\\includepaperless[label=invoice",
+            "last": "\\includepaperless[label=terms"
+          },
+          {
+            "action": "highlight-lines",
+            "first": "(\\annexref{invoice})",
+            "last": "the delivery note \\annexref{delivery}."
           }
         ],
         "narrationCues": [
           {
             "startFrame": 0,
-            "text": "In the lay tech source, one setting renames the annexes to enclosures."
+            "text": "In the letter, first load the package."
           },
           {
-            "startFrame": 180,
-            "text": "The invoice is included twice: page one as the invoice, and page two as its terms."
+            "startFrame": 92,
+            "text": "This setting calls the attached documents enclosures."
           },
           {
-            "startFrame": 390,
-            "text": "The contract and the delivery note are included by their IDs too."
+            "startFrame": 202,
+            "text": "Each of these lines adds one enclosure. It names the document ID and a title."
+          },
+          {
+            "startFrame": 369,
+            "text": "The invoice document has two pages: page one is the invoice, and page two its terms."
+          },
+          {
+            "startFrame": 555,
+            "text": "In the text, the enclosure numbers are filled in for you."
           }
         ]
       }
@@ -113,7 +171,7 @@
     {
       "id": "build",
       "template": "sw-capture",
-      "durationFrames": 360,
+      "durationFrames": 420,
       "footage": {
         "file": "assets/build.webm",
         "inSeconds": 0
@@ -130,11 +188,11 @@
         "narrationCues": [
           {
             "startFrame": 0,
-            "text": "One build fetches the three documents."
+            "text": "After a one-time setup with your server address and access token, one build fetches the documents."
           },
           {
-            "startFrame": 135,
-            "text": "P D F annex stores the files and locks their exact versions."
+            "startFrame": 184,
+            "text": "PDF annex keeps a copy of each document in the project, so the letter does not change unexpectedly."
           }
         ]
       }
@@ -142,7 +200,7 @@
     {
       "id": "letter",
       "template": "sw-capture",
-      "durationFrames": 390,
+      "durationFrames": 360,
       "footage": {
         "file": "assets/letter.webm",
         "inSeconds": 0
@@ -159,7 +217,7 @@
             "action": "click-link",
             "text": "Enclosure 1",
             "targetPage": 2,
-            "at": 6.5,
+            "at": 5,
             "area": {
               "x": 996,
               "y": 808,
@@ -171,10 +229,10 @@
         "narrationCues": [
           {
             "startFrame": 0,
-            "text": "In the finished letter, the enclosures are numbered."
+            "text": "In the finished letter, all four enclosures are numbered."
           },
           {
-            "startFrame": 150,
+            "startFrame": 112,
             "text": "Each reference is a link. A click on enclosure one opens the invoice."
           }
         ]
@@ -183,7 +241,7 @@
     {
       "id": "list",
       "template": "sw-capture",
-      "durationFrames": 390,
+      "durationFrames": 360,
       "footage": {
         "file": "assets/list.webm",
         "inSeconds": 0
@@ -199,7 +257,7 @@
           {
             "action": "highlight-text",
             "text": "Enclosure 1: Invoice / Enclosure 2: Terms",
-            "from": 6.7,
+            "from": 5.9,
             "area": {
               "x": 394,
               "y": 684,
@@ -214,8 +272,8 @@
             "text": "The list below the signature is created automatically, with page numbers."
           },
           {
-            "startFrame": 180,
-            "text": "Both parts of the invoice document have their own entry."
+            "startFrame": 149,
+            "text": "The invoice and its terms have their own entries, although they come from one document."
           }
         ]
       }
@@ -248,15 +306,15 @@
         "narrationCues": [
           {
             "startFrame": 0,
-            "text": "Now Paperless N G X is switched off."
+            "text": "Do you need Paperless NGX for every build? No. Here, it is switched off."
           },
           {
-            "startFrame": 120,
+            "startFrame": 164,
             "text": "I change the greeting and build the letter again."
           },
           {
-            "startFrame": 270,
-            "text": "It still works, because the stored files are used."
+            "startFrame": 285,
+            "text": "It still works, because the copies in the project are used."
           }
         ]
       }
@@ -297,19 +355,19 @@
         "narrationCues": [
           {
             "startFrame": 0,
-            "text": "Paperless N G X is running again, and the delivery note has a new version."
+            "text": "Paperless NGX is running again. The delivery note was corrected: it now lists four chairs instead of three."
           },
           {
-            "startFrame": 195,
-            "text": "P D F annex status reports the update. The letter does not change yet."
+            "startFrame": 206,
+            "text": "PDF annex status shows that an update is available. The letter stays as it is until you accept the new version."
           },
           {
-            "startFrame": 405,
-            "text": "P D F annex update accepts the new version."
+            "startFrame": 419,
+            "text": "PDF annex update accepts it."
           },
           {
-            "startFrame": 555,
-            "text": "The next build puts the new delivery note into the letter."
+            "startFrame": 516,
+            "text": "After the next build, the corrected delivery note is in the letter."
           }
         ]
       }
@@ -333,7 +391,7 @@
         "narrationCues": [
           {
             "startFrame": 0,
-            "text": "P D F annex. No hassle with your lay tech attachments."
+            "text": "PDF annex paperless. Reference once, rebuild anytime."
           }
         ]
       }

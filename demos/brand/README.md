@@ -1,0 +1,22 @@
+# Title card style
+
+The title cards of all demo videos share the files in this directory, so type, layout and motion stay the same from video to video.
+
+- `cards.css` defines the text styles and the animations.
+- `render-card.mjs` turns an SVG card into a video. It embeds the font, reads the colors from the brand file in the video's workspace and puts each `reveal` line and each `item` behind its own clip area.
+- `wordmark.svg` is the logo for dark backgrounds. Its "paperless" is a lighter green (`#5cc486`) than the logo's `#237B45`, which is hard to read on the dark background.
+- `inter-display-*.woff2` are Latin subsets of Inter Display, the typeface of the logo, under the license in `OFL.txt`.
+
+A card is a 1920×1080 SVG that uses these classes and sets only positions and text:
+
+| Class | Use |
+|---|---|
+| `background`, `panel`, `accent` | fill colors from the brand file |
+| `kicker`, `title`, `heading` | text sizes; text without a class is 54 px |
+| `reveal` | a text line that slides up; lines follow each other in document order |
+| `bar` | the accent bar beside a title |
+| `disc`, `ring` | the pulsing circles behind the logo |
+| `logo` | fades in; use `href="brand/wordmark.svg"` |
+| `item` | a list entry that slides up when a narration cue starts; `data-cue="1"` is the second cue |
+
+Change timing in `cards.css`, not in a card. For another product, use its colors in the brand file and replace `wordmark.svg`.

@@ -1,0 +1,40 @@
+/* Type, layout and motion shared by all title cards.
+   The --color-* variables come from the brand file of the video's workspace. */
+@font-face { font-family: "Brand"; font-weight: 400; src: url("inter-display-regular.woff2"); }
+@font-face { font-family: "Brand"; font-weight: 700; src: url("inter-display-bold.woff2"); }
+
+:root {
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  --move: .9s;    /* one line sliding up */
+  --first: .3s;   /* pause before the first line */
+  --stagger: .15s; /* from one line to the next */
+  --pulse: 5s;
+}
+
+text { font-family: "Brand"; fill: var(--color-body); font-size: 54px; }
+.kicker { font-size: 48px; letter-spacing: 6px; }
+.title { font-size: 134px; font-weight: 700; letter-spacing: -1px; fill: var(--color-title); }
+.heading { font-size: 88px; font-weight: 700; letter-spacing: -.5px; fill: var(--color-title); }
+.background { fill: var(--color-background); }
+.panel { fill: var(--color-panel); }
+.accent, .bar { fill: var(--color-accent); }
+
+/* Text slides up from behind the lower edge of its own line. */
+.reveal { animation: reveal var(--move) var(--ease) calc(var(--first) + var(--line) * var(--stagger)) both; }
+@keyframes reveal { from { transform: translateY(var(--height)); } to { transform: none; } }
+
+/* The accent bar beside a title grows upwards. */
+.bar { transform-box: fill-box; transform-origin: bottom; animation: grow var(--move) var(--ease) .2s both; }
+@keyframes grow { from { transform: scaleY(0); } to { transform: none; } }
+
+/* The circles behind the logo pulse slowly. */
+.disc, .ring { transform-box: fill-box; transform-origin: center; animation: pulse var(--pulse) ease-in-out infinite; }
+.disc { fill: var(--color-accent); opacity: .14; }
+.ring { fill: none; stroke: var(--color-accent); stroke-width: 3; opacity: .6; animation-delay: -.8s; }
+@keyframes pulse { 0%, 100% { transform: none; } 50% { transform: scale(1.03); } }
+
+.logo { animation: fade .8s ease-out var(--first) both; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* A list entry slides up like a line of text, when narration cue data-cue starts (counted from 0). */
+.item { animation: reveal var(--move) var(--ease) var(--at) both; }

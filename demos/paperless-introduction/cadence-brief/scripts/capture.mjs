@@ -5,6 +5,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { connectDesktopBrowser } from './desktop-browser.mjs';
 import { waitForSavedSource } from './wait-for-saved-source.mjs';
+import { renderCard } from '../../../brand/render-card.mjs';
 
 const run = process.env.CADENCE_RUN_DIR;
 const workspace = process.env.CADENCE_WORKSPACE;
@@ -69,44 +70,6 @@ function browserLaunchOptions() {
   };
 }
 
-function workspaceFile(file) {
-  if (typeof file !== 'string' || !file.trim()) throw new Error('Capture asset path is required');
-  const root = path.resolve(workspace);
-  const resolved = path.resolve(root, file);
-  if (!resolved.startsWith(`${root}${path.sep}`) || !fs.existsSync(resolved) || !fs.statSync(resolved).isFile()) {
-    throw new Error(`Capture asset must be a workspace file: ${file}`);
-  }
-  return resolved;
-}
-
-async function renderSvgCard(svgFile, output, durationSeconds) {
-  const chromium = browserRuntime();
-  const browser = await chromium.launch(browserLaunchOptions());
-  const png = path.join(run, `${path.basename(output, '.webm')}.png`);
-  try {
-    const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
-    const svg = fs.readFileSync(svgFile, 'utf8').replace(
-      /(<image\b[^>]*\bhref=")([^"]+)(")/g,
-      (_match, prefix, file, suffix) => {
-        const imageFile = workspaceFile(path.relative(
-          workspace, path.resolve(path.dirname(svgFile), file),
-        ));
-        return `${prefix}data:image/svg+xml;base64,${fs.readFileSync(imageFile).toString('base64')}${suffix}`;
-      },
-    );
-    await page.setContent(`<html><body style="margin:0">${svg}</body></html>`, { waitUntil: 'load' });
-    await page.screenshot({ path: png });
-    execFileSync('ffmpeg', [
-      '-y', '-hide_banner', '-loglevel', 'error', '-loop', '1', '-framerate', String(frameRate),
-      '-i', png, '-t', String(durationSeconds), '-vf', 'format=yuv420p',
-      '-c:v', 'libvpx-vp9', '-deadline', 'realtime', '-cpu-used', '8', '-r', String(frameRate), output,
-    ], { stdio: 'inherit' });
-  } finally {
-    fs.rmSync(png, { force: true });
-    await browser.close();
-  }
-}
-
 async function renderOverlayPng(chromium, svg, file) {
   const browser = await chromium.launch(browserLaunchOptions());
   try {
@@ -124,7 +87,7 @@ function sourceOverlaySvg(source, visibleGroups, includeLink, showSaved) {
   const highlights = [
     ['\\usepackage{pdfannex-paperless}'],
     ['\\listofannexes', '\\includepaperless[label=cv]'],
-    ['See my CV in annex \\annexref{cv}.'],
+    ['See my CV in \\annexref{cv}.'],
   ];
   const rects = highlights.slice(0, visibleGroups).flatMap((needles) => needles.map((needle) => {
     const index = lines.findIndex((line) => line.includes(needle));
@@ -214,9 +177,12 @@ if (scene.swCapture.workflow === 'svg-card') {
   if (steps.length !== 1 || steps[0].action !== 'render-svg') {
     throw new Error('SVG card capture requires one render-svg step');
   }
-  const svgFile = workspaceFile(steps[0].file);
-  const seconds = scene.durationFrames / frameRate;
-  await renderSvgCard(svgFile, output, seconds);
+  await renderCard({
+    chromium: browserRuntime(), card: path.join(workspace, steps[0].file), output, seconds: sceneSeconds, frameRate,
+    brandFile: path.join(workspace, 'brands', `${storyboard.brand}.json`),
+    // The narration track starts half a second into the scene.
+    cues: (scene.swCapture.narrationCues ?? []).map((cue) => cue.startFrame / frameRate + 0.5),
+  });
 } else if (scene.swCapture.workflow === 'latex-source') {
   const steps = scene.swCapture.steps;
   if (steps.length !== 3 || steps.some((step) => !['replace-line', 'insert-before'].includes(step.action)
@@ -489,7 +455,7 @@ if (scene.swCapture.workflow === 'svg-card') {
     execFileSync('docker', ['cp', `${container}:${buildDir}/letter.pdf`, compiled]);
     const text = execFileSync('pdftotext', [compiled, '-'], { encoding: 'utf8' });
     const pages = Number(execFileSync('pdfinfo', [compiled], { encoding: 'utf8' }).match(/^Pages:\s+(\d+)/m)?.[1]);
-    if (!text.includes('Starfall Observatory') || !text.includes('Selected Work')
+    if (!text.includes('Sample Consulting') || !text.includes('Selected Projects')
         || pages !== 3) {
       throw new Error('Terminal build did not produce the expected letter and CV');
     }
@@ -696,7 +662,7 @@ if (scene.swCapture.workflow === 'svg-card') {
   try {
     await waitUntil(recordingStartedAt, 2);
     await movePointer({ x: 1850, y: 1010 }, { x: 1250, y: 750 });
-    desktop('xdotool', 'click', '--repeat', '400', '--delay', '12', '5');
+    desktop('xdotool', 'click', '--repeat', '285', '--delay', '12', '5');
     await waitUntil(recordingStartedAt, 8);
     await movePointer({ x: 1250, y: 750 }, { x: 24, y: 57 });
     clicks.push({ x: 24, y: 57, time: (Date.now() - recordingStartedAt) / 1000 });

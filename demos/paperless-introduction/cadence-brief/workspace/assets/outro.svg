@@ -1,8 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="pdfannex-paperless — no hassle with your LaTeX attachments">
-  <rect width="1920" height="1080" fill="#182c35"/>
-  <circle cx="960" cy="470" r="390" fill="#237b45" opacity=".1"/>
-  <circle cx="960" cy="470" r="300" fill="none" stroke="#237b45" stroke-width="3" opacity=".48"/>
-  <image x="550" y="370" width="820" height="198" href="pdfannex-paperless-wordmark-color.svg"/>
-  <path d="M440 690H1480" stroke="#237b45" stroke-width="3"/>
-  <text x="960" y="790" text-anchor="middle" fill="#e6f2e6" font-family="DejaVu Sans, sans-serif" font-size="40" font-weight="600">no hassle with your LaTeX attachments</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="pdfannex-paperless — Reference once, rebuild anytime">
+  <rect class="background" width="1920" height="1080"/>
+  <circle class="disc" cx="960" cy="450" r="390"/>
+  <circle class="ring" cx="960" cy="450" r="330"/>
+  <image class="logo" x="655" y="368.5" width="610" height="163" href="brand/wordmark.svg"/>
+  <text class="reveal" x="960" y="970" text-anchor="middle" style="font-size: 72px; font-weight: 700; fill: var(--color-title)">Reference once, rebuild anytime.</text>
 </svg>

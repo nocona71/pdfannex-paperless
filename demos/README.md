@@ -6,6 +6,8 @@ Demo videos are built in `video-as-code`, which is currently a private repositor
 
 `paperless-introduction/storyboard.json` was written for `pdfannex-demos`, an earlier private renderer that is now archived. The storyboards in the `cadence-brief/` folders use the `video-as-code` format.
 
+Title cards share the font, wordmark and animations in [`brand/`](brand/README.md).
+
 Current storyboards:
 
 - `paperless-introduction` — the core flow: a document ID becomes a linked annex, and the build survives offline.
@@ -14,7 +16,7 @@ Current storyboards:
 ## Private preview
 
 `paperless-introduction/cadence-brief/` is the runnable Cadence version of the
-Elara CV showcase. It keeps its own storyboard, pinned product workspace,
+introduction: an application letter with a CV from Paperless-ngx. It keeps its own storyboard, pinned product workspace,
 disposable Paperless setup, and capture scripts. To build a private unreviewed
 preview, run the manual `Request private video preview` workflow in this
 repository, selecting a reviewed branch or tag containing the brief. It requests

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { execFileSync, spawn } from 'node:child_process';
 import { connectDesktopBrowser } from '../../../paperless-introduction/cadence-brief/scripts/desktop-browser.mjs';
+import { renderCard } from '../../../brand/render-card.mjs';
 
 const { CADENCE_RUN_DIR: run, CADENCE_WORKSPACE: workspace, CADENCE_BRIEF_DIR: brief } = process.env;
 const state = JSON.parse(fs.readFileSync(path.join(run, 'paperless-state.json'), 'utf8'));
@@ -33,6 +34,9 @@ const step = (action, index = 0) => {
   if (!found) throw new Error(`Scene ${scene.id} needs step ${index + 1} of ${action}`);
   return found;
 };
+
+// Second at which narration cue `index` starts in the narration track.
+const cue = (index) => scene.swCapture.narrationCues[index].startFrame / frameRate;
 
 const HOME = '/home/demo/letter';
 const GREEN = '0x237b45';
@@ -224,20 +228,12 @@ function openPdf(page) {
 
 const workflows = {
   async 'svg-card'() {
-    const dir = path.join(workspace, path.dirname(step('render-svg').file));
-    const svg = fs.readFileSync(path.join(workspace, step('render-svg').file), 'utf8').replace(/(<image\b[^>]*\bhref=")([^"]+)(")/g,
-      (_all, before, file, after) => `${before}data:image/svg+xml;base64,${fs.readFileSync(path.join(dir, path.basename(file))).toString('base64')}${after}`);
-    const executablePath = [process.env.CHROMIUM_PATH, '/usr/bin/chromium-browser', '/snap/bin/chromium'].find((file) => file && fs.existsSync(file));
-    const browser = await chromium().launch({ headless: true, args: ['--no-sandbox'], ...(executablePath ? { executablePath } : {}) });
-    const png = path.join(run, `${scene.id}.png`);
-    try {
-      const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
-      await page.setContent(`<html><body style="margin:0">${svg}</body></html>`, { waitUntil: 'load' });
-      await page.screenshot({ path: png });
-    } finally { await browser.close(); }
-    execFileSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', '-loop', '1', '-framerate', String(frameRate), '-i', png,
-      '-t', String(seconds), '-c:v', 'libvpx-vp9', '-deadline', 'realtime', '-cpu-used', '8', '-pix_fmt', 'yuv420p', output]);
-    fs.rmSync(png);
+    await renderCard({
+      chromium: chromium(), card: path.join(workspace, step('render-svg').file), output, seconds, frameRate,
+      brandFile: path.join(workspace, 'brands', `${storyboard.brand}.json`),
+      // The narration track starts half a second into the scene.
+      cues: scene.swCapture.narrationCues.map((_cue, index) => cue(index) + 0.5),
+    });
   },
 
   async 'paperless-documents'() {
@@ -252,7 +248,7 @@ const workflows = {
       await pause(1500);
       xdo('mousemove', '--sync', '950', '900');
       await record(async ({ at, now }) => {
-        await at(4);
+        await at(cue(1) - 1.3);
         const target = await link.boundingBox();
         await movePointer({ x: 950, y: 900 }, { x: target.x + target.width / 2, y: target.y + target.height / 2 });
         xdo('click', '1');
@@ -273,13 +269,12 @@ const workflows = {
     xdo('key', 'ctrl+0');
     xdo('key', '--repeat', '11', '--delay', '100', 'ctrl+plus');
     xdo('mousemove', '--sync', '1800', '900');
-    const cues = scene.swCapture.narrationCues;
     await record(async ({ at }) => {
       for (const [index, item] of steps.entries()) {
         const first = lines.findIndex((line) => line.startsWith(item.first));
         const last = lines.findIndex((line) => line.startsWith(item.last));
         if (item.action !== 'highlight-lines' || first < 0 || last < first) throw new Error('Cannot find the lines to highlight');
-        await at(cues[index].startFrame / frameRate + 1.2);
+        await at(cue(index) + 0.8);
         xdo('key', '--clearmodifiers', 'ctrl+Home');
         if (first) xdo('key', '--clearmodifiers', '--repeat', String(first), '--delay', '5', 'Down');
         xdo('key', '--clearmodifiers', '--repeat', String(last - first + 1), '--delay', '40', 'shift+Down');
@@ -295,7 +290,7 @@ const workflows = {
       await runCommand(step('run').command);
       await pause(1000);
     });
-    checkPdf(5, 'INV-2026-0815', 'Terms and conditions', 'Service contract', 'Enclosure 4: Delivery note');
+    checkPdf(5, 'Invoice No. 1042', 'Terms and conditions', 'Service contract', 'Enclosure 4: Delivery note');
   },
 
   async 'pdf-tour'() {
@@ -344,7 +339,7 @@ const workflows = {
       xdo('key', 'Return');
       await waitFor(() => statuses().length > down, 'curl', 8000);
       if (statuses()[down] === '0') throw new Error('Paperless still answers');
-      await at(4.4);
+      await at(cue(1) + 0.3);
       place('letter.tex', 60, 10, 1800, 520);
       xdo('key', '--clearmodifiers', 'Home');
       xdo('key', '--clearmodifiers', 'shift+End');
@@ -353,7 +348,7 @@ const workflows = {
       xdo('key', '--clearmodifiers', 'ctrl+s');
       const expected = letterSource().replace(before, after);
       await waitFor(() => desktop('cat', `${HOME}/letter.tex`) === expected, 'saved greeting', 4000);
-      await at(9);
+      await at(cue(2) - 0.8);
       place('Terminal', 60, 560, 1800, 500);
       await runCommand(step('run').command);
       await pause(1000);
@@ -382,7 +377,6 @@ const workflows = {
       await showWholePage(page);
       xdo('mousemove', '--sync', '1900', '1070');
       await record(async ({ at }) => {
-        const cue = (index) => scene.swCapture.narrationCues[index].startFrame / frameRate;
         await at(cue(1) - 0.3);
         await close();
         place('Terminal', 60, 40, 1800, 1000);

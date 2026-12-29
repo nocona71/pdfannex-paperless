@@ -41,7 +41,7 @@ url = "http://127.0.0.1:" + port
 work = run / "paperless-project"
 work.mkdir()
 cv = work / "cv.tex"
-shutil.copyfile(brief / "templates" / "elara-cv.tex", cv)
+shutil.copyfile(brief / "templates" / "cv.tex", cv)
 subprocess.run(["latexmk", "-pdf", "-outdir=.", "-interaction=batchmode", "-halt-on-error", cv.name],
                cwd=work, check=True, stdout=subprocess.DEVNULL)
 cv_pages = next(
@@ -68,7 +68,7 @@ token = request("/api/token/", auth)["token"]
 boundary = "cadence-" + uuid.uuid4().hex
 body = (
     f"--{boundary}\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\n"
-    f"Elara Moonbrook CV\r\n--{boundary}\r\n"
+    f"Curriculum Vitae\r\n--{boundary}\r\n"
     "Content-Disposition: form-data; name=\"document\"; filename=\"cv.pdf\"\r\n"
     "Content-Type: application/pdf\r\n\r\n"
 ).encode() + (work / "cv.pdf").read_bytes() + f"\r\n--{boundary}--\r\n".encode()
@@ -87,9 +87,9 @@ while time.monotonic() < deadline:
 else:
     raise TimeoutError("Paperless did not finish processing the fictional CV")
 
-response = request("/api/documents/?" + urlencode({"title_search": "Elara Moonbrook CV"}), token=token)
+response = request("/api/documents/?" + urlencode({"title_search": "Curriculum Vitae"}), token=token)
 docs = response if isinstance(response, list) else response["results"]
-matches = [item["id"] for item in docs if item["title"] == "Elara Moonbrook CV"]
+matches = [item["id"] for item in docs if item["title"] == "Curriculum Vitae"]
 if len(matches) != 1 or not isinstance(matches[0], int):
     raise RuntimeError("Paperless did not return exactly one fictional CV")
 document_id = matches[0]
@@ -132,9 +132,9 @@ cv_page_one = subprocess.check_output(
 cv_page_two = subprocess.check_output(
     ["pdftotext", "-f", "3", "-l", "3", pdf.name, "-"], cwd=work, text=True,
 )
-if "Starfall Observatory" not in cv_page_one:
+if "Sample Consulting" not in cv_page_one:
     raise RuntimeError("Generated report does not contain the fictional CV")
-if "Selected Work" not in cv_page_two:
+if "Selected Projects" not in cv_page_two:
     raise RuntimeError("Generated report does not contain the second CV page")
 for page in (2, 3):
     text = subprocess.check_output(
