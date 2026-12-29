@@ -150,10 +150,10 @@ await stage.playScene({
       const viewer = await PdfViewer.open(page);
       stage.putPointer(1760, 900);
       await record(async () => {
-        await at(1.5);
-        await viewer.scroll({ number: 2, duration: 2200 });
-        await at(4.6);
-        await viewer.scroll({ number: 3, duration: 1800 });
+        await at(1);
+        await viewer.scroll({ number: 2, duration: 1800 });
+        await at(3.4);
+        await viewer.scroll({ number: 3, duration: 1600 });
         await at(cue(1) + 0.6);
         click(await viewer.area(viewer.bookmark('Curriculum Vitae')));
         await at(cue(2) + 0.6);

@@ -1,22 +1,44 @@
-/* Show PDF.js as plain content: the pages and, beside them, large bookmarks. */
-:root { --sidebar: 460px; }
-body, #outerContainer, #viewerContainer { background: #182c35 !important; }
-/* The bookmark panel is inside the toolbar, so only the toolbar's buttons are hidden. */
-#toolbarContainer { visibility: hidden !important; height: 0 !important; }
-#viewsManagerHeader, #viewsManagerResizer { display: none !important; }
+/* Show PDF.js as the window of a PDF reader: a tab with the file name, a toolbar, bookmarks beside gray-framed pages. */
+:root { --bookmarks: 450px; --tab: 54px; --tools: 72px; color-scheme: only light !important; }
+body { background: url("/background.png") !important; }
+#outerContainer {
+  position: absolute !important; inset: 40px 60px !important; width: auto !important; height: auto !important;
+  border-radius: 22px; overflow: hidden; background: #e4e6e8 !important; box-shadow: 0 18px 52px rgb(0 0 0 / .5);
+  transform: translateZ(0); /* fixed parts stay inside the window */
+}
+/* The tab with the file name */
+#outerContainer::before {
+  content: "letter.pdf"; position: absolute; z-index: 1; left: 24px; top: 10px; height: calc(var(--tab) - 10px); width: 280px; box-sizing: border-box; padding-left: 64px;
+  font: 600 24px/44px "DejaVu Sans", sans-serif; color: #202428; border-radius: 12px 12px 0 0;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 34'%3E%3Cpath d='M4 0h16l8 8v23a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3z' fill='%23c8322b'/%3E%3Cpath d='M20 0v8h8z' fill='%23fff' opacity='.5'/%3E%3Ctext x='14.5' y='25' text-anchor='middle' font-family='DejaVu Sans,sans-serif' font-size='10' font-weight='bold' fill='%23fff'%3EPDF%3C/text%3E%3C/svg%3E") 20px 7px / 27px 31px no-repeat;
+}
+#mainContainer { position: absolute !important; inset: var(--tab) 0 0 0 !important; width: auto !important; min-width: 0 !important; }
+/* The toolbar, larger than usual */
+.toolbar { height: var(--tools) !important; }
+#toolbarContainer { height: var(--tools) !important; background: #fff !important; box-shadow: 0 1px 0 #c4c8cc !important; }
+#toolbarViewer { height: 100% !important; }
+#toolbarViewerLeft > :not(#viewsManager), #toolbarViewerMiddle, #toolbarViewerRight { zoom: 1.75; }
+#editorModeButtons, #editorModeSeparator, #loadingBar { display: none !important; }
+/* The bookmarks */
 #viewsManager {
   visibility: visible !important; position: fixed !important;
-  inset: 0 auto 0 0 !important; width: var(--sidebar) !important; height: 100% !important; max-height: none !important;
+  inset: calc(var(--tab) + var(--tools) + 1px) auto 0 0 !important; width: var(--bookmarks) !important; height: auto !important; max-height: none !important;
   transform: none !important; margin: 0 !important; padding: 0 !important; box-sizing: border-box;
-  border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: #203c45 !important;
+  border: 0 !important; border-right: 1px solid #c4c8cc !important; border-radius: 0 !important; box-shadow: none !important; background: #f6f7f8 !important;
 }
-#viewsManagerContent { width: 100% !important; height: 100% !important; padding: 28px 12px !important; box-sizing: border-box; background: none !important; }
-#viewerContainer { inset: 0 0 0 var(--sidebar) !important; width: auto !important; height: 100% !important; scrollbar-width: none; transition: none !important; }
-#outlinesView, #outlinesView .treeItem > a { font-family: "DejaVu Sans", sans-serif !important; font-size: 25px !important; line-height: 1.35 !important; color: #e6f2e6 !important; }
-#outlinesView .treeItem > a { min-width: 0 !important; padding: 8px 10px !important; white-space: normal !important; border-radius: 8px; }
-#outlinesView .treeItem > a, #outlinesView .treeItem.selected > a { background: none !important; }
-#outlinesView .treeItem > a:hover { background: rgb(255 255 255 / .08) !important; }
+#viewsManager::before { content: "Bookmarks"; display: block; padding: 24px 24px 0; font: 700 26px/1.3 "DejaVu Sans", sans-serif; color: #202428; }
+#viewsManagerHeader, #viewsManagerResizer { display: none !important; }
+#viewsManagerContent { width: 100% !important; height: auto !important; padding: 14px 12px !important; box-sizing: border-box; background: none !important; }
+#outlinesView, #outlinesView .treeItem > a { font-family: "DejaVu Sans", sans-serif !important; font-size: 24px !important; line-height: 1.35 !important; color: #202428 !important; }
+#outlinesView .treeItem > a {
+  min-width: 0 !important; white-space: normal !important; border-radius: 8px; padding: 9px 10px 9px 44px !important;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 24'%3E%3Cpath d='M2 1h14v21l-7-6-7 6z' fill='none' stroke='%235b636b' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") 12px 14px / 17px 23px no-repeat !important;
+}
+#outlinesView .treeItem > a:hover { background-color: rgb(0 0 0 / .06) !important; }
 #outlinesView .treeItems { margin-inline-start: 34px !important; }
 #outlinesView .treeItemToggler { display: none !important; }
 #outlinesView .treeItemToggler.treeItemsHidden ~ .treeItems { display: block !important; }
-.pdfViewer .page { margin: 0 auto 28px !important; border: 0 !important; }
+/* The pages */
+#viewerContainer { inset: calc(var(--tools) + 1px) 0 0 var(--bookmarks) !important; width: auto !important; height: auto !important; background: #d3d6d9 !important; transition: none !important; }
+.pdfViewer { padding-top: 24px !important; }
+.pdfViewer .page { margin: 0 auto 28px !important; border: 0 !important; box-shadow: 0 2px 10px rgb(0 0 0 / .28); }

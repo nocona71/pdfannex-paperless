@@ -27,7 +27,7 @@ await stage.playScene({
       await pause(1500);
       stage.putPointer(950, 900);
       await record(async () => {
-        await at(cue(1) - 1.8);
+        await at(cue(1) - 0.7);
         click(await link.boundingBox());
         await idBadge(page).waitFor({ state: 'visible', timeout: 10000 });
         await stage.showWholePage(page);
@@ -61,13 +61,14 @@ await stage.playScene({
       highlight(setup.text, cue(2) - 0.3);
       await at(cue(2) - 0.2);
       editor.scrollToEnd();
-      await insert(documents, 22);
+      await insert(documents, 12);
       editor.scrollToEnd();
       if (editor.source !== complete) throw new Error('The scene did not reach the expected source');
-      const sameDocument = documents.text.slice(0, 2);
       await at(cue(3) + 0.3);
-      highlight(sameDocument, cue(4));
-      await at(cue(4) + 0.5);
+      highlight(documents.text.slice(0, 2), cue(4));
+      await at(cue(4) + 0.2);
+      highlight(documents.text.slice(2), cue(5));
+      await at(cue(5) + 0.5);
       for (const label of ['invoice', 'terms', 'contract', 'delivery']) editor.highlightText(`\\annexref{${label}}`);
     });
   },
@@ -89,7 +90,9 @@ await stage.playScene({
       const viewer = await PdfViewer.open(page);
       stage.putPointer(1760, 900);
       await record(async () => {
-        await at(1.5);
+        await at(0.6);
+        await viewer.scroll({ locator: viewer.link(1, 0), to: 480 });
+        await at(2.4);
         for (const index of [0, 1, 2, 3]) {
           const { x, y, width, height } = await viewer.area(viewer.link(1, index));
           mark(box({ x: x - 6, y: y - 1, width: width + 12, height: height + 2 }), { to: cue(1) });
@@ -164,7 +167,7 @@ await stage.playScene({
       stage.putPointer(1900, 1070);
       await record(async () => {
         await at(cue(1) - 0.6);
-        await page.goto('data:text/html,<body style="background:%23182c35">');
+        await page.goto(stage.EMPTY_PAGE);
         stage.showWindow('Terminal');
         await runCommand(status.command);
         await at(cue(2));

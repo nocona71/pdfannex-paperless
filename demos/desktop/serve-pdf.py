@@ -1,14 +1,17 @@
-"""Serve PDF.js and one PDF file on localhost:8001. Usage: serve-pdf.py FILE"""
+"""Serve PDF.js, one PDF file and the background picture on localhost:8001. Usage: serve-pdf.py FILE"""
 import functools
 import http.server
 import sys
+
+
+FILES = {"/document.pdf": sys.argv[1], "/background.png": "/tmp/background.png"}
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, ".mjs": "text/javascript"}
 
     def translate_path(self, path):
-        return sys.argv[1] if path.split("?")[0] == "/document.pdf" else super().translate_path(path)
+        return FILES.get(path.split("?")[0]) or super().translate_path(path)
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-store")

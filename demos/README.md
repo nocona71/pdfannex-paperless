@@ -8,6 +8,8 @@ Demo videos are built in `video-as-code`, which is currently a private repositor
 
 Title cards share the font, wordmark and animations in [`brand/`](brand/README.md), and both videos are recorded on the desktop in [`desktop/`](desktop/README.md).
 
+The narration is spoken by [Kokoro](https://github.com/hexgrad/kokoro). In a storyboard, asterisks mark an emphasized word, and `voice.pronunciations` contains the phonemes of names such as LaTeX.
+
 Current storyboards:
 
 - `paperless-introduction` — the core flow: a document ID becomes a linked annex, and the build survives offline.

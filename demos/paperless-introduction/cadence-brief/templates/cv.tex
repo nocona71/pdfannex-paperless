@@ -5,14 +5,14 @@
 \usepackage[left=88mm,right=16mm,top=18mm,bottom=24mm]{geometry}
 \usepackage{xcolor,tikz,hyperref,enumitem}
 \hypersetup{hidelinks}
-\definecolor{ink}{HTML}{203C45}
-\definecolor{leaf}{HTML}{237B45}
-\definecolor{mist}{HTML}{E6F2E6}
-\setlist[itemize]{nosep,leftmargin=1.2em,label=\textcolor{leaf}{\textbullet}}
+\definecolor{ink}{HTML}{4A1F33}
+\definecolor{accent}{HTML}{B03A5B}
+\definecolor{mist}{HTML}{F8E9EE}
+\setlist[itemize]{nosep,leftmargin=1.2em,label=\textcolor{accent}{\textbullet}}
 \setlength{\parindent}{0pt}
 \pagestyle{empty}
-\newcommand{\cvsection}[1]{\par\vspace{7mm}{\Large\bfseries\color{leaf}#1}\par\vspace{1mm}{\color{leaf}\hrule height 1pt}\vspace{3mm}}
-\newcommand{\cventry}[3]{{\large\bfseries\color{ink}#1}\hfill{\color{leaf}#3}\par\textcolor{black!65}{#2}\par\vspace{1.5mm}}
+\newcommand{\cvsection}[1]{\par\vspace{7mm}{\Large\bfseries\color{accent}#1}\par\vspace{1mm}{\color{accent}\hrule height 1pt}\vspace{3mm}}
+\newcommand{\cventry}[3]{{\large\bfseries\color{ink}#1}\hfill{\color{accent}#3}\par\textcolor{black!65}{#2}\par\vspace{1.5mm}}
 \newcommand{\sidehead}[1]{\par\vspace{9mm}{\large\bfseries #1}\par\vspace{1mm}{\hrule height .6pt}\vspace{3mm}}
 \newcommand{\level}[2]{#1\par\vspace{1.5mm}\tikz{\fill[white!25!ink](0,0)rectangle(5.2,.16);\fill[mist](0,0)rectangle(#2,.16);}\par\vspace{3mm}}
 % The colored column on the left; the page number stays free below the text.
@@ -23,7 +23,7 @@
 \begin{document}
 \pdfbookmark[0]{Curriculum Vitae}{cv}
 \sidebar{\centering
-  \tikz{\node[circle,fill=leaf,minimum size=34mm,text width=,align=center,font=\Huge\bfseries]{\makebox[0pt]{AE}};}\par\raggedright
+  \tikz{\node[circle,fill=accent,minimum size=34mm,text width=,align=center,font=\Huge\bfseries]{\makebox[0pt]{AE}};}\par\raggedright
   \sidehead{Contact}
   alex@example.com\par\vspace{1.5mm}12 Sample Street\par 12345 Exampletown
   \sidehead{Languages}
@@ -32,7 +32,7 @@
   \level{Project planning}{4.9}\level{Budgets}{4.5}\level{Negotiation}{4}\level{\LaTeX}{4.2}
   \vspace{9mm}\footnotesize Fictional document}%
 {\fontsize{30}{34}\selectfont\bfseries\color{ink}Alex Example}\par\vspace{2mm}
-{\Large\color{leaf}Project Manager}\par
+{\Large\color{accent}Project Manager}\par
 \cvsection{Profile}
 Project manager with six years of experience in office and software projects. Used to small teams, fixed budgets and clear reports.
 \cvsection{Experience}

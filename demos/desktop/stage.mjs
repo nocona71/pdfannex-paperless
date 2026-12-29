@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { execFileSync, spawn } from 'node:child_process';
 import { connectDesktopBrowser } from './browser.mjs';
 import { waitForSavedSource } from './wait-for-saved-source.mjs';
-import { renderCard } from '../brand/render-card.mjs';
+import { background, renderCard } from '../brand/render-card.mjs';
 import { annotate, box, circle } from '../brand/annotate.mjs';
 
 const { CADENCE_RUN_DIR: run, CADENCE_WORKSPACE: workspace, CADENCE_BRIEF_DIR: brief } = process.env;
@@ -328,6 +328,8 @@ export async function showWholePage(page) {
   await pause(1000);
 }
 
+/** Where the pages start in the window of pdf-viewer.css. */
+const PAGES_TOP = 167;
 /** Show the finished letter in PDF.js. The areas it returns are screen coordinates. */
 export class PdfViewer {
   constructor(page) { this.page = page; }
@@ -344,7 +346,7 @@ export class PdfViewer {
   }
   async area(locator) {
     const area = await locator.boundingBox();
-    if (!area || area.y < 0 || area.y + area.height > 1080) throw new Error(`Not visible in the PDF viewer: ${locator}`);
+    if (!area || area.y < PAGES_TOP - 60 || area.y + area.height > 1040) throw new Error(`Not visible in the PDF viewer: ${locator}`);
     return area;
   }
   bookmark(text) { return this.page.locator('#outlinesView a').filter({ hasText: text }); }
@@ -363,7 +365,7 @@ export class PdfViewer {
     return { x: area.x - 14, y: area.y - 1, width: area.width + 28, height: area.height + 2 };
   }
   /** Scroll smoothly until page `number` is at the top, or `locator` is at screen height `to`. */
-  async scroll({ number, locator, to = 0, duration = 1500 }) {
+  async scroll({ number, locator, to = PAGES_TOP + 20, duration = 1500 }) {
     const target = locator ?? this.page.locator(`.page[data-page-number="${number}"]`);
     await target.evaluate((element, options) => new Promise((resolve) => {
       const container = document.getElementById('viewerContainer');
@@ -380,6 +382,26 @@ export class PdfViewer {
   }
 }
 
+/** Show the background of the title cards behind the windows, too. */
+async function setBackground() {
+  const file = path.join(run, 'background.png');
+  if (!fs.existsSync(file)) {
+    const executablePath = [process.env.CHROMIUM_PATH, '/usr/bin/chromium-browser', '/snap/bin/chromium'].find((item) => item && fs.existsSync(item));
+    const browser = await chromium().launch({ headless: true, args: ['--no-sandbox'], ...(executablePath ? { executablePath } : {}) });
+    try {
+      const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+      await page.setContent(`<body style="margin:0"><svg width="1920" height="1080">${background()}</svg></body>`);
+      await page.screenshot({ path: file });
+    } finally {
+      await browser.close();
+    }
+  }
+  writeDesktop('/tmp/background.png', fs.readFileSync(file));
+  desktop('hsetroot', '-fill', '/tmp/background.png');
+}
+/** Page that looks like the empty desktop, for a browser behind other windows. */
+export const EMPTY_PAGE = 'file:///tmp/background.png';
+
 export const crop = (source, filter, target) => execFileSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', '-i', source, '-vf', filter, target]);
 
 // Scenes
@@ -394,6 +416,7 @@ export async function playScene(workflows) {
   if (workflow === 'svg-card') return card();
   if (!Object.hasOwn(workflows, workflow)) throw new Error(`Unknown software capture workflow: ${workflow}`);
   closeWindows();
+  await setBackground();
   await workflows[workflow]();
   return closeWindows();
 }

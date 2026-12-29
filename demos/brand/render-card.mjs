@@ -5,6 +5,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
 
+const BROWSERS = 4; // taking the pictures is the slow part
 const brandDir = path.dirname(fileURLToPath(import.meta.url));
 const TYPES = { '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 const embed = (file) => {
@@ -21,17 +22,22 @@ function colorVariables(brandFile) {
   }).join(' ');
 }
 
+/** The shared background as SVG elements. */
+export const background = () => fs.readFileSync(path.join(brandDir, 'background.svg'), 'utf8').replace(/^[^]*?<svg[^>]*>|<\/svg>\s*$/g, '');
+
 /** `cues` are the start times of the narration cues in seconds from the start of the scene.
  * `brand/<file>` in an href is a file of this directory; other paths are relative to the card. */
 export async function renderCard({ chromium, card, brandFile, output, seconds, frameRate, cues = [] }) {
   const css = fs.readFileSync(path.join(brandDir, 'cards.css'), 'utf8')
     .replace(/url\("([^"]+)"\)/g, (_all, file) => `url("${embed(path.join(brandDir, file))}")`);
-  const svg = fs.readFileSync(card, 'utf8').replace(/(<image\b[^>]*\bhref=")([^"]+)(")/g, (_all, before, file, after) => (
+  const svg = fs.readFileSync(card, 'utf8').replace(/<rect class="background"[^>]*\/>/, background).replace(/(<image\b[^>]*\bhref=")([^"]+)(")/g, (_all, before, file, after) => (
     before + embed(file.startsWith('brand/') ? path.join(brandDir, path.basename(file)) : path.join(path.dirname(card), path.basename(file))) + after));
   const executablePath = [process.env.CHROMIUM_PATH, '/usr/bin/chromium-browser', '/snap/bin/chromium'].find((file) => file && fs.existsSync(file));
-  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'], ...(executablePath ? { executablePath } : {}) });
+  const browsers = [];
   let encoder;
-  try {
+  const openCard = async () => {
+    const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'], ...(executablePath ? { executablePath } : {}) });
+    browsers.push(browser);
     const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
     await page.setContent(`<html><style>:root { ${colorVariables(brandFile)} } ${css}</style><body style="margin:0">${svg}</body></html>`, { waitUntil: 'load' });
     await page.evaluate(async (cueTimes) => {
@@ -63,23 +69,34 @@ export async function renderCard({ chromium, card, brandFile, output, seconds, f
       }
       document.getAnimations().forEach((animation) => animation.pause());
     }, cues);
+    return page;
+  };
+  const takePicture = async (page, frame) => {
+    await page.evaluate((time) => document.getAnimations().forEach((animation) => { animation.currentTime = time; }), frame * 1000 / frameRate);
+    return page.screenshot({ type: 'png' });
+  };
+  try {
+    const pages = await Promise.all(Array.from({ length: BROWSERS }, openCard));
     encoder = spawn('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'png', '-framerate', String(frameRate), '-i', '-',
       '-c:v', 'libvpx-vp9', '-deadline', 'realtime', '-cpu-used', '8', '-b:v', '6M', '-pix_fmt', 'yuv420p', output], { stdio: ['pipe', 'inherit', 'inherit'] });
     const closed = once(encoder, 'close');
     closed.catch(() => {});
     let broken;
     encoder.stdin.on('error', (error) => { broken = error; });
-    for (let frame = 0; frame < Math.round(seconds * frameRate); frame += 1) {
-      await page.evaluate((time) => document.getAnimations().forEach((animation) => { animation.currentTime = time; }), frame * 1000 / frameRate);
-      const image = await page.screenshot({ type: 'png' });
-      if (broken) throw broken;
-      if (!encoder.stdin.write(image)) await Promise.race([once(encoder.stdin, 'drain'), closed]);
+    // Each browser draws every BROWSERS-th frame; the frames are written in order.
+    const frames = Math.round(seconds * frameRate);
+    for (let first = 0; first < frames; first += BROWSERS) {
+      const images = await Promise.all(pages.slice(0, frames - first).map((page, index) => takePicture(page, first + index)));
+      for (const image of images) {
+        if (broken) throw broken;
+        if (!encoder.stdin.write(image)) await Promise.race([once(encoder.stdin, 'drain'), closed]);
+      }
     }
     encoder.stdin.end();
     const [code] = await closed;
     if (code !== 0) throw new Error(`Card encoder failed (exit ${code})`);
   } finally {
     encoder?.stdin.destroy();
-    await browser.close();
+    await Promise.all(browsers.map((browser) => browser.close()));
   }
 }

@@ -2,13 +2,23 @@
   "title": "An application letter with a CV from Paperless",
   "brand": "paperless-demo@1.0.0",
   "language": "en",
+  "voice": {
+    "engine": "kokoro",
+    "speaker": "af_heart",
+    "pronunciations": {
+      "Paperless-ngx": "pˈApəɹləs ˌɛnʤˌiˈɛks",
+      "LaTeX": "lˈAtˌɛk",
+      "pdfannex-paperless": "pˌidˌiˈɛf ˈænˌɛks pˈApəɹləs",
+      "pdfannex": "pˌidˌiˈɛf ˈænˌɛks"
+    }
+  },
   "profile": "tutorial-1080p30",
   "presentation": "finished",
   "scenes": [
     {
       "id": "intro",
       "template": "sw-capture",
-      "durationFrames": 330,
+      "durationFrames": 280,
       "footage": {
         "file": "assets/intro.webm",
         "inSeconds": 0
@@ -24,11 +34,11 @@
         "narrationCues": [
           {
             "startFrame": 0,
-            "text": "Your CV is in Paperless NGX. Your application letter is written in lay tech."
+            "text": "Your CV is in Paperless-ngx. Your application letter is written in LaTeX."
           },
           {
-            "startFrame": 171,
-            "text": "PDF annex paperless attaches the CV for you."
+            "startFrame": 164,
+            "text": "pdfannex-paperless brings them *together*."
           }
         ]
       }
@@ -36,7 +46,7 @@
     {
       "id": "latex-source",
       "template": "sw-capture",
-      "durationFrames": 930,
+      "durationFrames": 770,
       "footage": {
         "file": "assets/source.webm",
         "inSeconds": 0
@@ -71,22 +81,22 @@
         "narrationCues": [
           {
             "startFrame": 0,
-            "text": "First, you load the package. It connects your letter to Paperless NGX."
+            "text": "First, you load the package. It connects your letter to Paperless-ngx."
           },
           {
-            "startFrame": 210,
-            "text": "Next, you add the CV as an annex, and a list of all annexes. The document ID is still missing. You get it from Paperless NGX in the next step."
+            "startFrame": 150,
+            "text": "Next, you add the CV as an annex, and a list of *all* annexes. The document ID is still missing. You'll get it from Paperless-ngx in the next step."
           },
           {
-            "startFrame": 546,
-            "text": "In the text, you refer to the CV by its label."
+            "startFrame": 474,
+            "text": "In the text, you refer to the CV by its *label*."
           },
           {
-            "startFrame": 705,
-            "text": "The finished letter shows the annex number here, as a link."
+            "startFrame": 585,
+            "text": "The finished letter shows the annex number here, as a *link*."
           },
           {
-            "startFrame": 816,
+            "startFrame": 688,
             "text": "Now, save the letter."
           }
         ]
@@ -95,7 +105,7 @@
     {
       "id": "paperless-document",
       "template": "sw-capture",
-      "durationFrames": 315,
+      "durationFrames": 260,
       "footage": {
         "file": "assets/paperless.webm",
         "inSeconds": 0
@@ -115,11 +125,11 @@
         "narrationCues": [
           {
             "startFrame": 0,
-            "text": "In Paperless NGX, you open the CV."
+            "text": "In Paperless-ngx, you open the CV."
           },
           {
-            "startFrame": 138,
-            "text": "The document ID is next to the title. One click copies it."
+            "startFrame": 102,
+            "text": "The document ID is right next to the title. *One* click copies it."
           }
         ]
       }
@@ -127,7 +137,7 @@
     {
       "id": "insert-document-id",
       "template": "sw-capture",
-      "durationFrames": 360,
+      "durationFrames": 305,
       "footage": {
         "file": "assets/insert-id.webm",
         "inSeconds": 0
@@ -158,11 +168,11 @@
         "narrationCues": [
           {
             "startFrame": 0,
-            "text": "The include paperless command uses this ID to get the PDF from Paperless NGX."
+            "text": "The include paperless command uses this ID to get the PDF from Paperless-ngx."
           },
           {
-            "startFrame": 177,
-            "text": "You enter the ID between the empty braces."
+            "startFrame": 187,
+            "text": "You enter the ID between the *empty* braces."
           }
         ]
       }
@@ -170,7 +180,7 @@
     {
       "id": "compile-letter",
       "template": "sw-capture",
-      "durationFrames": 420,
+      "durationFrames": 370,
       "footage": {
         "file": "assets/compile.webm",
         "inSeconds": 0
@@ -187,11 +197,11 @@
         "narrationCues": [
           {
             "startFrame": 0,
-            "text": "After a one-time setup with your server address and access token, one build fetches the CV."
+            "text": "After a one-time setup with your server address and access token, *one* build fetches the CV."
           },
           {
-            "startFrame": 210,
-            "text": "A copy stays in the project, so you can rebuild the letter anytime, even offline."
+            "startFrame": 178,
+            "text": "A copy stays in your project, so you can rebuild the letter *anytime*, even offline."
           }
         ]
       }
@@ -199,7 +209,7 @@
     {
       "id": "generated-report",
       "template": "sw-capture",
-      "durationFrames": 720,
+      "durationFrames": 525,
       "footage": {
         "file": "assets/report.webm",
         "inSeconds": 0
@@ -214,19 +224,19 @@
         "narrationCues": [
           {
             "startFrame": 0,
-            "text": "This is the finished PDF: the letter, followed by both pages of the CV."
+            "text": "And this is the finished PDF: the letter, followed by *both* pages of the CV."
           },
           {
-            "startFrame": 225,
-            "text": "The CV has its own bookmark."
+            "startFrame": 162,
+            "text": "The CV has its own *bookmark*."
           },
           {
-            "startFrame": 345,
-            "text": "One click takes you back to the letter."
+            "startFrame": 240,
+            "text": "One click takes you *back* to the letter."
           },
           {
-            "startFrame": 480,
-            "text": "The annex list shows the page number. Its entry is a link to the CV."
+            "startFrame": 336,
+            "text": "The annex list shows the page number. And its entry is a *link* to the CV."
           }
         ]
       }
@@ -234,7 +244,7 @@
     {
       "id": "outro",
       "template": "sw-capture",
-      "durationFrames": 180,
+      "durationFrames": 170,
       "footage": {
         "file": "assets/outro.webm",
         "inSeconds": 0
@@ -250,7 +260,7 @@
         "narrationCues": [
           {
             "startFrame": 0,
-            "text": "PDF annex paperless. Reference once, rebuild anytime."
+            "text": "pdfannex-paperless. Reference *once*, rebuild *anytime*."
           }
         ]
       }

@@ -2,13 +2,23 @@
   "title": "A letter whose enclosures come from Paperless",
   "brand": "paperless-demo@1.0.0",
   "language": "en",
+  "voice": {
+    "engine": "kokoro",
+    "speaker": "af_heart",
+    "pronunciations": {
+      "Paperless-ngx": "pˈApəɹləs ˌɛnʤˌiˈɛks",
+      "LaTeX": "lˈAtˌɛk",
+      "pdfannex-paperless": "pˌidˌiˈɛf ˈænˌɛks pˈApəɹləs",
+      "pdfannex": "pˌidˌiˈɛf ˈænˌɛks"
+    }
+  },
   "profile": "tutorial-1080p30",
   "presentation": "finished",
   "scenes": [
     {
       "id": "intro",
       "template": "sw-capture",
-      "durationFrames": 285,
+      "durationFrames": 260,
       "footage": {
         "file": "assets/intro.webm",
         "inSeconds": 0
@@ -24,11 +34,11 @@
         "narrationCues": [
           {
             "startFrame": 0,
-            "text": "Your documents are in Paperless NGX. Your letter is written in lay tech."
+            "text": "Your documents are in Paperless-ngx. Your letter is written in LaTeX."
           },
           {
-            "startFrame": 150,
-            "text": "PDF annex paperless brings them together."
+            "startFrame": 142,
+            "text": "pdfannex-paperless brings them *together*."
           }
         ]
       }
@@ -36,7 +46,7 @@
     {
       "id": "problem",
       "template": "sw-capture",
-      "durationFrames": 375,
+      "durationFrames": 305,
       "footage": {
         "file": "assets/problem.webm",
         "inSeconds": 0
@@ -52,19 +62,11 @@
         "narrationCues": [
           {
             "startFrame": 0,
-            "text": "This letter needs four enclosures."
+            "text": "This letter needs *four* enclosures."
           },
           {
-            "startFrame": 92,
-            "text": "By hand, you download each PDF."
-          },
-          {
-            "startFrame": 184,
-            "text": "You copy it into the project."
-          },
-          {
-            "startFrame": 255,
-            "text": "You number and list the enclosures."
+            "startFrame": 66,
+            "text": "By hand, that means downloading *each* PDF, copying it into your project, and updating *every* reference to it."
           }
         ]
       }
@@ -72,7 +74,7 @@
     {
       "id": "how-it-works",
       "template": "sw-capture",
-      "durationFrames": 885,
+      "durationFrames": 720,
       "footage": {
         "file": "assets/how-it-works.webm",
         "inSeconds": 0
@@ -88,27 +90,27 @@
         "narrationCues": [
           {
             "startFrame": 0,
-            "text": "Your documents are in Paperless NGX. Each one has a document ID."
+            "text": "In Paperless-ngx, each document has its own *ID*."
           },
           {
-            "startFrame": 153,
-            "text": "In your lay tech file, you list the IDs you need."
+            "startFrame": 114,
+            "text": "In your LaTeX file, you list the IDs you need."
           },
           {
-            "startFrame": 261,
-            "text": "When you build, PDF annex asks Paperless NGX for these documents."
+            "startFrame": 204,
+            "text": "When you build the letter, pdfannex requests *exactly* these documents."
           },
           {
-            "startFrame": 447,
-            "text": "It puts a copy of each one into your project folder. The originals stay in Paperless NGX."
+            "startFrame": 344,
+            "text": "It saves a copy of each one in your project. The originals *stay* in Paperless-ngx."
           },
           {
-            "startFrame": 631,
+            "startFrame": 506,
             "text": "Your letter is built from these copies."
           },
           {
-            "startFrame": 720,
-            "text": "So the next build works even without Paperless NGX."
+            "startFrame": 584,
+            "text": "So the next build works even *without* Paperless-ngx."
           }
         ]
       }
@@ -116,7 +118,7 @@
     {
       "id": "archive",
       "template": "sw-capture",
-      "durationFrames": 390,
+      "durationFrames": 350,
       "footage": {
         "file": "assets/archive.webm",
         "inSeconds": 0
@@ -138,11 +140,11 @@
         "narrationCues": [
           {
             "startFrame": 0,
-            "text": "The documents are already in Paperless NGX: an invoice, a service contract and a delivery note."
+            "text": "The documents are already archived: an invoice, a service contract, and a delivery note."
           },
           {
-            "startFrame": 213,
-            "text": "Each document has an ID next to its title. This number is all you need."
+            "startFrame": 168,
+            "text": "Open one, and you'll find its ID next to the title. This number is *all* you need."
           }
         ]
       }
@@ -150,7 +152,7 @@
     {
       "id": "source",
       "template": "sw-capture",
-      "durationFrames": 840,
+      "durationFrames": 1125,
       "footage": {
         "file": "assets/source.webm",
         "inSeconds": 0
@@ -179,23 +181,27 @@
         "narrationCues": [
           {
             "startFrame": 0,
-            "text": "In the letter, first load the package."
+            "text": "In the letter, you first load the package. That's just *one* line."
           },
           {
-            "startFrame": 129,
-            "text": "This setting calls the attached documents enclosures."
+            "startFrame": 120,
+            "text": "This setting calls the attached documents *enclosures*, and continues the page numbers of the letter."
           },
           {
-            "startFrame": 276,
-            "text": "Each of these lines adds one enclosure. It names the document ID and a title."
+            "startFrame": 303,
+            "text": "Now, each line adds *one* enclosure. First comes the document ID, then the title."
           },
           {
-            "startFrame": 492,
-            "text": "The invoice document has two pages: page one is the invoice, and page two its terms."
+            "startFrame": 501,
+            "text": "The invoice document has two pages. Page one is the *invoice*, page two the *terms*. So each gets its own number."
           },
           {
-            "startFrame": 684,
-            "text": "In the text, the enclosure numbers are filled in for you."
+            "startFrame": 721,
+            "text": "The service contract and the delivery note are enclosed in *full*. That's why these lines don't select any pages."
+          },
+          {
+            "startFrame": 933,
+            "text": "In the text, you refer to an enclosure by its *label*. The number is filled in for you."
           }
         ]
       }
@@ -203,7 +209,7 @@
     {
       "id": "build",
       "template": "sw-capture",
-      "durationFrames": 360,
+      "durationFrames": 325,
       "footage": {
         "file": "assets/build.webm",
         "inSeconds": 0
@@ -220,11 +226,11 @@
         "narrationCues": [
           {
             "startFrame": 0,
-            "text": "After a one-time setup with your server address and access token, one build fetches the documents."
+            "text": "After a one-time setup with your server address and access token, *one* build fetches all the documents."
           },
           {
-            "startFrame": 192,
-            "text": "The copies are in the project now, and the letter is ready."
+            "startFrame": 190,
+            "text": "The copies are in your project now, and the letter is *ready*."
           }
         ]
       }
@@ -232,7 +238,7 @@
     {
       "id": "letter",
       "template": "sw-capture",
-      "durationFrames": 360,
+      "durationFrames": 285,
       "footage": {
         "file": "assets/letter.webm",
         "inSeconds": 0
@@ -255,11 +261,11 @@
         "narrationCues": [
           {
             "startFrame": 0,
-            "text": "In the finished letter, all four enclosures are numbered."
+            "text": "In the finished letter, all *four* enclosures are numbered."
           },
           {
-            "startFrame": 113,
-            "text": "Each reference is a link. A click on enclosure one opens the invoice."
+            "startFrame": 102,
+            "text": "And each reference is a *link*. A click on enclosure one opens the invoice."
           }
         ]
       }
@@ -267,7 +273,7 @@
     {
       "id": "list",
       "template": "sw-capture",
-      "durationFrames": 360,
+      "durationFrames": 330,
       "footage": {
         "file": "assets/list.webm",
         "inSeconds": 0
@@ -289,11 +295,11 @@
         "narrationCues": [
           {
             "startFrame": 0,
-            "text": "The list below the signature is created automatically, with page numbers."
+            "text": "The list below the signature is created *automatically*, with page numbers."
           },
           {
-            "startFrame": 149,
-            "text": "The invoice and its terms have their own entries, although they come from one document."
+            "startFrame": 145,
+            "text": "The invoice and its terms have their *own* entries, although they come from *one* document."
           }
         ]
       }
@@ -301,7 +307,7 @@
     {
       "id": "offline",
       "template": "sw-capture",
-      "durationFrames": 510,
+      "durationFrames": 400,
       "footage": {
         "file": "assets/offline.webm",
         "inSeconds": 0
@@ -326,15 +332,15 @@
         "narrationCues": [
           {
             "startFrame": 0,
-            "text": "Do you need Paperless NGX for every build? No. Here, it is switched off."
+            "text": "Do you need Paperless-ngx for every build? *No*! Here, it's switched *off*."
           },
           {
-            "startFrame": 156,
-            "text": "I change the greeting and build the letter again."
+            "startFrame": 144,
+            "text": "I change the greeting, and build the letter again."
           },
           {
-            "startFrame": 285,
-            "text": "It works, because the copies are in the project."
+            "startFrame": 261,
+            "text": "It *still* works, because the copies are in your project."
           }
         ]
       }
@@ -342,7 +348,7 @@
     {
       "id": "update",
       "template": "sw-capture",
-      "durationFrames": 780,
+      "durationFrames": 730,
       "footage": {
         "file": "assets/update.webm",
         "inSeconds": 0
@@ -375,19 +381,19 @@
         "narrationCues": [
           {
             "startFrame": 0,
-            "text": "Paperless NGX is running again. The delivery note was corrected: it now lists four chairs instead of three."
+            "text": "Paperless-ngx is running again, and the delivery note was corrected. It now lists *four* chairs instead of three."
           },
           {
-            "startFrame": 218,
-            "text": "PDF annex status shows that an update is available. The letter stays as it is until you accept the new version."
+            "startFrame": 212,
+            "text": "pdfannex status shows that an update is available. But the letter stays as it is, until *you* accept the new version."
           },
           {
-            "startFrame": 433,
-            "text": "PDF annex update accepts it."
+            "startFrame": 453,
+            "text": "pdfannex update accepts it."
           },
           {
-            "startFrame": 520,
-            "text": "After the next build, the corrected delivery note is in the letter."
+            "startFrame": 540,
+            "text": "After the next build, the *corrected* delivery note is in the letter."
           }
         ]
       }
@@ -395,7 +401,7 @@
     {
       "id": "outro",
       "template": "sw-capture",
-      "durationFrames": 180,
+      "durationFrames": 170,
       "footage": {
         "file": "assets/outro.webm",
         "inSeconds": 0
@@ -411,7 +417,7 @@
         "narrationCues": [
           {
             "startFrame": 0,
-            "text": "PDF annex paperless. Reference once, rebuild anytime."
+            "text": "pdfannex-paperless. Reference *once*, rebuild *anytime*."
           }
         ]
       }
