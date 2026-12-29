@@ -1,0 +1,339 @@
+{
+  "title": "A letter whose enclosures come from Paperless",
+  "brand": "paperless-demo@1.0.0",
+  "language": "en",
+  "profile": "tutorial-1080p30",
+  "presentation": "finished",
+  "scenes": [
+    {
+      "id": "problem",
+      "template": "sw-capture",
+      "durationFrames": 300,
+      "footage": {
+        "file": "assets/problem.webm",
+        "inSeconds": 0
+      },
+      "swCapture": {
+        "workflow": "svg-card",
+        "steps": [
+          {
+            "action": "render-svg",
+            "file": "assets/problem.svg"
+          }
+        ],
+        "narrationCues": [
+          {
+            "startFrame": 0,
+            "text": "This letter needs four enclosures. Usually that means downloading each file by hand."
+          },
+          {
+            "startFrame": 165,
+            "text": "But the documents are already in Paperless N G X."
+          }
+        ]
+      }
+    },
+    {
+      "id": "archive",
+      "template": "sw-capture",
+      "durationFrames": 360,
+      "footage": {
+        "file": "assets/archive.webm",
+        "inSeconds": 0
+      },
+      "swCapture": {
+        "workflow": "paperless-documents",
+        "steps": [
+          {
+            "action": "show-document-list"
+          },
+          {
+            "action": "highlight-document-id",
+            "title": "Furniture invoice"
+          },
+          {
+            "action": "highlight-document-id",
+            "title": "Service contract"
+          },
+          {
+            "action": "highlight-document-id",
+            "title": "Delivery note"
+          }
+        ],
+        "narrationCues": [
+          {
+            "startFrame": 0,
+            "text": "Here are the invoice, the service contract and the delivery note."
+          },
+          {
+            "startFrame": 150,
+            "text": "Each document has an ID. That is all the letter needs."
+          }
+        ]
+      }
+    },
+    {
+      "id": "source",
+      "template": "sw-capture",
+      "durationFrames": 630,
+      "footage": {
+        "file": "assets/source.webm",
+        "inSeconds": 0
+      },
+      "swCapture": {
+        "workflow": "source-tour",
+        "steps": [
+          {
+            "action": "highlight-lines",
+            "first": "\\pdfannexsetup{annex-name=Enclosure, heading=Enclosures,",
+            "last": "  layout=footer-safe, pagination=continue}"
+          },
+          {
+            "action": "highlight-lines",
+            "first": "\\includepaperless[label=invoice,pages=1]",
+            "last": "\\includepaperless[label=terms,pages=2]"
+          },
+          {
+            "action": "highlight-lines",
+            "first": "\\includepaperless[label=contract]",
+            "last": "\\includepaperless[label=delivery]"
+          }
+        ],
+        "narrationCues": [
+          {
+            "startFrame": 0,
+            "text": "In the lay tech source, one setting renames the annexes to enclosures."
+          },
+          {
+            "startFrame": 180,
+            "text": "The invoice is included twice: page one as the invoice, and page two as its terms."
+          },
+          {
+            "startFrame": 390,
+            "text": "The contract and the delivery note are included by their IDs too."
+          }
+        ]
+      }
+    },
+    {
+      "id": "build",
+      "template": "sw-capture",
+      "durationFrames": 360,
+      "footage": {
+        "file": "assets/build.webm",
+        "inSeconds": 0
+      },
+      "swCapture": {
+        "workflow": "latex-compile",
+        "steps": [
+          {
+            "action": "run",
+            "command": "latexmk letter.tex",
+            "createsRequests": true
+          }
+        ],
+        "narrationCues": [
+          {
+            "startFrame": 0,
+            "text": "One build fetches the three documents."
+          },
+          {
+            "startFrame": 135,
+            "text": "P D F annex stores the files and locks their exact versions."
+          }
+        ]
+      }
+    },
+    {
+      "id": "letter",
+      "template": "sw-capture",
+      "durationFrames": 390,
+      "footage": {
+        "file": "assets/letter.webm",
+        "inSeconds": 0
+      },
+      "swCapture": {
+        "workflow": "pdf-tour",
+        "steps": [
+          {
+            "action": "show-page",
+            "page": 1
+          },
+          {
+            "action": "click-link",
+            "text": "Enclosure 1",
+            "targetPage": 2
+          }
+        ],
+        "narrationCues": [
+          {
+            "startFrame": 0,
+            "text": "In the finished letter, the enclosures are numbered."
+          },
+          {
+            "startFrame": 150,
+            "text": "Each reference is a link. A click on enclosure one opens the invoice."
+          }
+        ]
+      }
+    },
+    {
+      "id": "list",
+      "template": "sw-capture",
+      "durationFrames": 390,
+      "footage": {
+        "file": "assets/list.webm",
+        "inSeconds": 0
+      },
+      "swCapture": {
+        "workflow": "pdf-tour",
+        "steps": [
+          {
+            "action": "show-page",
+            "page": 1
+          },
+          {
+            "action": "highlight-text",
+            "text": "Enclosures"
+          },
+          {
+            "action": "highlight-text",
+            "text": "Enclosure 1: Invoice"
+          },
+          {
+            "action": "highlight-text",
+            "text": "Enclosure 2: Terms"
+          }
+        ],
+        "narrationCues": [
+          {
+            "startFrame": 0,
+            "text": "The list below the signature is created automatically, with page numbers."
+          },
+          {
+            "startFrame": 180,
+            "text": "Both parts of the invoice document have their own entry."
+          }
+        ]
+      }
+    },
+    {
+      "id": "offline",
+      "template": "sw-capture",
+      "durationFrames": 510,
+      "footage": {
+        "file": "assets/offline.webm",
+        "inSeconds": 0
+      },
+      "swCapture": {
+        "workflow": "offline-rebuild",
+        "steps": [
+          {
+            "action": "stop-service",
+            "service": "paperless"
+          },
+          {
+            "action": "replace-line",
+            "before": "\\opening{Dear Sir or Madam,}",
+            "after": "\\opening{Dear tax team,}"
+          },
+          {
+            "action": "run",
+            "command": "latexmk letter.tex"
+          }
+        ],
+        "narrationCues": [
+          {
+            "startFrame": 0,
+            "text": "Now Paperless N G X is switched off."
+          },
+          {
+            "startFrame": 120,
+            "text": "I change the greeting and build the letter again."
+          },
+          {
+            "startFrame": 270,
+            "text": "It still works, because the stored files are used."
+          }
+        ]
+      }
+    },
+    {
+      "id": "update",
+      "template": "sw-capture",
+      "durationFrames": 780,
+      "footage": {
+        "file": "assets/update.webm",
+        "inSeconds": 0
+      },
+      "swCapture": {
+        "workflow": "accept-update",
+        "steps": [
+          {
+            "action": "start-service",
+            "service": "paperless"
+          },
+          {
+            "action": "add-document-version",
+            "title": "Delivery note"
+          },
+          {
+            "action": "run",
+            "command": "pdfannex status letter.tex",
+            "expect": "update-available"
+          },
+          {
+            "action": "run",
+            "command": "pdfannex update letter.tex"
+          },
+          {
+            "action": "run",
+            "command": "latexmk letter.tex"
+          }
+        ],
+        "narrationCues": [
+          {
+            "startFrame": 0,
+            "text": "Paperless N G X is running again, and the delivery note has a new version."
+          },
+          {
+            "startFrame": 195,
+            "text": "P D F annex status reports the update. The letter does not change yet."
+          },
+          {
+            "startFrame": 405,
+            "text": "P D F annex update accepts the new version."
+          },
+          {
+            "startFrame": 555,
+            "text": "The next build puts the new delivery note into the letter."
+          }
+        ]
+      }
+    },
+    {
+      "id": "outro",
+      "template": "sw-capture",
+      "durationFrames": 180,
+      "footage": {
+        "file": "assets/outro.webm",
+        "inSeconds": 0
+      },
+      "swCapture": {
+        "workflow": "svg-card",
+        "steps": [
+          {
+            "action": "render-svg",
+            "file": "assets/outro.svg"
+          }
+        ],
+        "narrationCues": [
+          {
+            "startFrame": 0,
+            "text": "P D F annex. No hassle with your lay tech attachments."
+          }
+        ]
+      }
+    }
+  ]
+}

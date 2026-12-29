@@ -4,12 +4,12 @@ This directory holds what a demo video needs from this product: storyboards, set
 
 Demo videos are built in `video-as-code`, which is currently a private repository. The [workflow described below](#private-preview) requests a build there. No completed product video is published automatically.
 
-The two `storyboard.json` files listed below were written for `pdfannex-demos`, an earlier private renderer that is now archived. `video-as-code` uses a different storyboard format.
+`paperless-introduction/storyboard.json` was written for `pdfannex-demos`, an earlier private renderer that is now archived. The storyboards in the `cadence-brief/` folders use the `video-as-code` format.
 
 Current storyboards:
 
 - `paperless-introduction` — the core flow: a document ID becomes a linked annex, and the build survives offline.
-- `letter-enclosures` — a KOMA-Script letter whose numbered enclosures and enclosure list come from Paperless-ngx, including `pdfannex status` and `update`.
+- `letter-enclosures` — a KOMA-Script letter whose numbered enclosures and enclosure list come from Paperless-ngx, including `pdfannex status` and `update`. The storyboard, title cards and LaTeX template are in `letter-enclosures/cadence-brief/`. Its setup and capture scripts are not written yet, so the video cannot be built.
 
 ## Private preview
 

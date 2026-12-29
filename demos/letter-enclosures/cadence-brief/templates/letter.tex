@@ -1,0 +1,26 @@
+\documentclass[paper=a4,enlargefirstpage]{scrlttr2}
+\usepackage{pdfannex-paperless}
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+\pdfannexsetup{annex-name=Enclosure, heading=Enclosures,
+  layout=footer-safe, pagination=continue}
+\setkomavar{fromname}{Sample Consulting}
+\setkomavar{signature}{Alex Example}
+\setkomavar{subject}{Documents for the December bookkeeping}
+\begin{document}
+\begin{letter}{Placeholder Tax Advisors\\99 Ledger Lane\\54321 Accountsville}
+\opening{Dear Sir or Madam,}
+
+please find enclosed the invoice for our office furniture
+(\annexref{invoice}) and its terms (\annexref{terms}).
+The service contract is \annexref{contract},
+the delivery note \annexref{delivery}.
+
+\closing{Kind regards}
+\listofannexes
+\end{letter}
+\includepaperless[label=invoice,pages=1]{@@INVOICE_ID@@}{Invoice}
+\includepaperless[label=terms,pages=2]{@@INVOICE_ID@@}{Terms}
+\includepaperless[label=contract]{@@CONTRACT_ID@@}{Service contract}
+\includepaperless[label=delivery]{@@DELIVERY_ID@@}{Delivery note}
+\end{document}
