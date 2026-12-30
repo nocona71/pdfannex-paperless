@@ -16,9 +16,11 @@ replaces it. This package removes that step: you name the document, and the
 first preparation downloads and locks its PDF in your project. Keep
 `pdfannex.lock` and `.pdfannex/` to rebuild without Paperless-ngx.
 
-![Three-panel comic: Annexo struggles with downloaded Paperless-ngx PDFs, then uses a document ID to lock an annex and rebuild the same document offline.](docs/images/annexo-paperless-offline.png)
+![Three-panel comic. Annexo the octopus is annoyed at downloading the same invoice from Paperless-ngx again. Then Annexo points at document ID 1339, and pdfannex-paperless brings a copy of the PDF into a treasure chest labelled pdfannex. The finished document shows the invoice as Annex A, with the chest locked and no network.](docs/images/annexo-paperless-offline.png)
 
 > ***From Paperless to LaTeX. Reference once, rebuild anytime.***
+
+Comic: © 2026 Toni Incog, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ```latex
 \documentclass{article}
