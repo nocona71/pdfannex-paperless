@@ -218,11 +218,5 @@ front. Packaging fails when the manual has overfull boxes.
 the TDS zip and the installer), and `main` is protected by the
 `main-branch-protection` ruleset (pull request and the `check` status
 check required). Next: release the
-change to curl. The Cadence demo still
-pins adapter 0.2.0 and pngx in its Docker image; move it to the first release
-without pngx.
+change to curl.
 Publishing a release or submitting to CTAN needs the user's approval.
-
-## Product-owned storyboards
-
-Move editorial content to the product and share rendering through workflow_call. Initial automatic outputs are labelled storyboard animatics. Capture via programatic-demo remains pending. Verification in progress.
